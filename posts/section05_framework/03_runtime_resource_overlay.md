@@ -48,15 +48,43 @@ Resources in Android consist of three parts:
 
 根據以上這些資訊 可以自動批配到最適合的機器狀況
 
-![how to match resource](http://developer.android.com/images/resources/res-selection-flowchart.png)
+```mermaid
+flowchart TD
+    Start([取得當前設備 Configuration: 語系, 螢幕方向, DPI...]) --> Step1[1. 排除與當前設備約束衝突之候選目錄]
+    Step1 --> Step2[2. 依 Qualifier 優先權表鎖定最高優先維度: MCC/MNC -> 語系 -> 尺寸...]
+    Step2 --> Step3{是否存在包含該 Qualifier 的資源目錄?}
+    Step3 -- 是 --> Step4[3. 排除不含該 Qualifier 的其餘目錄]
+    Step3 -- 否 --> Step5[移至次高優先維度 Qualifier]
+    Step5 --> Step3
+    Step4 --> CheckSingle{是否僅剩單一最佳候選目錄?}
+    CheckSingle -- 否 --> Step5
+    CheckSingle -- 是 --> Match([完成最佳適配資源載入])
+```
 
 上述匹配規則這就不詳談了(看官網或老羅比較快)，直接解釋底下這張圖片
 
-![getresoures](http://developer-static.se-mc.com/wp-content/blogs.dir/1/files/2014/04/vanilla-resource-lookup.png)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor App as Client App
+    participant AM as AssetManager
+    participant Target as Target APK (res/values)
+    participant FW as framework-res.apk (0x01)
+
+    App->>AM: getResources().getDrawable(0x7f020001)
+    AM->>Target: 1. 根據 Config (橫豎屏/DPI/語系) 查詢 Target APK
+    alt 命中資源
+        Target-->>AM: 返回對應 Drawable
+    else 系統資源 (0x01...)
+        AM->>FW: 2. 檢索系統 framework-res.apk
+        FW-->>AM: 返回系統原生 Drawable
+    end
+    AM-->>App: 完成資源載入
+```
 
 在android裡開發中常常用到的語法
 
-```
+```text
 context.getResources().getDrawable(R.id.hello_world);
 ```
 
@@ -88,7 +116,7 @@ context.getResources().getDrawable(R.id.hello_world);
 
 在AndroidManifest加入你想要覆蓋的對象
 
-```
+```xml
 <overlay android:priority="2" android:targetPackage="com.example.android.launcher"/>
 ```
 
@@ -96,7 +124,32 @@ context.getResources().getDrawable(R.id.hello_world);
 
 ### Runtime resource  overlay Mechanism
 
-![image_overlay](http://developer-static.se-mc.com/wp-content/blogs.dir/1/files/2014/04/multiple-overlays-resource-lookup.png)
+```mermaid
+sequenceDiagram
+    autonumber
+    actor App as Client App
+    participant AM as AssetManager
+    participant OverlayHigh as Overlay 2 (/vendor/overlay/theme_b.apk, Priority=2)
+    participant OverlayLow as Overlay 1 (/vendor/overlay/theme_a.apk, Priority=1)
+    participant Target as Target APK (res/values)
+
+    App->>AM: getResources().getDrawable(0x7f020001)
+    critical 優先權鏈式檢索
+        AM->>OverlayHigh: 1. 優先查詢最高權重 Overlay (Priority=2)
+        alt 命中 Overlay 2
+            OverlayHigh-->>AM: 返回置換資源 (自訂佈景主題素材)
+        else 未命中
+            AM->>OverlayLow: 2. 依序降級查詢次權重 Overlay (Priority=1)
+            alt 命中 Overlay 1
+                OverlayLow-->>AM: 返回置換資源
+            else 未命中
+                AM->>Target: 3. 最後查詢 Target APK 原生資源
+                Target-->>AM: 返回原始素材
+            end
+        end
+    end
+    AM-->>App: 返回解析後的 Drawable
+```
 
 上述這張圖的路徑跟第二張圖蠻像的，就只差在找資源的時候會一個一個overlay的apk都去檢索一次，target apk是最後一個找的，其他多個overlay apk 則根據priority決定換上那一張圖
 

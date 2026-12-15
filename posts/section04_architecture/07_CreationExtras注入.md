@@ -1,4 +1,4 @@
-# CreationExtras.inventoryApplication() 這有點跳
+# CreationExtras.inventoryApplication() 這有點跳：解密 ViewModel 依賴注入的演進與解耦邊界
 
 > 原文網址：https://boochlin.com/?p=641
 > 發布日期：2025-09-14
@@ -6,101 +6,99 @@
 
 ---
 
-## CreationExtras 到底是什麼？
+![](https://boochlin.com/wp-content/uploads/2026/09/post_641_featured_opt-300x300.webp)
 
-CreationExtras 是一個在 **ViewModel 創建時自動附帶的「額外資訊包裹」**。
+之前翻 android 官方 codelab 的範例 code，看到一行 `CreationExtras.inventoryApplication()` 的時候愣了一下，第一眼覺得這寫法有點跳，明明 `CreationExtras` 是框架層的類別，怎麼會直接冒出一個 app 專用的 `inventoryApplication()` 在上面(一開始還以為是官方新加的啥黑魔法)。
 
-以前，想給 ViewModel 傳參數（如 SavedStateHandle），你得為每個 ViewModel 寫一個專屬的 Factory，這既麻煩又冗餘。
+其實講白了就只是以前寫 `ViewModel` 沒辦法自己直接 new(生命週期要交給 android 框架管)，偏偏建構 viewmodel 的時候又常要塞 `Application`、`SavedStateHandle` 或 `Repository` 進去，早期沒這套機制的時候，想傳參數就得幫每個 viewmodel 寫一個專屬的 `ViewModelProvider.Factory`，專案一大光是樣板 code 就寫到很煩。
 
-CreationExtras 的出現，就是為了解決這個問題，它提供了一個**標準化的統一管道**來傳遞數據。
+## CreationExtras 裡面裝了啥
 
----
+`CreationExtras` 就是為了把傳參數這件事統一掉才生出來的東西，骨子裡它就是一個 key-value map(概念上像框架建立 viewmodel 時順手遞過來的工具箱)，平常也不用自己組，畫面呼叫 `viewModel()` 時系統會在幕後把 `Application` 跟 `SavedStateRegistryOwner` 這些環境資訊包進去(後面拿來自動生 `SavedStateHandle` 存 ui 狀態)，有需要也可以自己再往裡面塞資料。
 
-### CreationExtras 裡面有什麼？
+只是直接從這個 map 取值長得蠻囉嗦的。
 
-它本質上是一個 **Map (鍵值對)**。裡面會包含：
+還沒封裝前，手寫 `ViewModelProvider.Factory` 大概如下
 
-* **系統提供的標準資訊：**
-
-  * **Application **
-
-  * **SavedStateRegistryOwner 相關資訊：** 讓 ViewModel 可以**自動創建 SavedStateHandle**，保存和恢復 UI 狀態。
-
-* **你自定義的額外資訊：** 你也可以往裡面放任何你需要的數據。
-
----
-
-### CreationExtras 如何運作？
-
-你通常不用直接操作它，框架會在幕後處理：
-
-1. 當你使用 viewModel() 函數時，Android 系統會自動收集當前的上下文資訊（如 Application、SavedStateRegistryOwner），將它們打包成 CreationExtras。
-
-2. **Factory 接收並使用：** 你用 viewModelFactory DSL 創建的 Factory 會接收這個 CreationExtras。在 initializer 裡，你可以直接用 this.createSavedStateHandle() 或 inventoryApplication() 這樣的方法，它們底層就是從 CreationExtras 裡提取數據來建構 ViewModel。
-
----
-
-`*/**
-
-** * Extension function to queries for **[Application]** object and returns an instance of
-
-** * **[InventoryApplication]**.
-
-** */
-
-*fun CreationExtras.inventoryApplication(): InventoryApplication =
-
-(this[AndroidViewModelFactory.APPLICATION_KEY] as InventoryApplication)`
-
-這段程式碼是一種 **Kotlin 的擴充函式 (Extension Function)**就是為了解決底下的狀況
-
-```
+```kotlin
 class AppViewModelFactory : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
-        
-        if (modelClass.isAssignableFrom(GameViewModel::class.java)) {
-            // 在這裡手動寫一次取值和轉型
-            val application = extras[AndroidViewModelFactory.APPLICATION_KEY] as InventoryApplication
-            val itemRepository = application.container.itemsRepository
-            
-            @Suppress("UNCHECKED_CAST")
-            return GameViewModel(itemRepository) as T
-        }
+    override fun <T : ViewModel> create(
+        modelClass: Class<T>,
+        extras: CreationExtras
+    ): T {
+        if (modelClass.isAssignableFrom(GameViewModel::class.java)) {
+            // 每個 branch 都要重寫一次取值跟轉型
+            val application =
+                extras[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as InventoryApplication
+            val itemRepository = application.container.itemsRepository
 
-        if (modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
-            // 在這裡又得把一模一樣的程式碼再寫一次！
-            val application = extras[AndroidViewModelFactory.APPLICATION_KEY] as InventoryApplication
-            val settingsRepository = application.container.settingsRepository
-            
-            @Suppress("UNCHECKED_CAST")
-            return SettingsViewModel(settingsRepository) as T
-        }
+            @Suppress("UNCHECKED_CAST")
+            return GameViewModel(itemRepository) as T
+        }
 
-        throw IllegalArgumentException("Unknown ViewModel class")
-    }
+        if (modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
+            // 換一個 ViewModel 又要再貼一次一樣的東西
+            val application =
+                extras[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as InventoryApplication
+            val settingsRepository = application.container.settingsRepository
+
+            @Suppress("UNCHECKED_CAST")
+            return SettingsViewModel(settingsRepository) as T
+        }
+
+        throw IllegalArgumentException("Unknown ViewModel class")
+    }
 }
 ```
 
-1. **核心問題**：ViewModel 是由 Android 框架管理的，我們不能直接 new 它。但它在建立時，常常需要 Application Context 或 Repository 這類依賴。如何安全又優雅地把這些依賴傳遞進去？
+每多一個 viewmodel 就要再貼一次 `extras[AndroidViewModelFactory.APPLICATION_KEY] as InventoryApplication`。寫起來很煩。
 
-2. **現代解法：CreationExtras** Android Jetpack 的現代解法是 CreationExtras。你可以把它想像成一個由框架傳遞過來的**標準化「工具箱」**。當框架要建立 ViewModel 時，會把 Application 這類有用的工具放進箱子裡，交給你的工廠。
+## 搭 viewModelFactory DSL 就懂了
 
-3. **捷徑** 直接從「工具箱」裡拿工具的程式碼比較囉嗦，像這樣：
+官方範例就是用 kotlin 的 extension function，把上面那段又長又重複的取值跟轉型包成捷徑。
 
+寫法很短
+
+```kotlin
+fun CreationExtras.inventoryApplication(): InventoryApplication =
+    (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as InventoryApplication)
 ```
-val application = extras[AndroidViewModelFactory.APPLICATION_KEY] as InventoryApplication
+
+單看這行確實有點突兀，搭著 `viewModelFactory` DSL 一起看就馬上通了。在 `initializer { ... }` 區塊裡面，預設的 receiver(`this`) 型別剛好就是 `CreationExtras`，所以系統內建的 `createSavedStateHandle()` 可以直接叫，掛上去的 `inventoryApplication()` 也能直接叫。
+
+大概長這樣
+
+```kotlin
+object AppViewModelProvider {
+    val Factory = viewModelFactory {
+        initializer {
+            val app = inventoryApplication()
+            GameViewModel(app.container.itemsRepository)
+        }
+        initializer {
+            val app = inventoryApplication()
+            SettingsViewModel(app.container.settingsRepository)
+        }
+    }
+}
 ```
 
-1. 擴充函式，就是把這段重複、醜陋的程式碼，封裝成一個優雅的捷徑： fun CreationExtras.inventoryApplication(): …
+說穿了就是用官方鑰匙打開工具箱，拿出 `Application` 轉成自訂的 `InventoryApplication`，再做成擴充函式讓呼叫端乾淨一點。
 
-2. **目的**：為 CreationExtras（工具箱）增加一個名為 inventoryApplication() 的新功能。
+我自己覺得蠻好用的。
 
-3. **作用**：幫你完成「用官方鑰匙打開工具箱，拿出 Application 工具，並轉換成你自訂的 InventoryApplication 類型」這一整套操作
+而且這樣把依賴抽開後，viewmodel 不用再繼承綁死 android context 的 `AndroidViewModel`，單純繼承 `ViewModel` 就好，後面要寫 unit test 會輕鬆很多。
+
+至於實務上要不要這樣寫，個人覺得看專案規模。
+
+小專案、官方練習或是做 KMP 不想拉肥大的 di 套件時，我自己用 `CreationExtras` 配 `viewModelFactory` 覺得蠻輕量的；如果專案本來就已經掛了 Hilt，那直接標 `@HiltViewModel` 讓工具自動生 factory 還是省事得多(我懶得手動維護一堆 initializer)。
+
+最後留一個我翻資料時想到的碎念。
+
+其實 `ViewModel` 的 constructor 本身應該是要被設定為 `private constructor` 才對，這樣才能直接從語法擋掉有人在外面手滑 new 一份繞過 `ViewModelProvider` 託管(只是實務上因為框架反射、測試或 di 套件需要，大家大多還是開著沒鎖)。
+
+以前怎麼靠 Factory 傳參數跟相關討論，下面這兩篇可以順便看。
 
 [Android — AndoridViewModel透過Factory建立帶有參數的ViewModel如何設定](https://jefflin1982.medium.com/android-andoridviewmodel%E9%80%8F%E9%81%8Efactory%E5%BB%BA%E7%AB%8B%E5%A6%82%E4%BD%95%E8%A8%AD%E5%AE%9A-769e9544db24)
 
-> 
-
-ViewModel 的建構子不能設為 private。ViewModelProvider.Factory（無論是手寫的還是 Hilt 生成的）需要透過反射或生成的程式碼存取建構子來實例化 ViewModel。若要限制外部直接 new，可考慮設為 internal 可見性（在同一模組內），或透過 Hilt 的 @HiltViewModel 完全託管建構過程。
-
-[https://blog.csdn.net/vitaviva/article/details/123321254](https://blog.csdn.net/vitaviva/article/details/123321254)
+https://blog.csdn.net/vitaviva/article/details/123321254

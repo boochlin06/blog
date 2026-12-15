@@ -54,7 +54,7 @@ ps. 後來找到一個好像更厲害的 json to object 的parse lib，看效能
 
 #### 詳細code 上菜啦
 
-```
+```java
 package com.acer.android.volley;
 
 import com.acer.gson.Gson;
@@ -91,7 +91,6 @@ public abstract class GzipJsonObjectRequest extends Request {
         this.headers = headers;
         this.listener = listener;
     }
-
 
     @Override
     protected Response parseNetworkResponse(NetworkResponse response) {

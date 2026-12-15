@@ -24,7 +24,7 @@
 
   * **情境**: 你正在從網路下載一個使用者頭像。使用者只是旋轉一下手機，你不希望下載中斷，而是希望它繼續在背景完成，然後顯示在新方向的畫面上。這是資料層的任務，與 ViewModel 的生命週期一致。
 
-```
+```kotlin
 // 在 ViewModel 中
 class ProfileViewModel : ViewModel() {
     fun fetchAvatar() {
@@ -41,7 +41,7 @@ class ProfileViewModel : ViewModel() {
 
   * **情境**: 當某個狀態變為 true 時，你需要顯示一個 Snackbar 提示「訊息已傳送」。如果使用者在這時旋轉了螢幕，舊的 Snackbar 就沒有意義了，你可能會想在新畫面上根據新的狀態決定是否重新顯示。這個任務完全依附於當前的 UI。
 
-```
+```kotlin
 // 在 Composable 中
 @Composable
 fun MessageSender(snackbarHostState: SnackbarHostState) {
@@ -74,7 +74,7 @@ fun MessageSender(snackbarHostState: SnackbarHostState) {
 
 這是 viewModelScope 最直接的兄弟。如果說 viewModelScope 是為 ViewModel 量身打造的，那 LifecycleScope 就是為 **Activity 和 Fragment** 這類具有明確生命週期的 UI 元件所設計的。
 
-```
+```kotlin
 class MyFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -94,7 +94,7 @@ class MyFragment : Fragment() {
 
 GlobalScope 是一個**重量級**的工具，需要謹慎使用。它正如其名，是一個**全域**的作用域
 
-```
+```kotlin
 // 警告：除非你非常確定，否則不要這樣做！
 // 這個任務會一直執行，直到 App 被殺掉。
 GlobalScope.launch {
@@ -109,7 +109,7 @@ GlobalScope.launch {
 
 這在處理非標準生命週期的物件時特別有用。
 
-```
+```kotlin
 class BluetoothConnectionManager {
 
     // 1. 建立一個包含 Job 和 Dispatcher 的自訂 Scope

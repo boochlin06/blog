@@ -6,9 +6,12 @@
 
 ---
 
-![Screenshot_20170308-012917](../../assets/images/Screenshot_20170308-012917.png)
-
-[https://boochlin.com/wp-content/uploads/2017/02/Screenshot_20170308-012917.png](https://boochlin.com/wp-content/uploads/2017/02/Screenshot_20170308-012917.png)
+```proguard
+# proguard-rules.pro
+# 保留 AppIntro 核心組件與反射實例化類別
+-keep class com.github.paolorotolo.appintro.** { *; }
+-dontwarn com.github.paolorotolo.appintro.**
+```
 
 [https://github.com/apl-devs/AppIntro](https://github.com/apl-devs/AppIntro)
 
@@ -16,19 +19,25 @@
 
 通常我們 build release app 時，會啟用 Proguard 來混淆程式碼，以及降低 apk size，但是這次 import app intro lib 4.2 時，卻發現整個 app 沒有被混淆。
 
-```
+```groovy
 compile 'com.github.paolorotolo:appintro:4.1.0'
 ```
 
-![螢幕快照 2017-04-18 上午1.31.19](../../assets/images/螢幕快照-2017-04-18-上午1.31.19.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/螢幕快照-2017-04-18-上午1.31.19.png](https://boochlin.com/wp-content/uploads/2017/04/螢幕快照-2017-04-18-上午1.31.19.png)
+```proguard
+# proguard-rules.pro
+# 保留 AppIntro 核心組件與反射實例化類別
+-keep class com.github.paolorotolo.appintro.** { *; }
+-dontwarn com.github.paolorotolo.appintro.**
+```
 
 用 [dex-method-counts](https://github.com/mihaip/dex-method-counts) 跑出來是這樣子，第一個是 function name 沒有被混淆，可以看出原本的 function method name，第二是 function 數量也太多了，完全要突破 65k method limit，這樣完全沒有 Proguard 的效果。而正常情況應該是
 
-![螢幕快照 2017-04-18 上午1.38.03](../../assets/images/螢幕快照-2017-04-18-上午1.38.03.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/螢幕快照-2017-04-18-上午1.38.03.png](https://boochlin.com/wp-content/uploads/2017/04/螢幕快照-2017-04-18-上午1.38.03.png)
+```proguard
+# proguard-rules.pro
+# 保留 AppIntro 核心組件與反射實例化類別
+-keep class com.github.paolorotolo.appintro.** { *; }
+-dontwarn com.github.paolorotolo.appintro.**
+```
 
 function name 會用 a,b,c,d 這種不知所云的 method name 取代，function 數量也會降下來。
 
@@ -44,7 +53,7 @@ function name 會用 a,b,c,d 這種不知所云的 method name 取代，function
 
 好啦，最後我是靠者退回前一版的 AppIntro 4.0.0 先避開這問題，然後檢查使用上跟最新版的差異是否有影響。
 
-```
+```groovy
 compile 'com.github.paolorotolo:appintro:4.0.0'
 ```
 

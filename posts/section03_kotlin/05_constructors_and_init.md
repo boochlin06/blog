@@ -48,9 +48,7 @@
 
 ## 案例：用戶設定檔的初始化
 
-Kotlin
-
-```
+```kotlin
 class UserProfile(val userId: String, email: String) { // Primary Constructor
     val emailAddress: String = email // Property Initializer
 

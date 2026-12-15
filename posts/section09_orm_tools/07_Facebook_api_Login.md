@@ -38,7 +38,7 @@ Step6 Enter your Facebook details, or if you’ve been living in a cave for the 
 
 裡面再取得 facebook 的 access token 必須先確認 facebook ap是否有登入，因此前人使用的是
 
-```
+```java
 private boolean isLogin(String type) {
         LOG.d(TAG, "isLogin(" + type + ")");
         mAccountManager = (AccountManager) getSystemService(Context.ACCOUNT_SERVICE);
@@ -66,7 +66,7 @@ private boolean isLogin(String type) {
 
 在這之前我也拜訪了一下google大神，得到了
 
-```
+```text
 public boolean isLoggedIn() {
     Session session = Session.getActiveSession();
     return (session != null && session.isOpened());
@@ -75,7 +75,7 @@ public boolean isLoggedIn() {
 
 and
 
-```
+```java
 private boolean isLoggedIn = false; // by default assume not logged in
 
 private Session.StatusCallback callback = new Session.StatusCallback() {

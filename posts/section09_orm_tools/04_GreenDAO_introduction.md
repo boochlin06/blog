@@ -96,7 +96,7 @@ ORM最大目的就是降低開發上物件與資料庫的不批配問題，對�
 
 example:
 
-```
+```text
 Car car = new Car();
 car.setHeight(100);  car.getHeight()
 car.setHeight(100);  car.getHeight()
@@ -112,7 +112,7 @@ car.setHeight(100);  car.getHeight()
 
 example:
 
-```
+```sql
 db.execSQL("CREATE TABLE " + constraint + "'LeftPage' (" + //
                 "'DataID' INTEGER PRIMARY KEY ," + // 0: DataID
                 "'Category' TEXT," + // 1: Category
@@ -153,7 +153,13 @@ delete到是沒有差多少
 
 #### ORM in greendao
 
-![ORM-GREENDAO](http://greendao-orm.com/wordpress/wp-content/uploads/greenDAO-orm-320.png)
+```mermaid
+graph LR
+    App[Java/Android 應用程式] -->|操作實體 POJO| greenDAO[greenDAO ORM 核心]
+    greenDAO -->|生成高效率 SQL| SQLite[(SQLite Database)]
+    SQLite -->|Cursor 零反射映射| greenDAO
+    greenDAO -->|返回實體資料| App
+```
 
 **GreenDao**
 
@@ -205,7 +211,7 @@ Provider equal facebook
 
 code:
 
-```
+```text
 String selection = StorageField.Provider. + "=?" ;
 String[] selectionargs = new String {“facebook”} ;
 String sortorder = “ ASC ” + StorageField.Displayorder + “ LIMIT ” + "100";
@@ -216,7 +222,7 @@ Cursor c = getContentResolver() . query (uriLPageProvider , projection  ,  selec
 
 code:
 
-```
+```sql
 Select * from leftpage  where Provider = ‘facebook’ order asc ‘displayorder’ limit ‘100’
 ```
 
@@ -228,7 +234,7 @@ Select * from leftpage  where Provider = ‘facebook’ order asc ‘displayorde
 
 **code:
 
-```
+```text
 mCommonDataDao.queryBuilder()
    .where(Properties.Provider.eq(Provider.Facebook))
    .orderAsc(Properties.DisplayOrder)
@@ -244,7 +250,12 @@ mCommonDataDao.queryBuilder()
 
 第一次總是比較麻煩一些
 
-![](http://greendao-orm.com/wordpress/wp-content/uploads/greenDAO-Projects-640.png)
+```mermaid
+graph TD
+    GenProj[DaoGenerator 獨立專案: 定義 Schema 與 Entities] -->|編譯期執行 code generation| GeneratedDao[生成: DaoMaster / DaoSession / EntityDao]
+    GeneratedDao --> AndroidApp[Android 主工程 (引用生成代碼)]
+    AndroidApp --> SQLite[(底層 SQLite 資料庫)]
+```
 
 由此圖看以看得出來，使用dao 必須先創造dao (好像廢話)
 
@@ -264,7 +275,7 @@ daos 相關檔案到Android project 以供使用
 
 code:
 
-```
+```groovy
 compile 'de.greenrobot:greendao-generator:1.3.1
 ```
 
@@ -272,7 +283,7 @@ compile 'de.greenrobot:greendao-generator:1.3.1
 
 code:
 
-```
+```java
 public class GreenDao {
     public static void main(String[] args){
         // 創建基本 schema 指定 version and package
@@ -302,7 +313,31 @@ public class GreenDao {
 
 通常就會在你指定的路徑下產生底下四個檔案
 
-![core_class](http://greendao-orm.com/wordpress/wp-content/uploads/Core-Classes-150.png)
+```mermaid
+classDiagram
+    class DaoMaster {
+        +newSession() DaoSession
+        +createAllTables(SQLiteDatabase)
+        +dropAllTables(SQLiteDatabase)
+    }
+    class DaoSession {
+        +getCommonDataDao() CommonDataDao
+        +clear()
+    }
+    class CommonDataDao {
+        +insert(CommonData)
+        +load(Long key)
+        +queryBuilder()
+    }
+    class CommonData {
+        -Long dataID
+        -String category
+        -String provider
+    }
+    DaoMaster *-- DaoSession
+    DaoSession *-- CommonDataDao
+    CommonDataDao --> CommonData
+```
 
 對應到上面的code就是就是底下這四個core class
 
@@ -316,7 +351,7 @@ public class GreenDao {
 
 code:
 
-```
+```java
 package com.acer.android.greendao;
 
 import android.content.Context;
@@ -395,7 +430,7 @@ DaoSession 主要提供最常見的 CRUD 方法，並對identity scope作cache �
 
 code:
 
-```
+```java
 package com.acer.android.greendao;
 import android.database.sqlite.SQLiteDatabase;
 import java.util.Map;
@@ -447,7 +482,7 @@ code 部份主要分成3塊
 
 **code:
 
-```
+```java
 /**
      * Properties of entity CommonData.
      * Can be used for QueryBuilder and for referencing column names.
@@ -465,7 +500,7 @@ code 部份主要分成3塊
 
 **code:
 
-```
+```sql
 public static void createTable(SQLiteDatabase db, boolean ifNotExists) {
         String constraint = ifNotExists? "IF NOT EXISTS ": "";
         db.execSQL("CREATE TABLE " + constraint + "'LeftPage' (" + //
@@ -496,7 +531,7 @@ public static void createTable(SQLiteDatabase db, boolean ifNotExists) {
 
 code:
 
-```
+```groovy
 compile 'de.greenrobot:greendao:1.3.7'
 ```
 
@@ -510,7 +545,7 @@ initial 方式如下
 
 code:
 
-```
+```java
 private static final String DB_NAME =  “LeftpageProvider.db";
 private DaoSession daoSession;
 CommonDataDao mCommonDataDao
@@ -541,7 +576,7 @@ other:in , between,like…..
 
 code:
 
-```
+```text
 // 先做出queryBuilder 後，開始填條件式
 List dataList = CommonDataDao.queryBuilder()
    .where(Properties.Provider.eq(Provider.Social))
@@ -554,7 +589,7 @@ List dataList = CommonDataDao.queryBuilder()
 
 code:
 
-```
+```text
 SQLiteDatabase db = daoSession.getDatabase();
 Cursor cursor = db.rawQuery("SELECT *FROM leftpage WHERE .....", null);
 ```
@@ -571,7 +606,7 @@ SQLitedatabase 就是請block 後在塞大量資料
 
 code:
 
-```
+```java
 //Insert:
     CommonDataDao .insert(new CommonData(DATA_ID, arg1, arg2,x……));
 //Bulk Insert 
@@ -589,7 +624,7 @@ code:
 
 code:
 
-```
+```text
 // Delete sentence
 // 跟query一樣，先利用 QueryBuilder 把條件式給列出來，但是最後運行的方法事根據條件式
 // 運行 delete command
@@ -610,7 +645,7 @@ CommonDataDao.deleteAll();
 
 code:
 
-```
+```java
 // Update sentence
 CommonDataDao.update(new CommonData(Data_ID , arg1 , arg2 , …….));
 // Bulk Update 

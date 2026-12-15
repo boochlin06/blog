@@ -6,9 +6,7 @@
 
 ---
 
-![ReactNativelogo](../../assets/images/ReactNativelogo.png)
-
-[https://boochlin.com/wp-content/uploads/2016/06/ReactNativelogo.png](https://boochlin.com/wp-content/uploads/2016/06/ReactNativelogo.png)
+![rn_bridge_arch](../../assets/images/rn_bridge_arch.jpg)
 
 ## 官方網站 ： [React Native](http://facebook.github.io/react-native/)
 
@@ -86,7 +84,7 @@ React Native Package Manager built to ease your daily React Native development. 
 
 沒有這個，一個一個加第三方module 會很累，這種 dirty job 一定要交給電腦做啊
 
-```
+```text
 npm install -g rnpm
 
 rnpm link xxxxx=npm package
@@ -141,7 +139,7 @@ RCTDeviceEventEmitter 這個最無腦
 
 Subscribable
 
-```
+```text
 const RCTDeviceEventEmitter = require('RCTDeviceEventEmitter');
     RCTDeviceEventEmitter.emit('AddNewAlarm','test');
 
@@ -182,7 +180,7 @@ notification listener
 
 有很多時候加入新的圖片，然後 reload app ，卻發現一直跳出 transform error 找不到圖片，這時候就把模擬器關掉，還有 npm server 關掉，然後重啟。真的在不行那就
 
-```
+```text
 rm -rf node_module/
 npm install
 react-native run-ios

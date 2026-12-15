@@ -35,9 +35,15 @@ SLAM 的所有最終目的就是要找出自身到底位於世界中的何處，
 
 [http://ivory-cavern.blogspot.tw/2009/11/icp-iterative-closest-point-c.html](http://ivory-cavern.blogspot.tw/2009/11/icp-iterative-closest-point-c.html) ICP 實做
 
-![ICP](../../assets/images/ICP.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/ICP.png](https://boochlin.com/wp-content/uploads/2017/04/ICP.png)
+```mermaid
+graph LR
+    subgraph ICP [傳統 ICP: 點對點最近鄰比對]
+    P1[掃描點雲 P] -->|搜尋最近點 (耗時 O(N log N))| Q1[參考點雲 Q]
+    end
+    subgraph NDT [NDT: 點對高斯分佈比對]
+    P2[掃描點雲 P] -->|投影至體素機率分佈 (直接評估連續空間)| V[3D 體素常態分佈 N(μ, Σ)]
+    end
+```
 
 好啦，ICP 扯遠了，只是要告訴大家並非只有 NDT 而已，回到正題 NDT – TKU，這部份我就照者投影片來談，也請各位同時看投影片會比較好懂
 
@@ -73,9 +79,10 @@ NDT 在 SLAM 上的基本玩法算是行之多年，在 ROS 系統上也已經�
 
 [https://en.wikipedia.org/wiki/Normal_distribution](https://en.wikipedia.org/wiki/Normal_distribution)
 
-![nd](../../assets/images/nd.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/nd.png](https://boochlin.com/wp-content/uploads/2017/04/nd.png)
+$$
+p(\mathbf{x}) = \frac{1}{(2\pi)^{D/2}\sqrt{|\mathbf{\Sigma}|}} \exp\left(-\frac{(\mathbf{x}-\mathbf{\mu})^T \mathbf{\Sigma}^{-1}(\mathbf{x}-\mathbf{\mu})}{2}\right)
+$$
+*(多元常態機率密度分佈函數，其中 $\mathbf{\mu}$ 為體素內點之均值向量，$\mathbf{\Sigma}$ 為共變異數矩陣)*
 
 連續的東西，數學只要能表示出來就能算，先理解這樣的分佈對於點雲的運算是有意義的
 
@@ -91,9 +98,13 @@ The normal-distributions transform can be  described as a method for compactly 
 
 A 2D laser scan from a mine tunnel (shown as points) and the PDFs describing the surface shape. Each cell is a square with 2 m side length in this case. Brighter areas represent a higher probability. PDFs have been computed only for cells with more than five points.
 
-![CELL](../../assets/images/CELL.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/CELL.png](https://boochlin.com/wp-content/uploads/2017/04/CELL.png)
+```mermaid
+graph TD
+    Cloud[輸入光達 LiDAR 點雲] --> Voxelize[3D 體素網格劃分 (Voxel Grid)]
+    Voxelize --> Cell1[Voxel Cell 1: 計算 μ1, Σ1]
+    Voxelize --> Cell2[Voxel Cell 2: 計算 μ2, Σ2]
+    Voxelize --> CellN[Voxel Cell N: 計算 μn, Σn]
+```
 
 #### PAGE7 :
 
@@ -143,9 +154,17 @@ NDT score 可以用於牛頓法，表示是否達到最好的分數。Gaussian a
 
 #### NDT FLOW
 
-![FLOW](../../assets/images/FLOW.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/FLOW.png](https://boochlin.com/wp-content/uploads/2017/04/FLOW.png)
+```mermaid
+flowchart TD
+    Start([開始配準]) --> InitT[初始化旋轉平移向量 p = [tx, ty, tz, roll, pitch, yaw]]
+    InitT --> MapPoints[將當前掃描點依 p 變換至地圖坐標系: x' = R*x + t]
+    MapPoints --> CalcScore[評估體素內 NDT 總相似度分數: s(p)]
+    CalcScore --> CalcDeriv[計算梯度向量 g 與 Hessian 矩陣 H]
+    CalcDeriv --> NewtonStep[牛頓法疊代更新: Δp = - H^-1 * g]
+    NewtonStep --> CheckConv{是否滿足收斂條件?}
+    CheckConv -- 否 --> UpdateP[p = p + Δp] --> MapPoints
+    CheckConv -- 是 --> Done([配準成功，輸出精確 6DoF 位姿])
+```
 
 #### PAGE13:
 
@@ -309,13 +328,17 @@ setLeafSize
 
 #### **add_point_map**
 
-[https://github.com/CPFL/Autoware/blob/master/ros/src/computing/perception/localization/packages/ndt_localizer/nodes/ndt_matching_tku/ndt_matching_tku.cpp#L629](https://github.com/CPFL/Autoware/blob/master/ros/src/computing/perception/localization/packages/ndt_localizer/nodes/ndt_matching_tku/ndt_matching_tku.cpp#L629)
+https://github.com/CPFL/Autoware/blob/master/ros/src/computing/perception/localization/packages/ndt_localizer/nodes/ndt_matching_tku/ndt_matching_tku.cpp#L629
 
-一次份的點雲匯入
+一次份的點雲匯入增量體素更新流程：
 
-![FLOW](../../assets/images/FLOW.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/FLOW.png](https://boochlin.com/wp-content/uploads/2017/04/FLOW.png)
+```mermaid
+flowchart LR
+    NewPoint[新掃描點 x_new] --> Locate[定位所屬 3D 體素 Cell]
+    Locate --> CheckCount{體素內點數是否足夠?}
+    CheckCount -- 未滿臨界值 --> Cache[暫存於隊列]
+    CheckCount -- 足夠 --> IncUpdate[增量更新均值向量 pk 與共變異數矩陣 Σk]
+```
 
 #### **adjust3d**
 
@@ -323,15 +346,16 @@ setLeafSize
 
 包含一次份的 收斂計算，上面的一次while 運算
 
-![hg](../../assets/images/hg.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/hg.png](https://boochlin.com/wp-content/uploads/2017/04/hg.png)
+$$
+\mathbf{g} = -\sum_{i=1}^{n} \nabla s_i(\mathbf{x}), \quad \mathbf{H} = -\sum_{i=1}^{n} \nabla^2 s_i(\mathbf{x})
+$$
 
 gsum , hsum 分別表示底下的一次微分，和二次微分的 hessian matrix
 
-![h](../../assets/images/h.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/h.png](https://boochlin.com/wp-content/uploads/2017/04/h.png)
+$$
+\Delta \mathbf{p} = -\mathbf{H}^{-1} \mathbf{g}
+$$
+*(牛頓法疊代修正向量)*
 
 每次的運算都會呼叫 get_ND 去更新值
 
@@ -367,17 +391,17 @@ A measure of this problem in [1] is to modify the minimum eigen value of the cov
 
 這三個都是用於表示 做 transform 的 矩陣旋轉式
 
-![transform](../../assets/images/transform.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/transform.png](https://boochlin.com/wp-content/uploads/2017/04/transform.png)
+$$
+T(\mathbf{p}, \mathbf{x}) = \mathbf{R}_{z}(\psi) \mathbf{R}_{y}(\theta) \mathbf{R}_{x}(\phi) \mathbf{x} + \mathbf{t}
+$$
 
 #### **calc_summand3d**
 
 [https://github.com/CPFL/Autoware/blob/master/ros/src/computing/perception/localization/lib/ndt_tku/src/newton.cpp#L38](https://github.com/CPFL/Autoware/blob/master/ros/src/computing/perception/localization/lib/ndt_tku/src/newton.cpp#L38)
 
-![score](../../assets/images/score.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/score.png](https://boochlin.com/wp-content/uploads/2017/04/score.png)
+$$
+s(\mathbf{p}) = -\sum_{k=1}^{M} \exp\left(-\frac{(\mathbf{x}'_k - \mathbf{\mu}_k)^T \mathbf{\Sigma}_k^{-1}(\mathbf{x}'_k - \mathbf{\mu}_k)}{2}\right)
+$$
 
 計算 ndt 的機率分布總分數，會用到 probability_on_ND
 
@@ -397,9 +421,12 @@ A measure of this problem in [1] is to modify the minimum eigen value of the cov
 
 ### **code flow**
 
-![ndt_flow](../../assets/images/ndt_flow.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/ndt_flow.png](https://boochlin.com/wp-content/uploads/2017/04/ndt_flow.png)
+```mermaid
+flowchart LR
+    LiDAR[光達點雲] --> Pre[降採樣過濾] --> NDT_Localizer[Autoware NDT Localizer]
+    Map[3D PCD 點雲地圖] --> NDT_Localizer
+    NDT_Localizer --> Odom[輸出精確車輛 3D 定位與 Odometry]
+```
 
  
 

@@ -92,7 +92,7 @@ android:host=”com.android.launcher3″/>
 
 以上是最基本的配置資料 如果你成功加入到你的app 之後，可以先用 adb 來進行測試
 
-```
+```bash
 adb shell am start -a com.android.ACTION.LAUNCH_APP -d "http://com.android.launcher3"
 ```
 

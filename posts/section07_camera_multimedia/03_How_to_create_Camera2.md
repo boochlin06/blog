@@ -22,7 +22,7 @@ Step1:To enumerate, query, and open available camera devices, obtain a CameraMan
 
 從system取得cameraManager。
 
-```
+```text
 // To get a list of available sizes of camera preview, we retrieve an instance of
 // StreamConfigurationMap from CameraCharacteristics
 CameraCharacteristics characteristics = manager.getCameraCharacteristics(cameraId);
@@ -43,7 +43,7 @@ Step2:Individual CameraDevices provide a set of static property information that
 
 根據system 取得 CameraCharacteristics 去準備開啟CameraDevice
 
-```
+```text
 CameraCharacteristics characteristics = manager.getCameraCharacteristics(cameraId);
 manager.openCamera(cameraId, mStateListener, null);
 ```
@@ -82,7 +82,7 @@ Step3:To capture or stream images from a camera device, the application must fir
 
 這裡以單一surface為主，這裡要記得開啟capturesession是必須包含未來最大子集需要用到的surface
 
-```
+```java
 // We configure the size of default buffer to be the size of camera preview we want.
 texture.setDefaultBufferSize(mPreviewSize.getWidth(), mPreviewSize.getHeight());
 // This is the output Surface we need to start preview.
@@ -135,7 +135,7 @@ A listener for tracking the state of a camera capture session.
 
 captureSession的詳細內容可以參考下一頁
 
-```
+```java
 public void onConfigured(CameraCaptureSession cameraCaptureSession) {
              // When the session is ready, we start displaying the preview.
              mPreviewSession = cameraCaptureSession;
@@ -160,7 +160,7 @@ public void onConfigured(CameraCaptureSession cameraCaptureSession) {
 
 CaptureSession的幾個api很明顯就是來解決 zero shutter lag，自己感受感受
 
-```
+```text
 capture(CaptureRequest request, CameraCaptureSession.CaptureListener listener, Handler handler)
 Submit a request for an image to be captured by the camera device.
 
@@ -184,7 +184,7 @@ Step4: Capture of JPEG images or RAW buffers for Dng Creator can be done with Im
 
 raw buffer  是camera2 才支援～～
 
-```
+```java
 CameraManager manager =
             (CameraManager) activity.getSystemService(Context.CAMERA_SERVICE);
 // Pick the best JPEG size that can be captured with this CameraDevice.
@@ -213,7 +213,7 @@ captureBuilder.addTarget(reader.getSurface());
 
 Step5:Use ImageReader to get output data
 
-```
+```java
 // We use an ImageReader to get a JPEG from CameraDevice.
 // Here, we create a new ImageReader and prepare its Surface as an output from camera.
 ImageReader reader = ImageReader.newInstance(width, height, ImageFormat.JPEG, 1);
@@ -244,7 +244,7 @@ Step6:Set output data parameters.
 
 此階段同時設定 image reader listener，用來接收device發出的資料。
 
-```
+```java
 // In this sample, we just let the camera device pick the automatic settings.
 capturebuilder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO);
 // Orientation
@@ -263,7 +263,7 @@ new ImageReader.OnImageAvailableListener() {….}
 
 Callback interface for being notified that a new image is available.
 
-```
+```java
 onImageAvailable(ImageReader reader) { 
 image = reader.acquireLatestImage();
 ByteBuffer buffer = image.getPlanes()[0].getBuffer();
@@ -281,7 +281,7 @@ Image.close();
 
 Step7:Set output data parameters. And start camera capture picture thread. 
 
-```
+```java
 // In this sample, we just let the camera device pick the automatic settings.
 capturebuilder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO);
 // Orientation
@@ -311,7 +311,7 @@ Step8:Restart preview thread after capture complete.
 
 以發生時間來排序是右邊先 左邊後
 
-```
+```java
 // Finally, we can start a new CameraCaptureSession to take a picture. mCameraDevice.createCaptureSession(outputSurfaces,
 new CameraCaptureSession.StateListener() {
 public void onConfigured(CameraCaptureSession session) {
@@ -327,7 +327,7 @@ public void onConfigured(CameraCaptureSession session) {
 
 then
 
-```
+```java
 // This listener is called when the capture is completed.
 // Note that the JPEG data is not available in this listener, but in the
  // ImageReader.OnImageAvailableListener we created above.
@@ -359,15 +359,37 @@ google i/o 介紹
 
 A1:新的capture request 同時包含parameter的setting和capture 的行為，並執行於camera device端，過去old camera 則是將這兩個行為分開並由ap端去control。
 
-![syn](../../assets/images/syn.jpg)
+```mermaid
+sequenceDiagram
+    autonumber
+    box rgb(240, 240, 240) 舊版 Camera1 (非同步分開控制，易 Race Condition)
+    actor App1 as App Client
+    participant Cam1 as Camera Service
+    end
+    App1->>Cam1: setParameters(params)
+    App1->>Cam1: takePicture() (參數與快門不同步)
 
-[https://boochlin.com/wp-content/uploads/2015/03/syn.jpg](https://boochlin.com/wp-content/uploads/2015/03/syn.jpg)
+    box rgb(230, 245, 255) 新版 Camera2 (單一 CaptureRequest 原子綁定)
+    actor App2 as App Client
+    participant Pipe as CameraCaptureSession
+    participant HAL as CameraDevice (HAL3)
+    end
+    App2->>Pipe: capture(CaptureRequest[Parameters + Target Surfaces])
+    Pipe->>HAL: 原子管線分發：單幀曝光參數與影像完全同步
+```
 
 #### 
 
-![system](../../assets/images/system.jpg)
-
-[https://boochlin.com/wp-content/uploads/2015/03/system.jpg](https://boochlin.com/wp-content/uploads/2015/03/system.jpg)
+```mermaid
+graph TD
+    App[應用程式 App] -->|1. 請求設備| CM[CameraManager]
+    CM -->|2. 開啟設備| CD[CameraDevice]
+    CD -->|3. 建立管線| CCS[CameraCaptureSession]
+    CCS -->|4. 提交請求| CR[CaptureRequest]
+    CR -->|Surface 1| SV[SurfaceView 預覽輸出]
+    CR -->|Surface 2| IR[ImageReader AI 分析流]
+    CR -->|Surface 3| MR[MediaRecorder 錄影編碼]
+```
 
 #### **Q2:為何為何 captureSession 時，會放入outputSurface(Surface[]) 多個surface 而並非指定單一surface?**
 

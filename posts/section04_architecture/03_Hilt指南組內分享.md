@@ -28,9 +28,7 @@ Hilt 的誕生，就是為了解決這個核心矛盾。它大聲地說：「**�
 
 這是 Hilt 的基礎。@Inject 用來告訴 Hilt「這個東西你可以幫我準備」，而 @AndroidEntryPoint 則是告訴 Hilt「這個地方需要你來服務」。
 
-Kotlin
-
-```
+```kotlin
 // UserRepository.kt - 一個普通的類別
 // 在建構子上標記，Hilt 就知道如何建立它
 class UserRepository @Inject constructor(
@@ -59,9 +57,7 @@ class MyApplication : Application() {}
 
 當 Hilt 遇到它無法直接 new 的物件（例如來自 Retrofit、Room 等第三方庫的物件），你就需要提供一份詳細的「DIY 組裝指南」。
 
-Kotlin
-
-```
+```kotlin
 // NetworkModule.kt - 提供網路相關物件的說明書
 @Module
 @InstallIn(SingletonComponent::class) // 這本說明書的內容適用於整個 App
@@ -88,9 +84,7 @@ object NetworkModule {
 
 當你只是想告訴 Hilt「某個介面（職位）由哪個具體類別（員工）來實現」時，使用 @Binds。它不做實際的建立工作，只做「綁定」，因此效能更好。
 
-Kotlin
-
-```
+```kotlin
 // UserRepository.kt - 介面 (職位)
 interface UserRepository { /*...*/ }
 
@@ -114,7 +108,7 @@ abstract class RepositoryModule { // 使用 @Binds 的模組必須是 abstract
 
 * **@InstallIn 與作用域 (@…Scoped)**: @InstallIn 決定了依賴被安裝在哪個 Hilt 元件中（SingletonComponent、ActivityComponent 等），決定了其生命週期的上限。而作用域註解（@Singleton、@ActivityScoped、@ViewModelScoped）
 
-```
+```kotlin
 // 此物件的生命週期與單一 ViewModel 實例綁定
 @Module
 @InstallIn(ViewModelComponent::class)
@@ -127,7 +121,7 @@ object SessionModule {
 
 * **@Qualifier (如 @Named)**: 當你需要提供多個相同型別的物件時（例如 API URL 和 API Key 都是 String），使用限定符為它們貼上標籤，以消除歧義。
 
-```
+```kotlin
 @Provides
 @Named("BaseUrl")
 fun provideBaseUrl(): String = "https://api.example.com/"
@@ -149,7 +143,7 @@ Hilt 的真正威力在於它與 Jetpack 的深度整合，專治各種「Androi
 
 * **@HiltViewModel**: 讓你徹底告別手寫 ViewModelProvider.Factory 的痛苦。只需一個註解，Hilt 就會自動處理 ViewModel 的建立與依賴注入，甚至免費贈送 SavedStateHandle。
 
-```
+```kotlin
 @HiltViewModel
 class MyViewModel @Inject constructor(
     private val repository: UserRepository,
@@ -186,9 +180,7 @@ Hilt 的多模組策略，是利用一個所有模組共享的頂層元件 Singl
 
 **core_network/src/main/java/com/example/core/network/NetworkModule.kt**
 
-Kotlin
-
-```
+```kotlin
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -217,9 +209,7 @@ object NetworkModule {
 
 **feature_login/build.gradle.kts**
 
-Kotlin
-
-```
+```kotlin
 dependencies {
     // 依賴底層的 :core_network 模組
     implementation(project(":core_network"))
@@ -232,9 +222,7 @@ dependencies {
 
 **feature_login/src/main/java/com/example/feature/login/LoginActivity.kt**
 
-Kotlin
-
-```
+```kotlin
 import androidx.appcompat.app.AppCompatActivity
 import com.example.core.network.OkHttpClient // 注意：這裡是示意，通常會注入 Repository
 import dagger.hilt.android.AndroidEntryPoint

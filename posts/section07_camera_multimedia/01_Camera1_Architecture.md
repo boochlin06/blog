@@ -108,7 +108,7 @@ Callback的過程介紹
 
 Code:
 
-```
+```cpp
 client->handleCompressedPicture(dataPtr);
 ```
 
@@ -118,7 +118,7 @@ client->handleCompressedPicture(dataPtr);
 
  Code:
 
-```
+```cpp
 sp c = mRemoteCallback;
 c->dataCallback(CAMERA_MSG_COMPRESSED_IMAGE, mem, NULL);
 ```
@@ -133,7 +133,7 @@ c->dataCallback(CAMERA_MSG_COMPRESSED_IMAGE, mem, NULL);
 
  Code: 
 
-```
+```cpp
 listener->postData(msgType, dataPtr, metadata);
 終於接到了jni層，這裡listener是上面所設定的接受者
 ```
@@ -148,7 +148,7 @@ msgType enum values and data structures, ex: “camera_frame_metadata_t”
 
 are defined in “system\core\include\system\camera.h.
 
-```
+```cpp
 class CameraListener: virtual public RefBase
 {
 public:
@@ -166,7 +166,7 @@ const sp& dataPtr) = 0;
 
 Code: 
 
-```
+```text
 copyAndPost(env, dataPtr, dataMsgType);
 ```
 
@@ -174,7 +174,7 @@ copyAndPost(env, dataPtr, dataMsgType);
 
 Code:
 
-```
+```cpp
 env->CallStaticVoidMethod(mCameraJClass, fields.post_event,
 mCameraJObjectWeak, msgType, 0, 0, obj);
 ```
@@ -187,7 +187,7 @@ mCameraJObjectWeak, msgType, 0, 0, obj);
 
 Code: 
 
-```
+```java
 public void handleMessage(Message msg) {
 switch(msg.what) {
 case CAMERA_MSG_COMPRESSED_IMAGE:

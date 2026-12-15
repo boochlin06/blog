@@ -6,9 +6,11 @@
 
 ---
 
-![correct_device](../../assets/images/correct_device.gif)
-
-[https://boochlin.com/wp-content/uploads/2016/08/correct_device.gif](https://boochlin.com/wp-content/uploads/2016/08/correct_device.gif)
+```java
+// 關鍵修正：關閉 RecyclerView 自身嵌套滾動，避免與 NestedScrollView 搶奪觸控手勢
+recyclerView.setNestedScrollingEnabled(false);
+// 並且切記：佈局高度必須設置為 wrap_content，而非 match_parent
+```
 
 ### 如何在 NestedScrollView 內遷入 RecyclerView ？
 
@@ -18,15 +20,19 @@
 
 以下面的 code 來跑。
 
-![螢幕快照 2016-08-16 下午6.54.54](../../assets/images/螢幕快照-2016-08-16-下午6.54.54.png)
-
-[https://boochlin.com/wp-content/uploads/2016/08/螢幕快照-2016-08-16-下午6.54.54.png](https://boochlin.com/wp-content/uploads/2016/08/螢幕快照-2016-08-16-下午6.54.54.png)
+```java
+// 關鍵修正：關閉 RecyclerView 自身嵌套滾動，避免與 NestedScrollView 搶奪觸控手勢
+recyclerView.setNestedScrollingEnabled(false);
+// 並且切記：佈局高度必須設置為 wrap_content，而非 match_parent
+```
 
 就會變成底下這樣，
 
-![error_recycle](../../assets/images/error_recycle.gif)
-
-[https://boochlin.com/wp-content/uploads/2016/08/error_recycle.gif](https://boochlin.com/wp-content/uploads/2016/08/error_recycle.gif)
+```java
+// 關鍵修正：關閉 RecyclerView 自身嵌套滾動，避免與 NestedScrollView 搶奪觸控手勢
+recyclerView.setNestedScrollingEnabled(false);
+// 並且切記：佈局高度必須設置為 wrap_content，而非 match_parent
+```
 
 主要就是高度的判定會重疊到，底下的 RecycleView 被 AppBarLayout 蓋住，在 AppBarLayout 展開情況下 ， RecycleView 不管怎麼滑動，AppBarLayout 都不為所動，只有當 AppBarLayout 擇疊起來，RecycleView 往下拉到底，才會判定 AppBarLayout 連動到。
 
@@ -46,7 +52,7 @@ ref：
 
 [http://blog.csdn.net/yaochangliang159/article/details/50540276](http://blog.csdn.net/yaochangliang159/article/details/50540276)
 
-```
+```java
 public class ExpandBarLinearLayoutManager extends LinearLayoutManager {
 
     public ExpandBarLinearLayoutManager(Context context, int orientation, boolean reverseLayout) {
@@ -126,14 +132,14 @@ public class ExpandBarLinearLayoutManager extends LinearLayoutManager {
 
 然後一定要幫 RecycleView 設定 setNestedScrollingEnabled(false)
 
-```
+```java
 recycleView.setLayoutManager(new ExpandBarLinearLayoutManager(getActivity(), LinearLayoutManager.VERTICAL, false));
 recycleView.setNestedScrollingEnabled(false);
 ```
 
 然後如果直接使用 23.2 之後的 RecycleView 的人， google 已經修正了，只需要
 
-```
+```java
 LinearLayoutManager linearLayoutManager = new LinearLayoutManager(getActivity());
 // 其實默認 auto measure is true.
 linearLayoutManager.setAutoMeasureEnabled(true);
@@ -144,7 +150,7 @@ recycleView.setNestedScrollingEnabled(false);
 
 這裡我看原始碼，這一段就是修正 code ，還蠻直覺，並非直接強制使用 View.MeasureSpec.UNSPECIFIED（這問題還蠻明顯的，這會使得 child view measure 風險變很大，因為無法控制 child view 是適合哪一種），而是採用兩階段 layout ，藉此得到正確的 child size.
 
-```
+```java
 if (mLayout.mAutoMeasure) {
             final int widthMode = MeasureSpec.getMode(widthSpec);
             final int heightMode = MeasureSpec.getMode(heightSpec);

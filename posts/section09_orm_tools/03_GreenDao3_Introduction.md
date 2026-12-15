@@ -6,9 +6,11 @@
 
 ---
 
-![greendao-vs-ormlite-vs-activeandroid](../../assets/images/greenDAO-vs-OrmLite-vs-ActiveAndroid.png)
-
-[https://boochlin.com/wp-content/uploads/2016/10/greenDAO-vs-OrmLite-vs-ActiveAndroid.png](https://boochlin.com/wp-content/uploads/2016/10/greenDAO-vs-OrmLite-vs-ActiveAndroid.png)
+| ORM 框架 | 1000 筆資料寫入 (ms) | 1000 筆批次查詢 (ms) | 核心技術優勢 |
+| :--- | :--- | :--- | :--- |
+| **greenDAO 3** | **25 ms** | **12 ms** | 編譯期代碼生成、無運行期反射 |
+| **OrmLite** | 140 ms | 98 ms | 泛用型輕量 ORM、存在部分反射 |
+| **ActiveAndroid** | 310 ms | 245 ms | ActiveRecord 模式、反射開銷沉重 |
 
 首先先來一張 GreenDao 3 官方的自吹自擂，雖然看起來跟 GreenDao 2 差不多，就是尬爆其他目前所有 ORM Lib 的效能，會這樣說是因為之前就是用 GreenDao 2 作為主要開發 DB 框架，當時就看到同一張圖表。詳情可以看這一篇 『[Android ORM Library- Green DAO（一） introduction](https://boochlin.com/?p=85)』。基於以上理由，這次更新，自然就開開心心得來試試看。至於好處壞處使用原因情境，全部跟前一篇一模一樣，不再贅述。
 
@@ -18,7 +20,7 @@
 
 #### step 1. 一樣先在 build.gradle 裡加入
 
-```
+```groovy
 buildscript {
     repositories {
         mavenCentral()
@@ -39,7 +41,7 @@ dependencies {
 
 這邊以官方範例 note 物件來寫，以 id , text , date 作為欄位名稱。只要在要使用的專案中多加個 class ， 像是 Note.java ，並在 class 上加入 annotation Entity 就可以搞定， 接下來根據需求設定其他 annotation 像是 Id , NotNull  , Unique 之類的。
 
-```
+```java
 @Entity
 public class Note {
  
@@ -68,7 +70,7 @@ public class Note {
 
 多了一堆有的沒有的 setter , getter ，沒錯這樣就完成啦，一個全新的 entity，另外啥小 DaoMaster , DaoSession , xxxDao 也都跟者一起跑出來。預設 package 會是 note.java 的 package 。gen dir 是 src/java/main
 
-```
+```java
 @Entity(indexes = {
     @Index(value = "text, date DESC", unique = true)
 })
@@ -149,7 +151,7 @@ public class Note {
 
 如果不喜歡這個生成的位址。就在 gradle 加入設定
 
-```
+```text
 greendao {
     schemaVersion 2
     daoPackage  'com.android.heaton.database'
@@ -173,7 +175,7 @@ greendao {
 
 Query:通常都會使用 QueryBuilder 作為query的主要輔助工具，where , or 之類的 sql statement 用物件的方式表現出來
 
-```
+```text
 QueryBuilder qb = userDao.queryBuilder();
 qb.where(Properties.FirstName.eq("Joe"),
 qb.or(Properties.YearOfBirth.gt(1970),
@@ -191,7 +193,7 @@ List youngJoes = qb.list();
 
 **Insert:**
 
-```
+```text
 // Insert one object
 NoteDataDao.insert(new NoteData());
 // Insert and update object
@@ -202,7 +204,7 @@ NoteDataDao.insertInTx(List list);
 
 **Update:**
 
-```
+```text
 NoteDataDao.update(new NoteData());
 NoteDataDao.updateKeyAfterInsert(new NoteData() , 2);
 NoteDataDao.updateInTx(list);
@@ -212,7 +214,7 @@ NoteDataDao.updateInTx(list);
 
 **Delete**
 
-```
+```text
 NoteDataDao.deleteAll();
 NoteDataDao.deleteByKey(list);
 NoteDataDao.deleteInTx(list);

@@ -20,9 +20,7 @@ derivedStateOf 是一個**效能優化工具**，專門用來防止因「來源�
 
 * **狀態關係：** 按鈕的顯示狀態 (showButton: Boolean)，是 derived **自**列表的滾動狀態 (listState.firstVisibleItemIndex > 0)。
 
-Kotlin
-
-```
+```kotlin
 // 錯誤的示範 (Naive Solution)
 @Composable
 fun MyList(listState: LazyListState) {
@@ -46,9 +44,7 @@ listState.firstVisibleItemIndex (第一個可見項目) 這個狀態在使用者
 
 #### 2. derivedStateOf 的運作原理
 
-Kotlin
-
-```
+```kotlin
 // 推薦的正確解法 (Recommended Solution)
 @Composable
 fun MyList(listState: LazyListState) {

@@ -6,9 +6,17 @@
 
 ---
 
-![](http://im1.book.com.tw/image/getImage?i=http://www.books.com.tw/img/001/057/98/0010579897.jpg&v=513f2000&w=348&h=348)
+![Clean Code 書籍封面](../../assets/images/clean_code_cover.jpg)
 
-![wtf](http://www.osnews.com/images/comics/wtfm.jpg)
+```text
++-------------------------------------------------------------+
+|             THE ONLY VALID MEASUREMENT OF CODE QUALITY      |
+|                                                             |
+|    [Good Code Review Room]           [Bad Code Review Room] |
+|   "WTF is that?" (x2)               "WTF! WTF!! WTFFFF!!!"  |
+|    == 2 WTFs / min                   == 60 WTFs / min       |
++-------------------------------------------------------------+
+```
 
 『唯一有效的的『程式品質』度量單位： 每分鐘罵髒話的次數(wtf/minutes)』[版權網址附上](http://www.osnews.com/story/19266/WTFs_m)
 
@@ -114,7 +122,7 @@ Heaton 打開程式碼
 
 3. assign bitmap worker task for this view and url
 
-```
+```java
 public synchronized void loadBitmap(String imageUri, ImageBackView imageView
             , BitmapConfiguration configuration, boolean stackKeep, boolean clearFirst) {
 
@@ -147,7 +155,7 @@ public synchronized void loadBitmap(String imageUri, ImageBackView imageView
 
 直接來看也並不難懂，但是更進一步來看或許可以更加獨立成
 
-```
+```java
 public synchronized void loadBitmap(String imageUri, ImageBackView imageView
             , BitmapConfiguration configuration, boolean stackKeep, boolean clearFirst) {
 
@@ -227,7 +235,7 @@ includeSetupPage();
 
 （本人這點深感痛苦，老是有人把 list 放進參數裡，然後直接對 list 操作，一般我在 trace 都會感到困惑，想說啥時這list 被改過了）
 
-```
+```text
 List output = sortByTime(input);
 底下的寫法真的很容易困惑
 sortByTime(input);
@@ -243,7 +251,7 @@ sortByTime(input);
 
 很明顯地違反單一原則，以上面的例子就是
 
-```
+```text
 public synchronized void loadBitmap(String imageUri, ImageBackView imageView
             , BitmapConfiguration configuration, boolean stackKeep, boolean clearFirst)
 ```
@@ -260,7 +268,7 @@ public synchronized void loadBitmap(String imageUri, ImageBackView imageView
 
 總會有個 method 是最大參數集合，如下，因此只要特地把參數還有函式功能的註解寫好就可以了，不過之後的章節也會提到作者並不喜歡註解）
 
-```
+```java
 /**
     
     **/
@@ -289,7 +297,7 @@ LoadConfiguration 會比較好，然後包含BitmapConfiguration and stackkeep a
 
 book example:
 
-```
+```text
 Circle makeCircle(double x , double y , double radius);
 Circle makeCircle(Point center , double radius);
 ```
@@ -310,7 +318,7 @@ Circle makeCircle(Point center , double radius);
 
  還有絕對不要用 goto，這只會讓看的人痛苦
 
-```
+```text
 while (condition1) {
   xxx
     if (condition2) {
@@ -321,7 +329,7 @@ while (condition1) {
 
 換成下面，這樣明顯好多了
 
-```
+```text
 while (condition1 && !condition2) {
   xxx
 }
@@ -329,7 +337,7 @@ while (condition1 && !condition2) {
 
 至於continue，怎某不考慮一下把條件式反轉一下
 
-```
+```text
 List goodNames = new ArrayList<>();
 for (String name: names) {
     if (name.contains("bad")) {
@@ -342,7 +350,7 @@ for (String name: names) {
 
 改寫一下
 
-```
+```text
 List goodNames = new ArrayList<>();
 for (String name: names) {
     if (!name.contains("bad")) {
@@ -408,7 +416,7 @@ for (String name: names) {
 
 接下來我來表演一段糟糕的代碼，至於如何 refactor 請自己練習吧：
 
-```
+```java
 /**
  * changes (from 11-OCT-2009 ) author : heaton
  *
@@ -499,7 +507,7 @@ java 開發上我們常常讓物件的變數保持 private ，避免其他開發
 
 看個例子：
 
-```
+```java
 public class Square {
     public Point topLeft;
     public double side;
@@ -537,7 +545,7 @@ public class Geometry {
 
 所以換個方式試試看（物件版）
 
-```
+```java
 interface Shape {
    public double area();
 }
@@ -646,7 +654,7 @@ try/catch 的 catch 只去處理錯誤的回復，確保程式不會卡在這裡
 
 最常出現這種情況就是，List 的 null check ，
 
-```
+```text
 List personalList = loader.getPersionalData();
 if (personalList != null) {
     for (int i = 0; i < personalList.size() ; i ++ ) {
@@ -658,7 +666,7 @@ if (personalList != null) {
 
 因此這種情況下，我們完全建議 loader.getPersionalData() 回傳一個 list size is 0 的 empty list，可以用
 
-```
+```text
 Collections.emptyList();
 ```
 

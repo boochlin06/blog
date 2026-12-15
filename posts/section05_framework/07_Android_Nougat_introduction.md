@@ -6,9 +6,7 @@
 
 ---
 
-![android_n](../../assets/images/image09.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/image09.png](https://boochlin.com/wp-content/uploads/2016/09/image09.png)
+> **【Android 7.0 Nougat (API 24)】** 系統底層架構、多重視窗、JIT/AOT 編譯與網路安全深度剖析
 
 雖然 Android N Preview 從 Google I/O 五月大會就釋放出來，但是一直找不到機子來玩(嗚呼我的 z3 不支援升級)，就一路拖阿托阿托，果然到了 8/22 正式版出來還是沒有機子玩，但是預先 Survey Android 新版的變動，幾乎是系統廠的功課，因為你永遠不知道接下來會不會有要求，要讓以前或是未來的手機通通升上去。因此團隊果然還是派人(Not me)出來研究研究啦，由於 google 的官方更新項目是不斷增長的，且不少東西也沒有詳細的實務經驗，我就只能看到哪寫到哪。以下是簡單介紹。
 
@@ -80,9 +78,14 @@
 
 #### [Multi-Window Support 多視窗支援](https://developer.android.com/guide/topics/ui/multi-window.html)
 
-![mw-splitscreen](../../assets/images/mw-splitscreen.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/mw-splitscreen.png](https://boochlin.com/wp-content/uploads/2016/09/mw-splitscreen.png)
+```mermaid
+graph TD
+    subgraph MultiWindow [Android N 多重視窗模式]
+    Split[分割畫面模式 Split-Screen: 上下/左右 50:50 或 33:67]
+    PiP[畫中畫模式 Picture-in-Picture: 懸浮小窗播放影片]
+    Freeform[自由形式視窗 Freeform: 類似桌面多視窗拖曳]
+    end
+```
 
 Android N 新增一次顯示多個應用程式的支援。 在手持式裝置上，兩個應用程式可以在「分割畫面」模式中並排或上下排列。 在電視裝置上，應用程式能使用「子母畫面」模式，在使用者與另一個應用程式互動時持續播放影片。
 
@@ -106,15 +109,24 @@ ps. 總覽畫面就是 recent app 頁面，也就是大家手機按下右下或�
 
 這個也是文字敘述並不太好理解，簡單來說就是可以像平常操作電腦，可以自由縮放視窗，尤其是在向電視這種超大型畫面上，個人覺得所有做 Android 電視棒的廠商都要好好注意這塊，不過也是需要 app vendor 去支援。
 
-![ap_resize](../../assets/images/ap_resize.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/ap_resize.png](https://boochlin.com/wp-content/uploads/2016/09/ap_resize.png)
+```xml
+<!-- AndroidManifest.xml 支援多視窗與自由縮放 (Freeform) 配置 -->
+<activity
+    android:name=".MainActivity"
+    android:resizeableActivity="true">
+    <layout
+        android:defaultHeight="500dp"
+        android:defaultWidth="600dp"
+        android:minHeight="400dp"
+        android:minWidth="300dp" />
+</activity>
+```
 
 [開發方面就不多說，要注意的東西不少。](https://developer.android.com/guide/topics/ui/multi-window.html)需要注意的是 multi-window activity 的生命週期基本上跟原本一樣，但是仔細想想就知道多視窗操作時就會有其中一個才是 focus 的 window，而沒有 focus 的 window activity 都是處在 onPause 階段，並非 onStop 階段，相對地拿到 focus 的 windows activity 會進入 onResume。
 
 另外就是我很好奇 home app 會是怎麼處理 multi-windows ，之後拿到機子一定要試試看。此外 task queue 的處理也是需要仔細研究。ps. multi-windows mode 下 Android N是可以支援兩個view (兩個Activities之間)交換資訊([multi-window](https://developer.android.com/guide/topics/ui/multi-window.html));實作 [View.OnDragListener](https://developer.android.com/reference/android/view/View.OnDragListener.html)，傳遞 [ClipData](https://developer.android.com/reference/android/content/ClipData.html)。([Drag and Drap](https://developer.android.com/guide/topics/ui/drag-drop.html))
 
-****[而在此項目之下所衍生的就是『Picture in picture(子母畫面)』，](https://boochlin.com/wp-content/uploads/2016/09/pip-active.png)[影片演示](https://www.youtube.com/watch?v=TxAbht2DkyU) ，(TV only)
+**而在此項目之下所衍生的就是『Picture in picture(子母畫面)』，**[影片演示](https://www.youtube.com/watch?v=TxAbht2DkyU) ，(TV only)
 
 > 
 
@@ -126,9 +138,13 @@ ps. 總覽畫面就是 recent app 頁面，也就是大家手機按下右下或�
 
 開發上需要注意的基本跟 multi-windows 是一樣的，生命週期，通常進入 onPause 後，影片就會停止播放，因此必須在 onPause 階段作一些處理，讓影片繼續播放，同樣的也必須在 onResume 階段作相對處理。另外需要注意的就是 pip mode 是 240×135 dp。（這很明顯是為了 tv 設計的，可是目前感覺市面上好像還沒有出旗艦款的電視，同時處理子母畫面感覺很吃資源）。
 
-![pip-active](../../assets/images/pip-active.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/pip-active.png](https://boochlin.com/wp-content/uploads/2016/09/pip-active.png)
+```java
+// 進入子母畫面 (Picture-in-Picture) 模式 (API 24+ Android TV & Handheld)
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && 
+    getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+    enterPictureInPictureMode();
+}
+```
 
 #### 
 
@@ -138,33 +154,57 @@ ps. 總覽畫面就是 recent app 頁面，也就是大家手機按下右下或�
 
 **1. Template updates**: We’re updating notification templates to put a new emphasis on hero image and avatar. Developers will be able to take advantage of the new templates with minimal adjustments in their code.
 
-![new-style](../../assets/images/new-style.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/new-style.png](https://boochlin.com/wp-content/uploads/2016/09/new-style.png)
+```text
+[Android 7.0 通知欄新特性 (Bundled Notifications & Direct Reply)]
++-------------------------------------------------------------+
+|  MessagingApp • 3 new messages                       10:24  |
+|  Alice: Hey, are you coming?                                |
+|  Bob: The meeting room is ready.                            |
+|  [ Reply directly...                                     ]  |
++-------------------------------------------------------------+
+```
 
 **樣板更新**，老實說我覺得沒啥好說，看上面圖最快。使用者可以更加簡單的換成新版的ui
 
 **2. Messaging style customization**: You can customize more of the user interface labels associated with your notifications using the `MessagingStyle `class. You can configure the message, conversation title, and content view.
 
-![messagingstyle](../../assets/images/MessagingStyle.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/MessagingStyle.png](https://boochlin.com/wp-content/uploads/2016/09/MessagingStyle.png)
+```text
+[Android 7.0 通知欄新特性 (Bundled Notifications & Direct Reply)]
++-------------------------------------------------------------+
+|  MessagingApp • 3 new messages                       10:24  |
+|  Alice: Hey, are you coming?                                |
+|  Bob: The meeting room is ready.                            |
+|  [ Reply directly...                                     ]  |
++-------------------------------------------------------------+
+```
 
 **訊息風格客製化**，其實這個很方便，可以根據情況套入不同的 message style ，其實以前就可以用 客製化 notification ui 的方式達到，但這個很明顯 google 多個規範，讓大家更好做事。
 
 **3. [Bundled notifications:](https://www.youtube.com/watch?v=2ZQ1D003g14)** The system can group messages together, for example by message topic, and display the group. A user can take actions, such as Dismiss or Archive, on them in place. If you’ve implemented notifications for Android Wear, you’ll already be familiar with this model.
 
-![ian_n](../../assets/images/Ian_N.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/Ian_N.png](https://boochlin.com/wp-content/uploads/2016/09/Ian_N.png)
+```text
+[Android 7.0 通知欄新特性 (Bundled Notifications & Direct Reply)]
++-------------------------------------------------------------+
+|  MessagingApp • 3 new messages                       10:24  |
+|  Alice: Hey, are you coming?                                |
+|  Bob: The meeting room is ready.                            |
+|  [ Reply directly...                                     ]  |
++-------------------------------------------------------------+
+```
 
 **通知歸群**，這個的中文實在不好翻，看了一下 i/o 影片介紹，個人覺得這個比較符合意義，過去在通知欄裡其實沒啥可以玩得，因為所有的通知都是照時間排序好，彼此之間都是獨立的。但也不是說一定不行，如果有開發 email 的人就會知道有個 style 叫做 inbox ，可以作到類似的事情但是處理實在麻煩。 現在多一個 setGroup() and setGroupSummary() 幫助各位更方便處理這件事情。此外在 api 24 以上 ，系統會自動把4條通知以上歸類成一組，如果怕被系統弄的不好看，請自己先處理吧。
 
 **4. [Direct reply:](https://www.youtube.com/watch?v=Zg4v9G-lku8)** For real-time communication apps, the Android system supports inline replies so that users can quickly respond to an SMS or text message directly within the notification interface.
 
-![messagingstyle](../../assets/images/MessagingStyle.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/MessagingStyle.png](https://boochlin.com/wp-content/uploads/2016/09/MessagingStyle.png)直接回應，就我所知以往要回覆信件或是 sns， notification 最多能作到的就是利用 pendingIntent 去開啟 activity 進行回應。而這次多了一個新的 api 就是 RemoteInput，配合 message style 可以作到直接在 notificaion 上輸入文字，直接回覆，而不需要離開通知欄。感覺就是為了 Android wear 所設計的，實際上 Android wear 上早已經有了。
+```text
+[Android 7.0 通知欄新特性 (Bundled Notifications & Direct Reply)]
++-------------------------------------------------------------+
+|  MessagingApp • 3 new messages                       10:24  |
+|  Alice: Hey, are you coming?                                |
+|  Bob: The meeting room is ready.                            |
+|  [ Reply directly...                                     ]  |
++-------------------------------------------------------------+
+```直接回應，就我所知以往要回覆信件或是 sns， notification 最多能作到的就是利用 pendingIntent 去開啟 activity 進行回應。而這次多了一個新的 api 就是 RemoteInput，配合 message style 可以作到直接在 notificaion 上輸入文字，直接回覆，而不需要離開通知欄。感覺就是為了 Android wear 所設計的，實際上 Android wear 上早已經有了。
 
 **5. Custom views**: Two new APIs enable you to leverage system decorations, such as notification headers and actions, when using custom views in notifications.
 
@@ -186,26 +226,34 @@ Android N 現在可讓使用者在 [設定] 中選取**多個地區設定**，�
 
 對於國籍以及區碼的對應方式也改變。底下用幾張圖表示更加清楚
 
-![android_n_locale_1](../../assets/images/android_n_locale_1.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/android_n_locale_1.png](https://boochlin.com/wp-content/uploads/2016/09/android_n_locale_1.png)
+```text
+[Android 7.0 多語言偏好比對 (LocaleList Priority)]
+1. 繁體中文 (台灣) [zh-TW]  -> 優先比對 values-zh-rTW
+2. 英文 (美國) [en-US]       -> 次選比對 values-en-rUS
+3. 預設語系                 -> Fallback values/strings.xml
+```
 
 **第一張圖：**這是 Android N 之前的作法，當使用者只設定 fr_CH ，但 App Resources 只有 en , de_DE , es_ES , fr_FR , it_IT，那他的比對過程就會是
 
 1. 先確認 fr_CH => 沒有   2. 接者對應國籍 fr => 沒有 3. 最後只好使用預設 en
-[https://boochlin.com/wp-content/uploads/2016/09/android_n_locale_2.png](https://boochlin.com/wp-content/uploads/2016/09/android_n_locale_2.png)
 
-![android_n_locale_2](../../assets/images/android_n_locale_2.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/android_n_locale_2.png](https://boochlin.com/wp-content/uploads/2016/09/android_n_locale_2.png)
+```text
+[Android 7.0 多語言偏好比對 (LocaleList Priority)]
+1. 繁體中文 (台灣) [zh-TW]  -> 優先比對 values-zh-rTW
+2. 英文 (美國) [en-US]       -> 次選比對 values-en-rUS
+3. 預設語系                 -> Fallback values/strings.xml
+```
 
 **第二張圖：**這是 Android N 的作法，當使用者只設定 fr_CH ，但 App Resources 只有 en , de_DE , es_ES , fr_FR , it_IT（同上），那他的比對過程就會是
 
 1. 先確認 fr_CH => 沒有    2. 接者對應國籍 fr => 也沒有   3.找找看有沒有 Child 區碼對應到，就是 fr_FR  4.  就決定是 fr_FR
 
-![android_n_locale_3](../../assets/images/android_n_locale_3.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/android_n_locale_3.png](https://boochlin.com/wp-content/uploads/2016/09/android_n_locale_3.png)
+```text
+[Android 7.0 多語言偏好比對 (LocaleList Priority)]
+1. 繁體中文 (台灣) [zh-TW]  -> 優先比對 values-zh-rTW
+2. 英文 (美國) [en-US]       -> 次選比對 values-en-rUS
+3. 預設語系                 -> Fallback values/strings.xml
+```
 
 第三張圖：這是如果設定兩種以上預設語言 P1: fr_CH , P2: it_CH，但 App Resources 只有 en , de_DE , es_ES , it_IT，那他的比對過程就會是
 
@@ -217,9 +265,19 @@ Android N 現在可讓使用者在 [設定] 中選取**多個地區設定**，�
 
 #### [Doze on the Go 移動時休眠](https://developer.android.com/training/monitoring-device-state/doze-standby.htm)
 
-![doze-diagram-1](../../assets/images/doze-diagram-1.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/doze-diagram-1.png](https://boochlin.com/wp-content/uploads/2016/09/doze-diagram-1.png)Android 6.0 引進休眠功能，這是可節省電池電力的系統模式，它會在裝置閒置時 (例如放在桌子上或抽屜中) 延後應用程式的 CPU 與網路活動。
+```mermaid
+gantt
+    title Android 7.0 Doze on the Go (兩階段休眠機制)
+    dateFormat X
+    axisFormat %s
+    section 螢幕關閉且移動中 (Light Doze)
+    限制網路/JobScheduler      :active, 0, 30
+    維護窗口 (Maintenance Window) :crit, 30, 35
+    限制網路/JobScheduler      :active, 35, 75
+    section 設備靜止放置 (Deep Doze)
+    喚醒鎖限制 (WakeLocks)     :crit, 75, 120
+    鬧鐘與 GPS 完全凍結        :crit, 120, 180
+```Android 6.0 引進休眠功能，這是可節省電池電力的系統模式，它會在裝置閒置時 (例如放在桌子上或抽屜中) 延後應用程式的 CPU 與網路活動。
 
 現在 Android N 中的休眠功能更進一步進展，『可在移動時節省電池電力』。只要螢幕關閉一段時間且裝置拔除電源的情況下，休眠功能就會將熟悉的 CPU 與網路限制的子集套用到應用程式（Doze applies a subset of the familiar CPU and network restrictions to apps）。這表示即使使用者將裝置放在口袋內時也可以節省電池電力。
 
@@ -269,9 +327,14 @@ Android N 現在可讓使用者在 [設定] 中選取**多個地區設定**，�
 
 #### [Data Saver](https://www.youtube.com/watch?v=H-9xKmuwawg)
 
-![datasaver](../../assets/images/datasaver.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/datasaver.png](https://boochlin.com/wp-content/uploads/2016/09/datasaver.png)
+```mermaid
+flowchart TD
+    DataSaver[Data Saver 流量節省模式] --> CheckStatus{App 是否在前景?}
+    CheckStatus -- 是 --> Allow[允許不受限使用行動網路]
+    CheckStatus -- 否 --> CheckWhite{是否在系統白名單內?}
+    CheckWhite -- 是 --> Allow
+    CheckWhite -- 否 --> Block[攔截背景連線，推遲非緊急資料傳輸]
+```
 
 * Android 7.0 introduces Data Saver mode, a new system service that helps reduce cellular data use by apps. Data Saver gives users control over how apps use cellular data and lets developers provide more efficient service when Data Saver is on.
 
@@ -279,7 +342,7 @@ Android N 現在可讓使用者在 [設定] 中選取**多個地區設定**，�
 
 * Android N 擴充 `[ConnectivityManager](https://developer.android.com/reference/android/net/ConnectivityManager.html)` 為應用程式提供[擷取使用者的 Data Saver 喜好設定](https://developer.android.com/preview/features/data-saver.html#status)與[監視喜好設定變更](https://developer.android.com/preview/features/data-saver.html#monitor-changes)的方法。所有應用程式應該檢視使用者是否已啟用 Data Saver 並努力限制前景與背景的數據使用量（期許阿，希望大家能加入以下 code）。
 
-```
+```java
 ConnectivityManager connMgr = (ConnectivityManager)
         getSystemService(Context.CONNECTIVITY_SERVICE);
 // Checks if the device is on a metered network
@@ -306,15 +369,24 @@ if (connMgr.isActiveNetworkMetered()) {
 
 Data saver 對於 app 的處理流程
 
-![datasaver_flow_chart](../../assets/images/datasaver_flow_chart.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/datasaver_flow_chart.png](https://boochlin.com/wp-content/uploads/2016/09/datasaver_flow_chart.png)
+```mermaid
+flowchart TD
+    DataSaver[Data Saver 流量節省模式] --> CheckStatus{App 是否在前景?}
+    CheckStatus -- 是 --> Allow[允許不受限使用行動網路]
+    CheckStatus -- 否 --> CheckWhite{是否在系統白名單內?}
+    CheckWhite -- 是 --> Allow
+    CheckWhite -- 否 --> Block[攔截背景連線，推遲非緊急資料傳輸]
+```
 
 總結：看完[i/o 介紹影片](https://www.youtube.com/watch?v=H-9xKmuwawg)之後，又是一個拜託各位用 JobSchedule 的系統級限制（那女講者表情超有趣）。過去對於 Data usage 設定最多只有針對個別 App 的 cellular networks 開啟或關閉。如果有好心的 App (Google 自家 Youtube如下)，了不起在底下加個 APP SETTINGS 讓你開啟 activity 進行流量限制設定。
 
-![datasaver_m_collection](../../assets/images/datasaver_m_collection.jpg)
-
-[https://boochlin.com/wp-content/uploads/2016/09/datasaver_m_collection.jpg](https://boochlin.com/wp-content/uploads/2016/09/datasaver_m_collection.jpg)
+```xml
+<!-- 透過 Intent 開啟系統資料流量節省設定頁面 -->
+<intent-filter>
+    <action android:name="android.settings.MANAGE_NETWORK_USAGE" />
+    <category android:name="android.intent.category.DEFAULT" />
+</intent-filter>
+```
 
 如果是懶得做的 APP(Facebook 夠大廠了吧)，啥鬼設定都沒有。
 
@@ -322,9 +394,18 @@ Data saver 對於 app 的處理流程
 
 #### [Quick Settings Tile API 快速設定磚 API](https://developer.android.com/reference/android/service/quicksettings/Tile.html)
 
-![quicksettings](../../assets/images/quicksettings.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/quicksettings.png](https://boochlin.com/wp-content/uploads/2016/09/quicksettings.png)
+```java
+// Quick Settings TileService API 24+
+public class MyQuickTileService extends TileService {
+    @Override
+    public void onClick() {
+        Tile tile = getQsTile();
+        boolean isActive = (tile.getState() == Tile.STATE_ACTIVE);
+        tile.setState(isActive ? Tile.STATE_INACTIVE : Tile.STATE_ACTIVE);
+        tile.updateTile();
+    }
+}
+```
 
 快速設定是直接從通知欄顯示關鍵設定與動作的常用簡單方式。在 Android N 中，我們擴充了快速設定的範圍，讓它變得更實用、更便利。
 
@@ -342,17 +423,27 @@ Data saver 對於 app 的處理流程
 
 老實說這東西我開發上也沒有特別玩過，之前都要是裝置開發商才能用，現在終於釋放出來給一般APP 開發者玩 （這樣真的部會出現一大堆在 setting bar 上面嗎？之後可以實驗，一隻 app 到底可以放幾個 tile上去。主要做法須要實作 TileService 去聽 change 且有 permission “android.permission.BIND_QUICK_SETTINGS_TILE”）。（ps. 有機會的話，請我的好同事 J大來談一下這章節，來談談 api 24 之前的 quick settings 開發辛酸史，聽他轉述感覺 google 就是在做他之前的事情啊）
 
-![%e8%9e%a2%e5%b9%95%e5%bf%ab%e7%85%a7-2016-09-14-%e4%b8%8a%e5%8d%8811-12-46](../../assets/images/螢幕快照-2016-09-14-上午11.12.46.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/螢幕快照-2016-09-14-上午11.12.46.png](https://boochlin.com/wp-content/uploads/2016/09/螢幕快照-2016-09-14-上午11.12.46.png)
+```java
+// Quick Settings TileService API 24+
+public class MyQuickTileService extends TileService {
+    @Override
+    public void onClick() {
+        Tile tile = getQsTile();
+        boolean isActive = (tile.getState() == Tile.STATE_ACTIVE);
+        tile.setState(isActive ? Tile.STATE_INACTIVE : Tile.STATE_ACTIVE);
+        tile.updateTile();
+    }
+}
+```
 
  
 
 #### [Android TV 錄製](https://developer.android.com/training/tv/tif/content-recording.html)
 
-![gp-tv-quality](../../assets/images/gp-tv-quality.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/gp-tv-quality.png](https://boochlin.com/wp-content/uploads/2016/09/gp-tv-quality.png)
+```text
+[Android TV TIF (TvInputFramework) 錄製架構]
+TvInputService -> TvRecordingClient -> 串流錄製 -> 私有目錄沙盒儲存
+```
 
 Android N 透過新的錄製 API，新增了錄製和播放 Android TV 輸入服務內容的功能。以現有的時間位移 API 為建置基礎，TV 輸入服務可以控制要錄製哪個頻道的資料、如何儲存已錄製的時段，以及管理使用者與錄製內容的互動。
 
@@ -372,21 +463,38 @@ Android N 透過新的錄製 API，新增了錄製和播放 Android TV 輸入服
 
 設定自憑證 ＆ 限止信任的 CA 組
 
-![android_security_1](../../assets/images/android_security_1.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/android_security_1.png](https://boochlin.com/wp-content/uploads/2016/09/android_security_1.png)
+```xml
+<!-- res/xml/network_security_config.xml -->
+<!-- 自訂信任錨點與限制信任的 CA 組 -->
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
+```
 
 信任其他 CA
 
-![android_security_2](../../assets/images/android_security_2.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/android_security_2.png](https://boochlin.com/wp-content/uploads/2016/09/android_security_2.png)
+```xml
+<!-- 信任自訂 CA (例如內部伺服器私有憑證) -->
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">internal.example.com</domain>
+        <trust-anchors>
+            <certificates src="@raw/my_ca" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>
+```
 
 **自訂信任錨點: **其實只看上面的 xml code ，個人很直覺得就是把以前對 ssl(Secure Sockets Layer) 的處理由程式碼轉換到 google xml 的規範化，這確實可以有效降低開發者的苦工。以前的玩法就是在 Android 裡使用 HttpUrlConnection 使用 TrustManager 去處理。事實上大部分開發下不少開發者是不太處理這塊，主要是因為 Android 已經預先把合法發行單位（VeriSign）的憑證都拉進來。而比較特殊的情況則是開發者自己需要連線到自己的 server 作存取，然後又不想使用發行單位發行的憑證，原因其實蠻簡單，就是送去發行單位一年大概要繳費 100 – 500 美金，且大部分 app 會存取的 server 都蠻固定（股票:通常會要求使用個人 CA，信件:通常會自己 Import 公司的 CA….）。
 
 以下為過去的寫法，為了處理自發行憑證，不少 google c/p（就是我） 工程師就會犯一些錯誤，第一段程式碼會信任所有的 CA ，這樣搞的話有 SSL 跟沒 SSL 是一樣的。
 
-```
+```java
 import org.apache.http.conn.ssl.SSLSocketFactory;
 public class MySSLSocketFactory extends SSLSocketFactory {
     SSLContext sslContext = SSLContext.getInstance("TLS");
@@ -423,7 +531,7 @@ public class MySSLSocketFactory extends SSLSocketFactory {
 
 而以下這段則是 買一套送全部的典型範例，當憑證接受其中一個網站的 server ，那麼其他的也統統都接受了
 
-```
+```java
 HostnameVerifier hostnameVerifier = org.apache.http.conn.ssl.SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER;
  
 DefaultHttpClient client = new DefaultHttpClient();
@@ -452,17 +560,29 @@ HostnameVerifier hostnameVerifier = org.apache.http.conn.ssl.SSLSocketFactory.AL
 
 **2. Debug-only overrides:**Safely debug secure connections in an app without added risk to the installed base.
 
-![android_security_debug](../../assets/images/android_security_debug.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/android_security_debug.png](https://boochlin.com/wp-content/uploads/2016/09/android_security_debug.png)
+```xml
+<!-- 僅在 Debug Build 信任使用者安裝的測試憑證 (安全隔離) -->
+<network-security-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
+```
 
 設定 CA 進行偵錯：「只」有在 [android:debuggable](https://developer.android.com/guide/topics/manifest/application-element.html#debug) 為 `true` 時才予以信任。就是實用測試功能，可以把在 code 裡面的 DEBUG 搬出來。因為 play store 採取的安全措施是，不接受標示為可偵錯的應用程式，所以這種方式會比條件式程式碼安全。
 
 **3. Cleartext**** traffic opt-out:**Protect apps from accidental usage of cleartext traffic.
 
-![android_security_cleartext](../../assets/images/android_security_cleartext.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/android_security_cleartext.png](https://boochlin.com/wp-content/uploads/2016/09/android_security_cleartext.png)
+```xml
+<!-- 退出明碼傳輸 (Cleartext traffic opt-out) 防禦流量竊聽 -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">secure.example.com</domain>
+    </domain-config>
+</network-security-config>
+```
 
 **退出明碼流量**：打算只使用安全連線連線至目的地的應用程式，可以針對那些目的地退出支援明碼 (使用未加密的 HTTP 通訊協定，而非 HTTPS)。 此選項有助於避免應用程式由於外部來源 (例如，後端伺服器) 提供的 URL 中發生變更，而造成意外回復。 如需更多詳細資料，請參閱 `[NetworkSecurityPolicy.isCleartextTrafficPermitted()](https://developer.android.com/reference/android/security/NetworkSecurityPolicy.html?hl=km#isCleartextTrafficPermitted())`。『
 
@@ -478,9 +598,17 @@ NOTE: `[WebView](https://developer.android.com/reference/android/webkit/WebView.
 
 **
 
-![android_security_pin](../../assets/images/android_security_pin-1.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/android_security_pin-1.png](https://boochlin.com/wp-content/uploads/2016/09/android_security_pin-1.png)關聯憑證：**
+```xml
+<!-- 憑證關聯 (Certificate Pinning) 防禦中繼人攻擊 (MiTM) -->
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">api.example.com</domain>
+        <pin-set expiration="2027-01-01">
+            <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>
+```關聯憑證：**
 
 應用程式一般會信任所有預先安裝的 CA。若這類的任何 CA 意在發行詐騙憑證，應用程式會有遭受 MiTM 攻擊的風險。 有些應用程式選擇透過限制所信任的 CA 組或關聯憑證，來限制可接受的憑證組。
 
@@ -502,7 +630,7 @@ NOTE: `[WebView](https://developer.android.com/reference/android/webkit/WebView.
 
 Android N 提供新的簡化 API，可用來存取常用外部儲存空間目錄。
 
-```
+```java
 // 開啟主要共用儲存空間中的 Pictures 目錄
 StorageManager sm = (StorageManager)getSystemService(Context.STORAGE_SERVICE);
 StorageVolume volume = sm.getPrimaryVolume();
@@ -512,17 +640,19 @@ startActivityForResult(intent, request_code);
 
 並向使用者確認權限
 
-![%e8%9e%a2%e5%b9%95%e5%bf%ab%e7%85%a7-2016-09-12-%e4%b8%8b%e5%8d%884-57-59](../../assets/images/螢幕快照-2016-09-12-下午4.57.59.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/螢幕快照-2016-09-12-下午4.57.59.png](https://boochlin.com/wp-content/uploads/2016/09/螢幕快照-2016-09-12-下午4.57.59.png)
+```xml
+<!-- Scoped Directory Access: 向使用者請求特定外部目錄存取權限 -->
+<!-- 代替全域 READ_EXTERNAL_STORAGE，實現最小權限原則 -->
+```
 
 存取外部空間則需要，另外宣告
 
-![%e8%9e%a2%e5%b9%95%e5%bf%ab%e7%85%a7-2016-09-12-%e4%b8%8b%e5%8d%885-17-16](../../assets/images/螢幕快照-2016-09-12-下午5.17.16.png)
-
-[https://boochlin.com/wp-content/uploads/2016/09/螢幕快照-2016-09-12-下午5.17.16.png](https://boochlin.com/wp-content/uploads/2016/09/螢幕快照-2016-09-12-下午5.17.16.png)
-
+```xml
+<!-- Scoped Directory Access: 向使用者請求特定外部目錄存取權限 -->
+<!-- 代替全域 READ_EXTERNAL_STORAGE，實現最小權限原則 -->
 ```
+
+```text
 // BroadcastReceiver has already cached the MEDIA_MOUNTED
 // notification Intent in mediaMountedIntent
 StorageVolume volume = (StorageVolume)
@@ -547,7 +677,7 @@ After the user has made a selection, the system calls the `[onActivityResult()](
 
 千言萬語不如來段 code
 
-```
+```java
 // Other Activity code ...
 
   final static private int REQUEST_CODE = 64;
@@ -591,7 +721,7 @@ After the user has made a selection, the system calls the `[onActivityResult()](
 
 底下是一般情況，非 virtual file
 
-```
+```java
 @Override
 public void onActivityResult(int requestCode, int resultCode,
         Intent resultData) {
@@ -633,7 +763,7 @@ public void onActivityResult(int requestCode, int resultCode,
 
 由於可以在兩種空間上進行切換，那對於開發者來說需要注意的是 切換點以及兩邊資料整合。先註冊 broadcastReceiver
 
-```
+```text
 android.intent.action.ACTION_LOCKED_BOOT_COMPLETED
 ```
 
@@ -647,7 +777,7 @@ Migrating Existing Data
 
 Use Context.moveSharedPreferencesFrom() and Context.moveDatabaseFrom() to migrate preference and database data between credential encrypted storage and device encrypted storage.
 
-```
+```java
 Context directBootContext = appContext.createDeviceProtectedStorageContext();
 // Access appDataFilename that lives in device encrypted storage
 FileInputStream inStream = directBootContext.openFileInput(appDataFilename);

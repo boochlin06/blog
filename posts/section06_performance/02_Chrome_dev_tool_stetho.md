@@ -30,13 +30,13 @@ getting started
 自己動手改
 1.
 
-```
+```groovy
 dependencies { compile 'com.facebook.stetho:stetho:1.1.1' }
 ```
 
 2. 再application裡加入
 
-```
+```java
 public class MyApplication extends Application { 
     public void onCreate() { 
          super.onCreate();
@@ -50,14 +50,14 @@ public class MyApplication extends Application {
 3. 網路觀測比較麻煩  要在http 相關class  裡做攔截
 以okhttp來說
 
-```
+```java
 OkHttpClient client = new OkHttpClient();
 client.networkInterceptors().add(new StethoInterceptor());
 ```
 
  使用前要記得
 
-```
+```groovy
 dependencies {
   // 各自取用
   compile 'com.facebook.stetho:stetho-okhttp:1.0.1'
@@ -77,7 +77,7 @@ okhttpstack是另外寫的，主要是將有關測者的okhttp 加入httpstack
 
 4. 最後開啟你的chrome browserr然後再網址列輸入
 
-```
+```text
 chrome://inspect
 ```
 

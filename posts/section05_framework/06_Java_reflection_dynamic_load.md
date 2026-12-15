@@ -24,15 +24,26 @@
 
 直接上圖
 
-![fscrbar](../../assets/images/fscrbar.jpg)
-
-[https://boochlin.com/wp-content/uploads/2016/03/fscrbar.jpg](https://boochlin.com/wp-content/uploads/2016/03/fscrbar.jpg)
+```mermaid
+classDiagram
+    class AbsListView {
+        -FastScroller mFastScroller
+        +setFastScrollEnabled(boolean)
+    }
+    class FastScroller {
+        -ImageView mThumbImage
+        -ImageView mTrackImage
+        +setThumbDrawable(Drawable)
+    }
+    AbsListView *-- FastScroller : 透過反射存取私有欄位
+```
+*(AbsListView 內部私有成員 mFastScroller 結構)*
 
 完了，看了最新的資料發現這有點無聊，因為後來 android 直接釋出 api 來了，而且超簡單。那某這本書到底在問題個屁啊？原來這問題是 2011 的問題，那抹我對應一下 api level，原來是 3
 
 算了，都提到了就繼續吧，就當作是簡單提一下java reflection api 介紹。
 
-```
+```java
 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB) {
     try {
         // FastScroller.mThumbDrawable 為 fast scroll bar 的畫面，首先必須要透過 AbsListView.mFastScroller
@@ -61,7 +72,7 @@ if (Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB) {
 
 如果看官只是想看快速改出 list view scroll bar.
 
-```
+```java
 listView = (ListView) getView().findViewById(R.id.listView);
 listView.setFastScrollEnabled(true);
 ```
@@ -76,7 +87,7 @@ listView.setFastScrollEnabled(true);
 
 那某這方法啥時會使用到，主要是要避免頻煩更新 native app 對使用者造成的煩躁感，利用這技術可以讓新內容的 apk 可以再不用play store 更新的情況，偷偷重網路下載下來，並更新資料。
 
-```
+```java
 try {
     // myapk.apk 是我們想要載入的對象，myapk_temp.apk 為系統最佳化臨時產生的檔案
     DexFile dexFile = DexFile.loadDex("sdcard/myapk.apk","/sdcard/myapk_temp.apk",0);

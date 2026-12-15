@@ -20,7 +20,7 @@ Retrofit 2
 
 retrofit2 註解封裝
 
-```
+```text
 @Multipart
         @POST("/poll")
         Call createVote(@PartMap Map<String, RequestBody> parametor,
@@ -32,10 +32,9 @@ retrofit2 註解封裝
 
 Android client code
 
-```
+```java
 public void createVote(VoteData voteSetting, List options, File image
             , VoteDataManager.createVoteResponseCallback callback) {
-
 
         Map<String, RequestBody> parameter = new HashMap<>();
 

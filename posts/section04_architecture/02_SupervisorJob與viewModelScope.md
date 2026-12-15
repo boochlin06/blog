@@ -42,9 +42,7 @@ SupervisorJob 是 Job 的一個特殊變體，它打破了「一損俱損」的�
 
 迎來頓悟：**viewModelScope 就是這樣設計的！**
 
-Kotlin
-
-```
+```kotlin
 // ViewModel.kt in androidx.lifecycle
 val ViewModel.viewModelScope: CoroutineScope
     get() {
@@ -63,7 +61,7 @@ val ViewModel.viewModelScope: CoroutineScope
 
 Deferred 是一種更特殊的 Job，它承諾會在未來回傳一個結果。正如其源碼所定義，Deferred **繼承自 Job**。
 
-```
+```kotlin
 // public interface Deferred<out T> : Job { ... }
 ```
 

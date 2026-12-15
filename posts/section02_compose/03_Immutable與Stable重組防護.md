@@ -1,4 +1,4 @@
-# @Immutable @Stable 如果 immutableList 內包含 list ．這樣會造成 recompstion 嗎？
+# @Immutable @Stable 如果 immutableList 內包含 list ．這樣會造成 recomposition 嗎？
 
 > 原文網址：https://boochlin.com/?p=820
 > 發布日期：2025-08-05
@@ -6,160 +6,164 @@
 
 ---
 
-會．結束
+先說答案：**會，而且這絕對是寫 Jetpack Compose 最容易被陰的坑。**
 
-#### **1. List 會造成嚴重的重組問題嗎？在哪種情況？**
+很多人以為外層包了一層 `ImmutableList`，或是類別頭上蓋了 `@Immutable` 的印章，就拿到了免死金牌，以為底下所有元件都不會觸發無效重組了。
 
-**答案是：會，而且絕對比你想像的更嚴重。**
+但 Compose 的穩定性判斷是遞迴檢查的：**只要你最深層的元素包含了一般的 `List`，這個不穩定的破口就會直接把外層的不可變防護罩給刺穿，讓 Compose 的智慧跳過重組（Smart Recomposition）直接破功！**
 
-kotlin.collections.List 在 Compose 的世界中被視為「不穩定 (Unstable)」，因為它是一個介面，Compose 編譯器無法保證它的實作在執行期間不會被修改。
+到底犯了什麼忌諱？我們直接看底層怎麼跑。
 
-**最嚴重的情況有兩種：**
+---
 
-1. LazyColumn 或 LazyRow 顯示成百上千個項目時，一次不必要的重組意味著上百個 Composable 函式被重新執行，CPU 瞬間飆高。
+## Compose 到底在防啥？為什麼這麼怕標準的 `List`？
 
-2. 當列表所在的畫面上方有一個計時器或任何頻繁變動的狀態時，即使這個狀態與列表資料無關，也可能導致列表被一遍又一遍地無謂重繪。
+在 Kotlin 裡，`List<T>` 表面上雖然是唯讀介面（只有 `get()`，沒有 `add()`），但它在底層本質上通常就是個 `java.util.ArrayList`：
 
-Kotlin
-
-```
-@Composable
-fun MainScreen() {
-    // 這個計數器與列表資料無關，但它的改變會觸發 MainScreen 重組
-    var unrelatedCounter by remember { mutableStateOf(0) }
-    val userList = remember { listOf("Alice", "Bob", "Charlie") } // 一個標準 List
-
-    Column {
-        Text("計數器: $unrelatedCounter")
-        Button(onClick = { unrelatedCounter++ }) {
-            Text("觸發父層重組")
-        }
-
-        // 因為 userList 是不穩定的 List，每次按鈕被點擊，
-        // UserList 這個 Composable 都會被強制重組。
-        UserList(users = userList)
-    }
-}
-
-@Composable
-fun UserList(users: List<String>) {
-    Log.d("Recomposition", "UserList 正在重組...") // 你會在 Logcat 看到這行不斷出現
-    LazyColumn {
-        items(users) { user ->
-            Text(user)
-        }
-    }
-}
+```kotlin
+val standardList: List<String> = mutableListOf("A", "B") // 向上轉型為唯讀 List
 ```
 
-在上述範例中，每次點擊按鈕，UserList 都會重組，這就是效能浪費的根源。
+這在 Compose 眼裡有兩個致命問題：
+1. **介面根本防不住可變**：外部只要隨便轉型 `(standardList as MutableList).add("C")`，裡面的內容就被改了，而且記憶體位址（Reference）完全沒變！
+2. **編譯器猜不透它會不會變**：Compose Compiler 在編譯時無法保證這份 `List` 永遠不會變。為了避免「資料變了但畫面沒刷新」的事故，編譯器只能保守地把所有 `List`、`Set`、`Map` 通通打上 **Unstable（不穩定）** 的標籤。
 
-#### **2. 如果用 ImmutableList 可以改善嗎？**
+一旦 Composable 函式的參數被標為 Unstable，只要父層一重組，**Compose 就無法信任傳進來的參數，只能強制重新執行這個子元件，完全跳不過（Non-skippable）**。
 
-**可以，而且是立竿見影的改善。**
+---
 
-kotlinx.collections.immutable.ImmutableList 從類型層面就向編譯器立下了一個「保證書」：**我一旦被創建，就永遠不會改變**。
+## 如果層層包進去，到底會發生啥事？4 種實測
 
-有了這個保證，Compose 就可以放心地進行優化。當父層重組時，Compose 檢查傳給 UserList 的 ImmutableList，只需做一次結構相等性比較（equals()）。若物件的內容沒變（equals() 返回 true），Compose 就知道不需要觸發重組。
+如果我們把不可變與可變集合層層嵌套，到底會發生啥事？直接看這 4 種實測組合：
 
-你只需將 listOf(…) 改為 persistentListOf(…) 或 .toImmutableList()，上面範例中的效能問題就迎刃而解。
-
-#### **3. ImmutableList 如果裡面有 List 會有問題嗎？**或者反過來想想看
-
-**會。** 但是到底是啥問題
-
-如果你這麼寫：會發生啥事？
-
-Kotlin
-
-```
+```kotlin
+// 組合 1：外層不可變，內層可變
 State<ImmutableList<MutableList<T>>>
-// 對 MutableList add new item,  不會發生重組
 
+// 組合 2：外層不可變，內層一般 List
 State<ImmutableList<List<T>>>
-// List<T> 是不穩定的，不管你怎麼包，我就是不信任，不會跳過重組，每次都重組
 
+// 組合 3：內外皆深度不可變
 State<ImmutableList<ImmutableList<T>>>
-// 超級保證，內到外都保證．不會重組
 
+// 組合 4：手動標註 @Immutable 包裝類
 @Immutable
 data class StableListWrapper<T>(val items: List<T>)
-// 都說了，下保證@Immutable 絕對不會重組
 ```
 
-```
-// 這是一個父層元件，它有兩個自己的狀態
+### 1. `ImmutableList<MutableList<T>>` —— 畫面裝死，改了也不重組
+- **現象**：你對內層的 `MutableList` 呼叫 `.add()`，**畫面完全不會重組！**
+- **原因**：外層 `ImmutableList` 的記憶體位址根本沒變，Compose 判定「外層很穩定，而且物件沒換」，直接跳過重組；而內層的一般 `MutableList` 又沒有 Compose 的 State 觀察機制。
+- **下場**：資料明明變了，UI 卻裝死不動，直到其他無關狀態觸發重組才突然跳出來，產生極其難查的幽靈 Bug。
+
+### 2. `ImmutableList<List<T>>` —— 破洞外漏，每次必被強迫重組
+- **現象**：父層任何無關的 State 改變，接收這個參數的子元件**每一次都會跟著被強制重組！**
+- **原因**：雖然外層頂著 `ImmutableList` 的光環，但 Compose Compiler 往泛型裡面一挖，看到了 `List<T>`（Unstable）。編譯器直接宣告：「我不信任你的內部元素！」
+- **實戰代碼看 Logcat 刷屏**：
+
+```kotlin
 @Composable
 fun ParentScreen() {
-    // 狀態 1：控制一個開關是否開啟
-    var isToggleOn by remember { mutableStateOf(false) }
+    var counter by remember { mutableStateOf(0) }
 
-    val userList: ImmutableList<List<String>> = remember {
-        persistentListOf(
-            listOf("Alice", "Engineer"),
-            listOf("Bob", "Designer")
-        )
-    }
+    // 外層是 ImmutableList，但內層是普通 List<String>
+    val nestedList: ImmutableList<List<String>> = remember {
+        persistentListOf(
+            listOf("Alice", "Android"),
+            listOf("Bob", "Backend")
+        )
+    }
 
-    Column {
-        Row {
-            Text("Enable Feature:")
-            Switch(checked = isToggleOn, onCheckedChange = { isToggleOn = it })
-        }
-
-        UserListComponent(users = userList)
-    }
+    Column {
+        Button(onClick = { counter++ }) { Text("無關計數器: $counter") }
+        // 💥 每次點擊按鈕，NestedUserList 都會被迫重組！
+        NestedUserList(data = nestedList)
+    }
 }
 
-// 這是一個子層元件，專門用來顯示列表
 @Composable
-fun UserListComponent(users: ImmutableList<List<String>>) {
-    //... 這裡會用 LazyColumn 等等來顯示用戶列表...
-    Log.d("Recomposition", "UserListComponent is being recomposed.")
+fun NestedUserList(data: ImmutableList<List<String>>) {
+    Log.d("Recomposition", "NestedUserList 正在重組...") // Logcat 每次點擊都瘋狂刷屏
+    LazyColumn {
+        items(data) { group ->
+            Text("組別: ${group.joinToString()}")
+        }
+    }
 }
 ```
 
-#### **4. @Immutable 怎麼做到的？**
+### 3. `ImmutableList<ImmutableList<T>>` —— 深度不可變，堅不可摧
+- **現象**：父層不管怎麼重組，只要 `nestedList` 沒有換新實例，子元件 **100% 完美跳過（Skippable）**！
+- **原因**：從外層到內層全部都是由 `kotlinx.collections.immutable` 提供的不可變集合，編譯期推斷完全為 Stable，達成純粹的元件快取。
 
-當 Compose 無法自動推斷一個類別的穩定性時（例如它來自別的模組，或包含了非標準的類型），你可以手動為它蓋上一個「品質保證」的章
+### 4. `@Immutable data class Wrapper(val items: List<T>)` —— 開發者的口頭支票
+- **現象**：元件確實能夠跳過重組，但這是一張**有風險的切結書**。
+- **原因**：`@Immutable` 是你在向編譯器發誓：*「我保證這裡面的東西絕不修改」*。編譯器相信了你，強制把它當 Stable 看待。
+- **代價**：如果有人在外面偷偷改了傳進來的 List 內容，Compose 是不會知道的，畫面一樣會裝死不更新。
 
-@Immutable 是你能給出的**最強**保證書。它告訴編譯器：
+---
 
-> 
+## 那難道要一直手動包標籤？Strong Skipping Mode 出現了
 
-「我保證，這個類別的所有公開屬性都是 val，且它們的類型也都是不可變的。你可以完全信任我，只要我的物件參考沒變，我從裡到外都絕無變化。」
+在以前（Compose 1.5 之前），這件事真的是每個 Android 開發者的痛，常常要在專案到處貼 `@Immutable`，或者逼每個人都把 `List` 改寫成 `ImmutableList`。
 
-Kotlin
+但從 **Compose Compiler 1.5.4+** 引入、並在 **Kotlin 2.0 / Compose 1.7+ 預設啟用** 的 **Strong Skipping Mode（強跳過模式）**，遊戲規則變了！
 
-```
+### Strong Skipping 帶來了啥改變？
+1. **Unstable 參數也可以跳過重組了**：
+   在過去，只要參數有 `List` 這種 Unstable 型別，該 Composable 就直接被宣判無法跳過。但在 Strong Skipping 下，**所有 Composable 預設都可以跳過（Skippable）**！
+2. **比對方式變得更聰明**：
+   - 遇到 Unstable 參數時，Compose 會先做參照比對（`===`），若不同則退一步**調用 `equals()` 做實質內容比對**。如果內容根本沒變，就算是一般的 `List<String>`，Compose 也會聰明地跳過重組！
+
+### 既然有了 Strong Skipping，為什麼我們還是需要 `ImmutableList`？
+很多人以為「有了 Strong Skipping，老子就可以隨便傳 `List` 了」，這又是另一個坑：
+
+1. **大清單的 `equals()` 是 $O(N)$ 負擔**：
+   如果你的 `List` 有 1,000 筆資料，每次父層重組，Strong Skipping 為了確認內容有沒有變，就得跑 1,000 次比對！重組是跳過了沒錯，但 CPU 全浪費在比對字串上了。
+2. **`ImmutableList` 的持久化結構優勢**：
+   `kotlinx.collections.immutable`（例如 `PersistentList`）底層採用 Trie 樹結構共享。如果資料沒變，物件參照一定相同（`===` 瞬間命中，常數時間搞定），根本不用全表遍歷。
+
+---
+
+## 總結：實務上該怎麼防重組？
+
+| 場景 | 推薦做法 | 核心理由 |
+| :--- | :--- | :--- |
+| **單純平鋪列表展示** | `kotlinx.collections.immutable.ImmutableList<T>` | 表明不可變意圖，省下大清單無謂的深度 `equals()` 遍歷 |
+| **巢狀分組資料結構** | `ImmutableList<ImmutableList<T>>` 或包成完整不可變 Model | 確保不可變防護「由內而外」徹底封閉，杜絕穿透 |
+| **需要動態增刪改查** | `mutableStateListOf<T>()` | 由 Compose 官方 State 管理，增刪元素精確通知特定 Item 重組 |
+| **跨模組/資料庫 Model** | 啟用 Strong Skipping Mode，或透過 Mapper 轉成 UI Model | 避免在資料層或商業邏輯層到處依賴 Compose 專用標籤 |
+
+### 乾淨的實戰範例：
+
+```kotlin
+// 1. 深度不可變的 UI Model
 @Immutable
-data class UiConfig(val title: String, val features: ImmutableSet<String>)
-```
-
-Compose 看到這個註解，就會將 UiConfig 視為穩定類型，賦予它跳過重組的能力。
-
-#### **5. @Stable 聽說也是差不多功能，但是…**
-
-是的，@Stable 和 @Immutable 的目標相同：**都是為了告訴 Compose「我是穩定的，你可以優化我」**。
-
-**「但是」**，它們的承諾方式不同：
-
-* **@Immutable 一個更強的保證。表示所有屬性都是 val 且類型不可變。該物件是「深度」不可變的。**
-
-* **@Stable 一個更通用的保證。表示該類型可能是可變的，但它承諾在任何變更發生時都會通知 Compose。**
-
-@Stable 允許一個類別內部持有**可變的狀態**，但前提是這個狀態的變化必須是 Compose **可以觀察到的**（例如使用 MutableState）。
-
-Kotlin
-
-```
-@Stable
-class SearchUiState(
-    val query: MutableState<String>,
-    val searchHistory: String
+data class UserGroupUiState(
+    val groupTitle: String,
+    // 內層也必須是不可變集合，形成完整的閉環防護
+    val members: PersistentList<UserUiState> = persistentListOf()
 )
+
+@Immutable
+data class UserUiState(
+    val id: String,
+    val name: String,
+    val avatarUrl: String
+)
+
+// 2. 呈現層 Composable：在任何版本下都 100% 穩定跳過重組
+@Composable
+fun GroupList(groups: PersistentList<UserGroupUiState>) {
+    LazyColumn {
+        items(groups, key = { it.groupTitle }) { group ->
+            GroupHeader(title = group.groupTitle)
+            group.members.forEach { user ->
+                UserRow(user = user)
+            }
+        }
+    }
+}
 ```
 
-@Stable 告訴 Compose：「我的 query 可能會變，但它是 MutableState，所以它一變你就會知道。你可以根據 query 的變化來決定是否重組。」
-
-這讓 @Stable 在管理需要與 UI 互動的、動態變化的狀態時非常有用。但要小心，如果你在 @Stable 類別中混入了像 List 這樣的不穩定類型，它的穩定性承諾就會被打折扣，甚至失效。
+記住一句話：**外層包得再漂亮，只要裡面留了一個可變的缺口，Compose 的重組防護罩就會直接被刺穿。**

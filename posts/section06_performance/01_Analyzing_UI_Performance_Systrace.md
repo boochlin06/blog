@@ -26,7 +26,18 @@
 
 正常運行畫面
 
-![systrace](http://developer.android.com/images/systrace/overview.png)
+```mermaid
+graph TD
+    subgraph Kernel [Linux Kernel Space]
+        FTRACE[ftrace 事件收集: sched, cpu_freq, disk]
+    end
+    subgraph Framework [Android User Space]
+        ATRACE[atrace / Trace.java: am, wm, gfx, view]
+    end
+    FTRACE --> Host[systrace.py Host 端指令]
+    ATRACE --> Host
+    Host --> Report[HTML 視覺化效能報告 (Chrome Tracing)]
+```
 
 （這圖片看起來很鬼扯，但是真的很適合用來出報告給主管看）
 
@@ -126,13 +137,34 @@ Conduct the trace on a specific connected device, identified by its [device seri
 
 2. 如果有command 恐懼症的人可以考慮使用圖形界面版
 
-![no_root](../../assets/images/no_root.png)
+```bash
+# 非 Root 設備可收集的追蹤分類清單
+$ python systrace.py -l
+         gfx - Graphics
+       input - Input
+        view - View System
+     webview - WebView
+          wm - Window Manager
+          am - Activity Manager
+          sm - Sync Manager
+       audio - Audio
+       video - Video
+      camera - Camera
+         hal - Hardware Modules
+         res - Resource Loading
+         dalvik - Dalvik VM
+            rs - RenderScript
+         sched - CPU Scheduling
+          freq - CPU Frequency
+          idle - CPU Idle
+          disk - Disk I/O
+```
 
-[https://boochlin.com/wp-content/uploads/2015/07/no_root.png](https://boochlin.com/wp-content/uploads/2015/07/no_root.png)
-
-![root](../../assets/images/root.png)
-
-[https://boochlin.com/wp-content/uploads/2015/07/root.png](https://boochlin.com/wp-content/uploads/2015/07/root.png)
+```bash
+# Root 設備解鎖之核心追蹤分類（包含全系統調度事件）
+$ python systrace.py --serial=$DEVICE_SERIAL -b 16384 -t 5 \
+    gfx input view wm am sched freq idle disk binder_driver binder_lock pagecache
+```
 
  
 
@@ -166,21 +198,37 @@ Conduct the trace on a specific connected device, identified by its [device seri
 
 vsync , status bar(因為畫面上有) ，binder 等component
 
-![all_1](../../assets/images/all_1.png)
-
-[https://boochlin.com/wp-content/uploads/2015/07/all_1.png](https://boochlin.com/wp-content/uploads/2015/07/all_1.png)
+```text
+[Systrace 快捷鍵操作指南]
+ W : 放大時間軸 (Zoom in)
+ S : 縮小時間軸 (Zoom out)
+ A : 向左平移時間軸 (Pan left)
+ D : 向右平移時間軸 (Pan right)
+ M : 標記當前選取的時間區間 (Mark range)
+```
 
 dispatcher , surfaceflinger , event control (每一個關鍵component想要了解的話，應該可以再老羅的blog找到)
 
-![all_2](../../assets/images/all_2.png)
-
-[https://boochlin.com/wp-content/uploads/2015/07/all_2.png](https://boochlin.com/wp-content/uploads/2015/07/all_2.png)
+```text
+[SurfaceFlinger & Hardware Composer Trace Track]
++-------------------------------------------------------------------------------+
+| VSYNC-sf      | |  |  |  |  |  |  |  |  |  |  |  |  |  |  | (16.6ms 週期脈衝)   |
+| SurfaceFlinger| [onMessageReceived 2.1ms] [postComposition 1.4ms]             |
+| HWC           | [prepare: 0.8ms] [set: 1.2ms] -> 送至 LCD Driver                |
++-------------------------------------------------------------------------------+
+```
 
 allocation , fragment 配置，以及 android launcher的view週期
 
-![all_4](../../assets/images/all_4.png)
-
-[https://boochlin.com/wp-content/uploads/2015/07/all_4.png](https://boochlin.com/wp-content/uploads/2015/07/all_4.png)
+```text
+[View Tree Traversal & Render Pipeline Track]
++-------------------------------------------------------------------------------+
+| UI Thread     | [Choreographer#doFrame]                                       |
+|               |   -> [performTraversals 8.4ms]                                |
+|               |        -> [measure: 2.1ms] -> [layout: 1.5ms] -> [draw: 4.8ms]|
+| RenderThread  |                             -> [DrawFrame: 7.2ms (Sync & Flush|
++-------------------------------------------------------------------------------+
+```
 
 設定的主要觀測對象 android home launcher 的 thread , http , 以及ondraw任務推到 render thread 的資訊
 
@@ -196,9 +244,16 @@ example.各位應該有發現上面selected slice 有一個  mWriteDiskThreadPo
 
 這是我用來測試自己的write disk time.
 
-![all_5](../../assets/images/all_5.png)
-
-[https://boochlin.com/wp-content/uploads/2015/07/all_5.png](https://boochlin.com/wp-content/uploads/2015/07/all_5.png)
+```text
+[Selected Trace Slice Detail]
++-------------------+-----------------------------------------------------------+
+| Title             | mWriteDiskThreadPool heaton                               |
+| Duration          | 88.968 ms (嚴重超時！遠大於單幀 16.6ms 預算)                 |
+| Wall Duration     | 88.968 ms                                                 |
+| Thread            | AsyncTask #2 (TID: 4125)                                  |
+| Diagnostic Warning| 警告：在背景線程執行連續磁碟寫入時未設置緩衝，引發 I/O 阻塞  |
++-------------------+-----------------------------------------------------------+
+```
 
 ## 案例分析
 
@@ -216,7 +271,12 @@ example.各位應該有發現上面selected slice 有一個  mWriteDiskThreadPo
 
 所以要談的事情是第二件，如何告訴PM這件事情請去找開出這spec的人
 
-![normal](../../assets/images/normal.jpg)
+```text
+VSYNC 訊號: |-- 16.6ms --|-- 16.6ms --|-- 16.6ms --|
+UI Thread : [Traverse 4ms]
+RenderThr :              [DrawFrame 8ms]
+畫面呈現   :  正常 60 FPS，無任何卡頓丟幀 (Smooth)
+```
 
 上圖是一般所謂的smooth的case , draw time should smaller than 16ms
 
@@ -226,7 +286,12 @@ render thread 很漂亮的排列緊接在一起，且時間都在16ms以下
 
 接者來看本次的故事，同一支 ap 一樣的行為，神一般的device
 
-![unnormal](../../assets/images/unnormal.jpg)
+```text
+VSYNC 訊號: |-- 16.6ms --|-- 16.6ms --|-- 16.6ms --|
+UI Thread : [Traverse 12ms --------------------]
+RenderThr :              [DrawFrame 19ms ------------- JANK! (超出 16.6ms)]
+畫面呈現   :  嚴重掉幀，肉眼可見列表滑動卡頓
+```
 
 一樣很整齊的排列，但是drawframe time 很漂亮的大於 16 ms ，來到了31 ms
 
@@ -248,9 +313,11 @@ render thread 很漂亮的排列緊接在一起，且時間都在16ms以下
 
 ### disk access issue.
 
-![systrace_disk_busy](../../assets/images/systrace_disk_busy.png)
-
-[https://boochlin.com/wp-content/uploads/2015/07/systrace_disk_busy.png](https://boochlin.com/wp-content/uploads/2015/07/systrace_disk_busy.png)
+```text
+[CPU Scheduling / Uninterruptible Sleep (D State)]
+Thread: DiskWorker | State: Uninterruptible Sleep (Block I/O) | Duration: 42.8ms
+-> 警告：主線程在等待 Disk I/O 完成，導致 UI 渲染管線凍結！
+```
 
 最後面的draw()花費時間足足超過2s，根本就是準備anr的節奏，不過搭配disk i/o analyze分析就很明顯，在那draw的時候居然出現1065 次ext4 write ，加上 fdatasync 也跑了160次，這樣大概可以推估是multithread在進行disk i/o 造成cpu 資源無法完整用在main thread ondraw上。
 

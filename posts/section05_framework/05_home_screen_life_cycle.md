@@ -18,11 +18,36 @@
 
 這是一般的情況
 
-![activity flow](http://developer.android.com/images/training/basics/basic-lifecycle.png)
+```mermaid
+stateDiagram-v2
+    [*] --> NonExistent
+    NonExistent --> Created: onCreate()
+    Created --> Started: onStart()
+    Started --> Resumed: onResume() (前景運行中)
+    Resumed --> Paused: onPause() (失去焦點)
+    Paused --> Resumed: onResume()
+    Paused --> Stopped: onStop() (完全不可見)
+    Stopped --> Started: onRestart() -> onStart()
+    Stopped --> Destroyed: onDestroy()
+    Destroyed --> [*]
+```
 
 使用ap1 中，切換到  ap2 正常來說會是
 
-![](http://developer.android.com/images/training/basics/basic-lifecycle-paused.png)
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App1 as 前景 Activity 1
+    participant AMS as ActivityManagerService
+    participant App2 as 新開啟 Activity 2 / Home Launcher
+
+    App1->>AMS: 使用者觸發切換 / 點擊 Home 鍵
+    AMS->>App1: 1. 呼叫 onPause() (暫停動畫/釋放獨佔硬體)
+    App1-->>AMS: 完成 onPause
+    AMS->>App2: 2. 呼叫 onCreate() / onStart() / onResume()
+    App2-->>AMS: 完成 onResume (Activity 2 進入前景)
+    AMS->>App1: 3. 呼叫 onStop() (Activity 1 完全移入背景)
+```
 
 #### **ap1  進入  onPause —->  ap2  進入 onResume**
 

@@ -16,13 +16,13 @@
 
 1.必須再Android.mk下加入
 
-```
+```makefile
 LOCAL_JNI_SHARED_LIBRARIES := libxxx
 ```
 
 就是把so文件放到apk文件里的libs/armeabi里，而include $(LOCAL_PATH)/jni/Android.mk为了编译so文件。
 
-```
+```makefile
 LOCAL_JAVA_LIBRARIES := qcom.fmradio
 ```
 
@@ -45,7 +45,7 @@ ref:
 
 这个name属性是来设置你所有activity所属于哪个application的，默认是android.app.Application，你也可以自己定义一个类例如
 
-```
+```java
 public class MyApplication extends Application {}
 ```
 
@@ -57,7 +57,7 @@ MyApplication类的作用是为了放一些全局的和一些上下文都要用�
 
 3.再程式碼中加入讓系統正式讀入lib
 
-```
+```text
 static {
 System.loadLibrary("qcomfm_jni");
 }

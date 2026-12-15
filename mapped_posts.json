@@ -2,21 +2,30 @@
   {
     "section": "section01_edge_ai",
     "file": "00_全系列架構對照導覽.md",
-    "title": "Android 爛裝置想跑人臉辨識系列 – 風格重構審閱導覽",
-    "url": "",
+    "title": "《爛裝置想跑 AI》全系列架構導覽：百元晶片的極限壓榨與破局地圖",
+    "url": "https://boochlin.com/?p=1101",
     "relPath": "posts/section01_edge_ai/00_全系列架構對照導覽.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
+      "edge-ai",
       "qm215",
-      "low-end-device",
-      "hardware-spec",
-      "soc",
-      "architecture"
-    ]
+      "architecture-design",
+      "embedded-linux"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_EDGE_AI%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_EDGE_AI)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23EA580C%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Crect%20x%3D%2222%22%20y%3D%2232%22%20width%3D%2226%22%20height%3D%2226%22%20rx%3D%224%22%20fill%3D%22%23EA580C%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23EA580C%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%225%22%20fill%3D%22%23EA580C%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M48%2045h8M22%2045h-8M35%2032v-8M35%2058v8%22%20stroke%3D%22%23EA580C%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2258%22%20cy%3D%2245%22%20r%3D%222%22%20fill%3D%22%23EA580C%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2245%22%20r%3D%222%22%20fill%3D%22%23EA580C%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2222%22%20r%3D%222%22%20fill%3D%22%23EA580C%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2268%22%20r%3D%222%22%20fill%3D%22%23EA580C%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EEDGE%20AI%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23EA580C%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "401",
+      "461"
+    ],
+    "relationReason": "系列全景導覽，定義 QM215 極限壓榨邊界，直接導引至硬體極限與評估篇"
   },
   {
     "section": "section01_edge_ai",
@@ -24,18 +33,27 @@
     "title": "Android 爛裝置想跑人臉辨識0 – 到底有多爛？",
     "url": "https://boochlin.com/?p=401",
     "relPath": "posts/section01_edge_ai/00_到底有多爛.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
       "qm215",
-      "low-end-device",
-      "hardware-spec",
-      "soc",
-      "architecture"
-    ]
+      "arm-cortex-a53",
+      "hardware-bottleneck",
+      "edge-ai"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_401_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_401_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "1101",
+      "461"
+    ],
+    "relationReason": "硬體規格解構（4x A53 1.3GHz / 2GB RAM），直接銜接系統評估"
   },
   {
     "section": "section01_edge_ai",
@@ -43,18 +61,27 @@
     "title": "Android 爛裝置想跑人臉辨識1 – 評估第一",
     "url": "https://boochlin.com/?p=461",
     "relPath": "posts/section01_edge_ai/01_評估第一.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "qm215",
-      "low-end-device",
-      "hardware-spec",
-      "soc",
-      "architecture"
-    ]
+      "memory-profiling",
+      "smaps",
+      "hardware-benchmark",
+      "bom-cost"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_461_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_461_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "401",
+      "416"
+    ],
+    "relationReason": "以 dumpsys meminfo 與 smaps 建立記憶體基準線，引出後續裁剪需求"
   },
   {
     "section": "section01_edge_ai",
@@ -62,17 +89,27 @@
     "title": "Android 爛裝置想跑人臉辨識2 – 記憶體優化：無用系統服務徹底剔除",
     "url": "https://boochlin.com/?p=416",
     "relPath": "posts/section01_edge_ai/02_無用系統服務out.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "aosp",
-      "system-services",
       "system-slimming",
-      "init-rc"
-    ]
+      "init-rc",
+      "aosp-services",
+      "memory-optimization"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_416_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_416_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "461",
+      "418"
+    ],
+    "relationReason": "裁剪 28 個原生系統服務奪回 350MB，為內核記憶體擴展騰出空間"
   },
   {
     "section": "section01_edge_ai",
@@ -80,18 +117,27 @@
     "title": "Android 爛裝置想跑人臉辨識3 – 系統優化：ZRAM, SWAP, KSM 擴張最大值",
     "url": "https://boochlin.com/?p=418",
     "relPath": "posts/section01_edge_ai/03_ZRAM_SWAP_KSM.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "memory-management",
-      "lmkd",
-      "zram",
-      "gc",
-      "zero-copy"
-    ]
+      "zram-swap",
+      "linux-kernel-tuning",
+      "ksm",
+      "memory-compression"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_418_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_418_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "416",
+      "431"
+    ],
+    "relationReason": "LZ4 虛擬記憶體擴展，與 Userspace LMKD 共同構成雙層記憶體控場閥門"
   },
   {
     "section": "section01_edge_ai",
@@ -99,18 +145,27 @@
     "title": "Android 爛裝置想跑人臉辨識4 – 記憶體控場師LMKD",
     "url": "https://boochlin.com/?p=431",
     "relPath": "posts/section01_edge_ai/04_記憶體控場師LMKD.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "memory-management",
       "lmkd",
-      "zram",
-      "gc",
-      "zero-copy"
-    ]
+      "pressure-stall-info",
+      "oom-killer",
+      "process-supervision"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_431_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_431_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "418",
+      "453"
+    ],
+    "relationReason": "Linux PSI 微秒級壓力感測與進程守護，接軌 Dalvik/ART GC 節流"
   },
   {
     "section": "section01_edge_ai",
@@ -118,18 +173,28 @@
     "title": "Android 爛裝置想跑人臉辨識5 – GC 是唯一會關心你 OOM 的好人",
     "url": "https://boochlin.com/?p=453",
     "relPath": "posts/section01_edge_ai/05_GC是唯一關心你OOM的好人.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "memory-management",
-      "lmkd",
-      "zram",
-      "gc",
-      "zero-copy"
-    ]
+      "garbage-collection",
+      "art-runtime",
+      "allocation-rate",
+      "zero-allocation"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_453_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_453_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "431",
+      "912",
+      "933"
+    ],
+    "relationReason": "解析 ART GC 觸發機制，提出 0-new 鐵律，直接支撐相機零拷貝管線"
   },
   {
     "section": "section01_edge_ai",
@@ -137,18 +202,28 @@
     "title": "Android 爛裝置想跑人臉辨識6 – 三路高頻影像流：三倍蓋亞，趕快 GC",
     "url": "https://boochlin.com/?p=912",
     "relPath": "posts/section01_edge_ai/06_三路高頻影像流零拷貝.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "memory-management",
-      "lmkd",
-      "zram",
-      "gc",
-      "zero-copy"
-    ]
+      "zero-copy",
+      "direct-buffer",
+      "camera-pipeline",
+      "bitmap-pool"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_912_featured_opt-300x164.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_912_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "453",
+      "952",
+      "968"
+    ],
+    "relationReason": "單一可重用 Bitmap 鐵碗與 DirectByteBuffer，為後續 FastCV 影像轉換提供指標"
   },
   {
     "section": "section01_edge_ai",
@@ -156,18 +231,27 @@
     "title": "Android 爛裝置想跑人臉辨識 – GC Thrashing 思路補充",
     "url": "https://boochlin.com/?p=933",
     "relPath": "posts/section01_edge_ai/07_1_GC_Thrashing思路補充.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "memory-management",
-      "lmkd",
-      "zram",
-      "gc",
-      "zero-copy"
-    ]
+      "gc-thrashing",
+      "finalizer-reference",
+      "thread-scheduling",
+      "memory-leak"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_933_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_933_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "453",
+      "912"
+    ],
+    "relationReason": "深入 FinalizerReference 堆疊鎖死引起的 GC Thrashing 崩潰排查"
   },
   {
     "section": "section01_edge_ai",
@@ -175,16 +259,27 @@
     "title": "Android 爛裝置想跑人臉辨識7 – 物理世界需要 watchdog",
     "url": "https://boochlin.com/?p=895",
     "relPath": "posts/section01_edge_ai/07_物理世界需要Watchdog.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
       "watchdog",
-      "high-availability",
-      "process-supervision"
-    ]
+      "hardware-reliability",
+      "process-supervision",
+      "high-availability"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_895_featured_opt-300x164.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_895_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "431",
+      "1010"
+    ],
+    "relationReason": "軟硬體雙看門狗保活機制，為 7x24 工控閘機與斷網同步提供底層可用性保障"
   },
   {
     "section": "section01_edge_ai",
@@ -192,18 +287,27 @@
     "title": "Android 爛裝置想跑人臉辨識8 – YUV_420_888 還能怎樣加速：QFastCV",
     "url": "https://boochlin.com/?p=952",
     "relPath": "posts/section01_edge_ai/08_YUV加速QFastCV.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "neon",
-      "fastcv",
-      "acl-sgemm",
-      "tof",
-      "3d-pointcloud"
-    ]
+      "qualcomm-fastcv",
+      "yuv-conversion",
+      "jni-zero-copy",
+      "simd-acceleration"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_952_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_952_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "912",
+      "1006"
+    ],
+    "relationReason": "JNI 零拷貝指標直穿 FastCV 函式庫，引申出 NEON 極限榨汁需求"
   },
   {
     "section": "section01_edge_ai",
@@ -211,18 +315,27 @@
     "title": "Android 爛裝置想跑人臉辨識 番外篇 – 從 50ms 到 3ms：ARM NEON、FastCV 與記憶體極限榨汁指南",
     "url": "https://boochlin.com/?p=1006",
     "relPath": "posts/section01_edge_ai/09_1_NEON與記憶體極限榨汁番外篇.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "neon",
-      "fastcv",
-      "acl-sgemm",
-      "tof",
-      "3d-pointcloud"
-    ]
+      "simd-neon",
+      "cache-blocking",
+      "latency-hiding",
+      "assembly-optimization"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_1006_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_1006_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "952",
+      "943"
+    ],
+    "relationReason": "A53 延遲隱藏與 L1 快取分塊，為 1:N 特徵矩陣相乘打下底層向量化基石"
   },
   {
     "section": "section01_edge_ai",
@@ -230,18 +343,27 @@
     "title": "Android 爛裝置想跑人臉辨識9 – 兄弟齊心，軟硬兼施：ARM Compute Library (ACL)",
     "url": "https://boochlin.com/?p=943",
     "relPath": "posts/section01_edge_ai/09_兄弟齊心ACL_SGEMM.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "neon",
-      "fastcv",
-      "acl-sgemm",
-      "tof",
-      "3d-pointcloud"
-    ]
+      "arm-compute-library",
+      "sgemm",
+      "matrix-multiplication",
+      "simd-neon"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_943_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_943_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "1006",
+      "968"
+    ],
+    "relationReason": "ARM Compute Library ACL SGEMM 實測，完成 AI 特徵向量極限比對"
   },
   {
     "section": "section01_edge_ai",
@@ -249,18 +371,27 @@
     "title": "Android 爛裝置想跑人臉辨識10 – 雙鏡頭的時空修羅場：RGB 與 ToF",
     "url": "https://boochlin.com/?p=968",
     "relPath": "posts/section01_edge_ai/10_雙鏡頭時空同步.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "neon",
-      "fastcv",
-      "acl-sgemm",
-      "tof",
-      "3d-pointcloud"
-    ]
+      "dual-camera-sync",
+      "sensor-fusion",
+      "timestamp-alignment",
+      "time-of-flight"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_968_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_968_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "912",
+      "997"
+    ],
+    "relationReason": "RGB 與 ToF 雙鏡頭時間戳滑動視窗校驗，為 3D 點雲輸入提供對齊影格"
   },
   {
     "section": "section01_edge_ai",
@@ -268,18 +399,27 @@
     "title": "Android 爛裝置想跑人臉辨識11 – ToF RAW12 轉 3D 點雲",
     "url": "https://boochlin.com/?p=997",
     "relPath": "posts/section01_edge_ai/11_ToF_RAW12轉3D點雲.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "neon",
-      "fastcv",
-      "acl-sgemm",
-      "tof",
-      "3d-pointcloud"
-    ]
+      "time-of-flight",
+      "raw12-unpacking",
+      "simd-neon",
+      "point-cloud"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_997_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_997_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "968",
+      "1006"
+    ],
+    "relationReason": "RAW12 拆包與 NEON 牛頓疊代開方，產出活體檢測所需之 3D 空間點雲"
   },
   {
     "section": "section01_edge_ai",
@@ -287,17 +427,27 @@
     "title": "Android 爛裝置想跑人臉辨識12 – 說到底還是一台 IOT：WebSocket 篇",
     "url": "https://boochlin.com/?p=1010",
     "relPath": "posts/section01_edge_ai/12_說到底還是一台IoT_WebSocket.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "websocket",
-      "webrtc",
-      "iot",
-      "offline-sync"
-    ]
+      "websocket-iot",
+      "offline-sync",
+      "sqlite-optimization",
+      "cursorwindow-limit"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_1010_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_1010_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "895",
+      "1118"
+    ],
+    "relationReason": "閘機 WebSocket 離線補傳、CursorWindow 2MB 邊界防禦與磁碟照片路徑化"
   },
   {
     "section": "section01_edge_ai",
@@ -305,35 +455,54 @@
     "title": "Android 爛裝置想跑人臉辨識13 – 為了幾乎不會用到的功能需要大改特改的 WebRTC",
     "url": "https://boochlin.com/?p=1015",
     "relPath": "posts/section01_edge_ai/13_為了極少用功能大改的WebRTC.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "websocket",
-      "webrtc",
-      "iot",
-      "offline-sync"
-    ]
+      "webrtc-stream",
+      "frame-dispatcher",
+      "camera-hal3",
+      "nat-traversal"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_1015_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_1015_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "912",
+      "30"
+    ],
+    "relationReason": "單進程相機多路影格分發至 WebRTC VideoCapturer，連結 Camera HAL3 架構"
   },
   {
     "section": "section01_edge_ai",
     "file": "14_門禁機當BLE_Peripheral現場踩坑記.md",
     "title": "Android 爛裝置想跑人臉辨識14 – 門禁機當 BLE Peripheral 的現場踩坑記",
-    "url": "",
+    "url": "https://boochlin.com/?p=1118",
     "relPath": "posts/section01_edge_ai/14_門禁機當BLE_Peripheral現場踩坑記.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "running-ai-on-constrained-devices",
-    "seriesName": "爛裝置想跑 AI（旗艦專案 18 篇全集）",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": "series-edge-ai-qm215",
+    "seriesName": "《爛裝置想跑 AI》旗艦實錄",
     "status": "Current",
     "tags": [
-      "ble",
-      "peripheral",
-      "gatt",
+      "ble-peripheral",
+      "gatt-server",
+      "packet-fragmentation",
       "iot-provisioning"
-    ]
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/meme1118_ble_opt-300x169.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/meme1118_ble_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "1010"
+    ],
+    "relationReason": "31-Byte 廣播預算裁剪、GATT 特徵值分包序號與原子化 Transaction Commit"
   },
   {
     "section": "section02_compose",
@@ -342,16 +511,26 @@
     "url": "https://boochlin.com/?p=650",
     "relPath": "posts/section02_compose/01_Compose三階段渲染管線.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "jetpack-compose-in-depth",
-    "seriesName": "Jetpack Compose 深入剖析",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-compose-internals",
+    "seriesName": "Jetpack Compose 渲染機制深水區",
     "status": "Current",
     "tags": [
-      "jetpack-compose",
-      "rendering-pipeline",
-      "recomposition",
-      "modifier"
-    ]
+      "compose-pipeline",
+      "single-pass-layout",
+      "measure-and-layout",
+      "draw-phase"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_650_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_650_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "713",
+      "653"
+    ],
+    "relationReason": "定義 Composition/Layout/Draw 三階段與單趟測量原則，為狀態調優與自訂繪圖奠基"
   },
   {
     "section": "section02_compose",
@@ -360,16 +539,26 @@
     "url": "https://boochlin.com/?p=713",
     "relPath": "posts/section02_compose/02_何時該用derivedStateOf.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "jetpack-compose-in-depth",
-    "seriesName": "Jetpack Compose 深入剖析",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-compose-internals",
+    "seriesName": "Jetpack Compose 渲染機制深水區",
     "status": "Current",
     "tags": [
-      "jetpack-compose",
-      "rendering-pipeline",
-      "recomposition",
-      "modifier"
-    ]
+      "derived-state",
+      "state-management",
+      "recomposition-optimization",
+      "snapshot-state"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2025/07/1_cJ6d21rzC_zSUrMa0nCvJQ-300x150.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2025/07/1_cJ6d21rzC_zSUrMa0nCvJQ.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "650",
+      "820"
+    ],
+    "relationReason": "利用 derivedStateOf 進行高頻 State 降頻，防範非必要重組擴散"
   },
   {
     "section": "section02_compose",
@@ -378,16 +567,26 @@
     "url": "https://boochlin.com/?p=820",
     "relPath": "posts/section02_compose/03_Immutable與Stable重組防護.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "jetpack-compose-in-depth",
-    "seriesName": "Jetpack Compose 深入剖析",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-compose-internals",
+    "seriesName": "Jetpack Compose 渲染機制深水區",
     "status": "Current",
     "tags": [
-      "jetpack-compose",
-      "rendering-pipeline",
-      "recomposition",
-      "modifier"
-    ]
+      "immutable-stable",
+      "recomposition-optimization",
+      "compose-compiler",
+      "data-class"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/meme820_trojan_horse_opt-300x169.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/meme820_trojan_horse_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "713",
+      "650"
+    ],
+    "relationReason": "剖析集合型別在 Compose Compiler 眼中的不穩定性，以相等性比對防禦重組"
   },
   {
     "section": "section02_compose",
@@ -396,16 +595,25 @@
     "url": "https://boochlin.com/?p=653",
     "relPath": "posts/section02_compose/04_Modifier繪製效能比較.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "jetpack-compose-in-depth",
-    "seriesName": "Jetpack Compose 深入剖析",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-compose-internals",
+    "seriesName": "Jetpack Compose 渲染機制深水區",
     "status": "Current",
     "tags": [
-      "jetpack-compose",
-      "rendering-pipeline",
-      "recomposition",
-      "modifier"
-    ]
+      "drawwithcache",
+      "compose-drawing",
+      "graphics-performance",
+      "render-optimization"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_653_featured_opt-300x219.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_653_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "650"
+    ],
+    "relationReason": "實測 drawBehind / drawWithContent / drawWithCache，快取高建構成本繪圖物件"
   },
   {
     "section": "section03_kotlin",
@@ -414,16 +622,26 @@
     "url": "https://boochlin.com/?p=667",
     "relPath": "posts/section03_kotlin/01_Thread與Coroutine理解.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "kotlin-under-the-hood",
-    "seriesName": "Kotlin 執行原理與併發",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-kotlin-under-the-hood",
+    "seriesName": "Kotlin 語言底層與非同步併發",
     "status": "Current",
     "tags": [
-      "kotlin",
-      "coroutines",
-      "bytecode",
-      "language-internals"
-    ]
+      "kotlin-coroutines",
+      "context-switch",
+      "jvm-threading",
+      "concurrency-primitives"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/meme667_threads_burn_opt-300x169.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/meme667_threads_burn_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "649",
+      "634"
+    ],
+    "relationReason": "對比 OS 核心模式切換與 JVM 協程非阻塞調度，開啟非同步治理脈絡"
   },
   {
     "section": "section03_kotlin",
@@ -432,16 +650,26 @@
     "url": "https://boochlin.com/?p=649",
     "relPath": "posts/section03_kotlin/02_Kotlin預防Launch連發防抖.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "kotlin-under-the-hood",
-    "seriesName": "Kotlin 執行原理與併發",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-kotlin-under-the-hood",
+    "seriesName": "Kotlin 語言底層與非同步併發",
     "status": "Current",
     "tags": [
-      "kotlin",
-      "coroutines",
-      "bytecode",
-      "language-internals"
-    ]
+      "debounce",
+      "flow-concurrency",
+      "coroutine-cancellation",
+      "race-condition"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_649_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_649_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "667",
+      "634"
+    ],
+    "relationReason": "UI 物理防抖與 Flow debounce / cancel 競態防禦實戰"
   },
   {
     "section": "section03_kotlin",
@@ -450,16 +678,26 @@
     "url": "https://boochlin.com/?p=655",
     "relPath": "posts/section03_kotlin/03_inline_noinline_crossinline.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "kotlin-under-the-hood",
-    "seriesName": "Kotlin 執行原理與併發",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-kotlin-under-the-hood",
+    "seriesName": "Kotlin 語言底層與非同步併發",
     "status": "Current",
     "tags": [
-      "kotlin",
-      "coroutines",
-      "bytecode",
-      "language-internals"
-    ]
+      "inline-functions",
+      "bytecode-optimization",
+      "higher-order-functions",
+      "lambda-allocation"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_655_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_655_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "778",
+      "639"
+    ],
+    "relationReason": "剖析高階函式 Function 物件堆疊分配與 inline 字節碼平鋪邊界"
   },
   {
     "section": "section03_kotlin",
@@ -468,16 +706,26 @@
     "url": "https://boochlin.com/?p=778",
     "relPath": "posts/section03_kotlin/04_lateinit_vs_lazy.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "kotlin-under-the-hood",
-    "seriesName": "Kotlin 執行原理與併發",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-kotlin-under-the-hood",
+    "seriesName": "Kotlin 語言底層與非同步併發",
     "status": "Current",
     "tags": [
-      "kotlin",
-      "coroutines",
-      "bytecode",
-      "language-internals"
-    ]
+      "lateinit-lazy",
+      "delegated-properties",
+      "thread-safety",
+      "property-initialization"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/meme778_lateinit_lazy_opt-300x169.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/meme778_lateinit_lazy_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "765",
+      "639"
+    ],
+    "relationReason": "比較 var 延遲承諾與 val 雙重檢查鎖定 (DCL) 執行緒安全代理屬性"
   },
   {
     "section": "section03_kotlin",
@@ -486,16 +734,26 @@
     "url": "https://boochlin.com/?p=765",
     "relPath": "posts/section03_kotlin/05_constructors_and_init.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "kotlin-under-the-hood",
-    "seriesName": "Kotlin 執行原理與併發",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-kotlin-under-the-hood",
+    "seriesName": "Kotlin 語言底層與非同步併發",
     "status": "Current",
     "tags": [
-      "kotlin",
-      "coroutines",
-      "bytecode",
-      "language-internals"
-    ]
+      "kotlin-constructors",
+      "init-execution-order",
+      "class-initialization",
+      "kotlin-oop"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_765_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_765_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "778",
+      "639"
+    ],
+    "relationReason": "梳理 Primary / Secondary 建構子與 init 宣告順序之交替執行機制"
   },
   {
     "section": "section03_kotlin",
@@ -504,16 +762,26 @@
     "url": "https://boochlin.com/?p=639",
     "relPath": "posts/section03_kotlin/06_kotlin_init屬性陷阱.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "kotlin-under-the-hood",
-    "seriesName": "Kotlin 執行原理與併發",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-kotlin-under-the-hood",
+    "seriesName": "Kotlin 語言底層與非同步併發",
     "status": "Current",
     "tags": [
-      "kotlin",
-      "coroutines",
-      "bytecode",
-      "language-internals"
-    ]
+      "init-trap",
+      "coroutine-dispatch",
+      "main-looper-queue",
+      "initialization-race"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/meme639_init_paradox_opt-300x169.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/meme639_init_paradox_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "765",
+      "634"
+    ],
+    "relationReason": "揭露 viewModelScope.launch 在 Looper 事件隊列中引發的屬性未初始化競態"
   },
   {
     "section": "section03_kotlin",
@@ -522,16 +790,25 @@
     "url": "https://boochlin.com/?p=632",
     "relPath": "posts/section03_kotlin/07_gradle_kotlin_plugins.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "kotlin-under-the-hood",
-    "seriesName": "Kotlin 執行原理與併發",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-kotlin-under-the-hood",
+    "seriesName": "Kotlin 語言底層與非同步併發",
     "status": "Current",
     "tags": [
-      "kotlin",
-      "coroutines",
-      "bytecode",
-      "language-internals"
-    ]
+      "gradle-kotlin-dsl",
+      "plugin-management",
+      "build-system",
+      "dependency-resolution"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_632_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_632_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "802"
+    ],
+    "relationReason": "Kotlin 2.0+ 集中化外掛管理，為多模組與依賴注入編譯期提供基礎設施"
   },
   {
     "section": "section04_architecture",
@@ -540,16 +817,26 @@
     "url": "https://boochlin.com/?p=634",
     "relPath": "posts/section04_architecture/01_viewModelScope_vs_rememberCoroutineScope.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "android-architecture-lifecycle",
-    "seriesName": "Android 現代架構與生命週期",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-modern-architecture",
+    "seriesName": "現代 Android 架構設計與邊界治理",
     "status": "Current",
     "tags": [
-      "architecture",
-      "viewmodel",
-      "hilt",
-      "dependency-injection"
-    ]
+      "coroutine-scope",
+      "viewmodel-scope",
+      "separation-of-concerns",
+      "lifecycle-aware"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_634_featured_opt-300x210.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_634_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "672",
+      "783"
+    ],
+    "relationReason": "釐清 UI 存活期與 ViewModel 存活期之 SOC 職責分離"
   },
   {
     "section": "section04_architecture",
@@ -558,16 +845,26 @@
     "url": "https://boochlin.com/?p=672",
     "relPath": "posts/section04_architecture/02_SupervisorJob與viewModelScope.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "android-architecture-lifecycle",
-    "seriesName": "Android 現代架構與生命週期",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-modern-architecture",
+    "seriesName": "現代 Android 架構設計與邊界治理",
     "status": "Current",
     "tags": [
-      "architecture",
-      "viewmodel",
-      "hilt",
-      "dependency-injection"
-    ]
+      "supervisor-job",
+      "exception-handling",
+      "structured-concurrency",
+      "coroutine-cancellation"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_672_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_672_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "634",
+      "783"
+    ],
+    "relationReason": "剖析結構化併發中的子協程失敗隔離與 CancellationException 傳播"
   },
   {
     "section": "section04_architecture",
@@ -576,16 +873,26 @@
     "url": "https://boochlin.com/?p=802",
     "relPath": "posts/section04_architecture/03_Hilt指南組內分享.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "android-architecture-lifecycle",
-    "seriesName": "Android 現代架構與生命週期",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-modern-architecture",
+    "seriesName": "現代 Android 架構設計與邊界治理",
     "status": "Current",
     "tags": [
-      "architecture",
-      "viewmodel",
-      "hilt",
-      "dependency-injection"
-    ]
+      "hilt-di",
+      "dependency-injection",
+      "modular-architecture",
+      "dagger-code-gen"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/meme802_hilt_nuclear_opt-300x169.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/meme802_hilt_nuclear_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "636",
+      "641"
+    ],
+    "relationReason": "Dagger 編譯期 Aggregating Processor 生成與多模組依賴注入邊界"
   },
   {
     "section": "section04_architecture",
@@ -594,16 +901,26 @@
     "url": "https://boochlin.com/?p=636",
     "relPath": "posts/section04_architecture/04_ViewModelProviderFactory.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "android-architecture-lifecycle",
-    "seriesName": "Android 現代架構與生命週期",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-modern-architecture",
+    "seriesName": "現代 Android 架構設計與邊界治理",
     "status": "Current",
     "tags": [
-      "architecture",
-      "viewmodel",
-      "hilt",
-      "dependency-injection"
-    ]
+      "viewmodel-factory",
+      "viewmodel-lifecycle",
+      "factory-pattern",
+      "jetpack-viewmodel"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_636_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_636_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "624",
+      "641"
+    ],
+    "relationReason": "解析系統底層反射實例化 ViewModel 的必要條件與 Factory 封裝職責"
   },
   {
     "section": "section04_architecture",
@@ -612,16 +929,26 @@
     "url": "https://boochlin.com/?p=624",
     "relPath": "posts/section04_architecture/05_預設參數注入陷阱.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "android-architecture-lifecycle",
-    "seriesName": "Android 現代架構與生命週期",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-modern-architecture",
+    "seriesName": "現代 Android 架構設計與邊界治理",
     "status": "Current",
     "tags": [
-      "architecture",
-      "viewmodel",
-      "hilt",
-      "dependency-injection"
-    ]
+      "composable-anti-patterns",
+      "dependency-inversion",
+      "viewmodel-injection",
+      "preview-testing"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_624_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_624_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "636",
+      "634"
+    ],
+    "relationReason": "批判 Composable 預設參數 new ViewModel 破壞 Hoisting 與 Preview 的架構反模式"
   },
   {
     "section": "section04_architecture",
@@ -630,16 +957,27 @@
     "url": "https://boochlin.com/?p=783",
     "relPath": "posts/section04_architecture/06_RepositoryScope架構邊界.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "android-architecture-lifecycle",
-    "seriesName": "Android 現代架構與生命週期",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-modern-architecture",
+    "seriesName": "現代 Android 架構設計與邊界治理",
     "status": "Current",
     "tags": [
-      "architecture",
-      "viewmodel",
-      "hilt",
-      "dependency-injection"
-    ]
+      "clean-architecture",
+      "repository-pattern",
+      "application-scope",
+      "offline-operations"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/meme783_action_repo_opt-300x169.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/meme783_action_repo_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "634",
+      "672",
+      "1010"
+    ],
+    "relationReason": "設計超越 ViewModel 生命週期的 Repository 獨立長任務 CoroutineScope 邊界"
   },
   {
     "section": "section04_architecture",
@@ -648,16 +986,26 @@
     "url": "https://boochlin.com/?p=641",
     "relPath": "posts/section04_architecture/07_CreationExtras注入.md",
     "cat": "modern-android",
-    "catName": "現代 Android 開發",
-    "series": "android-architecture-lifecycle",
-    "seriesName": "Android 現代架構與生命週期",
+    "catName": "現代 Android 架構與渲染",
+    "series": "series-modern-architecture",
+    "seriesName": "現代 Android 架構設計與邊界治理",
     "status": "Current",
     "tags": [
-      "architecture",
-      "viewmodel",
-      "hilt",
-      "dependency-injection"
-    ]
+      "creation-extras",
+      "jetpack-lifecycle",
+      "viewmodel-instantiation",
+      "decoupling"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_641_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_641_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "636",
+      "802"
+    ],
+    "relationReason": "利用 CreationExtras 鍵值字典解耦 AndroidViewModel(application) 歷史包袱"
   },
   {
     "section": "section05_framework",
@@ -665,18 +1013,20 @@
     "title": "說到底沒有吐槽以前自己寫的 code 代表你沒進步-ThreadPoolManager 的原罪",
     "url": "https://boochlin.com/?p=1022",
     "relPath": "posts/section05_framework/01_ThreadPoolManager的原罪.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "",
-    "seriesName": "",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "aosp",
-      "framework",
-      "lifecycle",
-      "rro",
-      "dynamic-loading"
-    ]
+      "thread-pool",
+      "architectural-debt"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_1022_featured_opt-300x167.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_1022_featured_opt.webp",
+      "isFallback": false
+    }
   },
   {
     "section": "section05_framework",
@@ -684,18 +1034,21 @@
     "title": "Naming threads and thread pools of ExecutorService",
     "url": "https://boochlin.com/?p=115",
     "relPath": "posts/section05_framework/02_Naming_threads_and_thread_pools.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "",
-    "seriesName": "",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "aosp",
-      "framework",
-      "lifecycle",
-      "rro",
-      "dynamic-loading"
-    ]
+      "executorservice",
+      "thread-pool",
+      "observability"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section05_framework",
@@ -703,18 +1056,20 @@
     "title": "Android runtime resource overlay",
     "url": "https://boochlin.com/?p=44",
     "relPath": "posts/section05_framework/03_runtime_resource_overlay.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "",
-    "seriesName": "",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "aosp",
-      "framework",
-      "lifecycle",
-      "rro",
-      "dynamic-loading"
-    ]
+      "runtime-resource-overlay",
+      "aosp-framework"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section05_framework",
@@ -722,18 +1077,20 @@
     "title": "Android 實作 data/control  分離 – createPackageContext()",
     "url": "https://boochlin.com/?p=41",
     "relPath": "posts/section05_framework/04_datacontrol分離_createPackageContext.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "",
-    "seriesName": "",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "aosp",
-      "framework",
-      "lifecycle",
-      "rro",
-      "dynamic-loading"
-    ]
+      "createpackagecontext",
+      "security-sandbox"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section05_framework",
@@ -741,18 +1098,21 @@
     "title": "Android home screen life cycle.",
     "url": "https://boochlin.com/?p=75",
     "relPath": "posts/section05_framework/05_home_screen_life_cycle.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "",
-    "seriesName": "",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "aosp",
-      "framework",
-      "lifecycle",
-      "rro",
-      "dynamic-loading"
-    ]
+      "activity-lifecycle",
+      "intent-filter",
+      "aosp-framework"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section05_framework",
@@ -760,18 +1120,20 @@
     "title": "Java reflection in Android －fast scroll bar in list view / dynamic load apk.",
     "url": "https://boochlin.com/?p=122",
     "relPath": "posts/section05_framework/06_Java_reflection_dynamic_load.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "",
-    "seriesName": "",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "aosp",
-      "framework",
-      "lifecycle",
-      "rro",
+      "java-reflection",
       "dynamic-loading"
-    ]
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section05_framework",
@@ -779,18 +1141,20 @@
     "title": "Android Nougat introduction (一)",
     "url": "https://boochlin.com/?p=180",
     "relPath": "posts/section05_framework/07_Android_Nougat_introduction.md",
-    "cat": "android-platform",
-    "catName": "Android 平台與系統",
-    "series": "",
-    "seriesName": "",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": null,
+    "seriesName": null,
     "status": "Contextual",
     "tags": [
-      "aosp",
-      "framework",
-      "lifecycle",
-      "rro",
-      "dynamic-loading"
-    ]
+      "android-nougat",
+      "android-runtime"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -798,17 +1162,19 @@
     "title": "Analyzing UI Performance with Systrace",
     "url": "https://boochlin.com/?p=51",
     "relPath": "posts/section06_performance/01_Analyzing_UI_Performance_Systrace.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "systrace"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -816,17 +1182,22 @@
     "title": "Chrome dev tool for android –  steho",
     "url": "https://boochlin.com/?p=40",
     "relPath": "posts/section06_performance/02_Chrome_dev_tool_stetho.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "stetho",
+      "chrome-devtools",
+      "network-inspection",
+      "sqlite"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -834,17 +1205,20 @@
     "title": "Android Intents with Chrome",
     "url": "https://boochlin.com/?p=74",
     "relPath": "posts/section06_performance/03_Android_Intents_with_Chrome.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "chrome-custom-tabs",
+      "intent-navigation"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -852,35 +1226,43 @@
     "title": "Communicate with fragments",
     "url": "https://boochlin.com/?p=772",
     "relPath": "posts/section06_performance/04_Communicate_with_fragments.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "fragment-communication",
+      "interface-callback",
+      "activity-lifecycle",
+      "state-restoration"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/meme772_fragment_opt-300x169.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/meme772_fragment_opt.webp",
+      "isFallback": false
+    }
   },
   {
     "section": "section06_performance",
     "file": "05_Avoid_non-default_constructors_fragments.md",
-    "title": "React native Native android module – my god , many issue.",
-    "url": "https://boochlin.com/?p=150",
+    "title": "Android issue – Avoid non-default constructors in fragments",
+    "url": "https://boochlin.com/?p=254",
     "relPath": "posts/section06_performance/05_Avoid_non-default_constructors_fragments.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "fragment-lifecycle",
+      "state-restoration"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -888,17 +1270,20 @@
     "title": "Android issue – UI佈局被鍵盤擋住",
     "url": "https://boochlin.com/?p=263",
     "relPath": "posts/section06_performance/06_UI佈局被鍵盤擋住.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "window-soft-input-mode",
+      "window-insets"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -906,17 +1291,21 @@
     "title": "How to use RecyclerView inside NestedScrollView?",
     "url": "https://boochlin.com/?p=169",
     "relPath": "posts/section06_performance/07_RecyclerView_inside_NestedScrollView.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "recyclerview",
+      "nested-scrollview",
+      "touch-event-dispatch"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -924,17 +1313,19 @@
     "title": "Android AppIntro Proguard issue.",
     "url": "https://boochlin.com/?p=262",
     "relPath": "posts/section06_performance/08_AppIntro_Proguard_issue.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "proguard"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -942,17 +1333,20 @@
     "title": "Android Local build- use third parity lib.",
     "url": "https://boochlin.com/?p=55",
     "relPath": "posts/section06_performance/09_Local_build_third_parity_lib.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "gradle-dependencies",
+      "gradle"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section06_performance",
@@ -960,17 +1354,51 @@
     "title": "Android CTS Fail – cant remove external folder",
     "url": "https://boochlin.com/?p=46",
     "relPath": "posts/section06_performance/10_Android_CTS_Fail.md",
-    "cat": "android-performance",
-    "catName": "Android 效能與穩定性",
-    "series": "android-performance-diagnostics",
-    "seriesName": "Android 效能診斷與 UI 排障",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "systrace",
-      "ui-performance",
-      "troubleshooting",
-      "layout-optimization"
-    ]
+      "android-cts"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_DIAGNOSTICS%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_DIAGNOSTICS)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16%2052l8-18%208%2014%208-22%208%2026h12%22%20stroke%3D%22%23E11D48%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2240%22%20cy%3D%2226%22%20r%3D%223%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EDIAGNOSTICS%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%23E11D48%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
+  },
+  {
+    "section": "section06_performance",
+    "file": "12_Kotzilla_MCP接AI_Agent修Android崩潰ANR與冷啟動實戰筆記.md",
+    "title": "Kotzilla 接 MCP 讓 AI Agent 修 Android 崩潰、ANR 跟冷啟動實戰筆記",
+    "url": "https://boochlin.com/?p=1680",
+    "relPath": "posts/section06_performance/12_Kotzilla_MCP接AI_Agent修Android崩潰ANR與冷啟動實戰筆記.md",
+    "cat": "production-diagnostics",
+    "catName": "生產排障、渲染調校與交付",
+    "series": null,
+    "seriesName": null,
+    "status": "Current",
+    "tags": [
+      "android",
+      "kotzilla",
+      "mcp",
+      "koin",
+      "anr",
+      "app-startup",
+      "ai-agent"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/12/kotzilla-mcp-agent-cover.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/12/kotzilla-mcp-agent-cover.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "1653",
+      "453",
+      "1667"
+    ],
+    "relationReason": "以 Kotzilla Hosted MCP 串接 AI Agent 讀取 runtime session trace，實測定位 Koin 崩潰、主執行緒 ANR 與 18.7s 冷啟動優化"
   },
   {
     "section": "section07_camera_multimedia",
@@ -978,16 +1406,26 @@
     "title": "Android Camera analyze (一) – Camera 1 Architecture",
     "url": "https://boochlin.com/?p=20",
     "relPath": "posts/section07_camera_multimedia/01_Camera1_Architecture.md",
-    "cat": "camera-multimedia",
-    "catName": "影像、相機與多媒體",
-    "series": "android-camera-multimedia-stack",
-    "seriesName": "Android 原生相機與多媒體子系統",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": "series-camera-hal3",
+    "seriesName": "Android 相機架構演進三部曲",
     "status": "Contextual",
     "tags": [
-      "camera",
-      "camera2",
-      "hal3"
-    ]
+      "camera1-legacy",
+      "camera-service",
+      "client-server-ipc",
+      "aosp-multimedia"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "27"
+    ],
+    "relationReason": "剖析 Camera1 時代的 C/S 架構與 JNI 回調拷貝開銷"
   },
   {
     "section": "section07_camera_multimedia",
@@ -995,16 +1433,27 @@
     "title": "Android Camera analyze (二) – Camera 2 Introduction.",
     "url": "https://boochlin.com/?p=27",
     "relPath": "posts/section07_camera_multimedia/02_Camera2_Introduction.md",
-    "cat": "camera-multimedia",
-    "catName": "影像、相機與多媒體",
-    "series": "android-camera-multimedia-stack",
-    "seriesName": "Android 原生相機與多媒體子系統",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": "series-camera-hal3",
+    "seriesName": "Android 相機架構演進三部曲",
     "status": "Current",
     "tags": [
-      "camera",
-      "camera2",
-      "hal3"
-    ]
+      "camera2-hal3",
+      "pipeline-model",
+      "asynchronous-capture",
+      "capturerequest"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "20",
+      "30"
+    ],
+    "relationReason": "現代 HAL3 管道化模型、CaptureRequest / CaptureResult 單向非同步佇列"
   },
   {
     "section": "section07_camera_multimedia",
@@ -1012,16 +1461,28 @@
     "title": "Android Camera analyze (三) – How to create Camera 2.",
     "url": "https://boochlin.com/?p=30",
     "relPath": "posts/section07_camera_multimedia/03_How_to_create_Camera2.md",
-    "cat": "camera-multimedia",
-    "catName": "影像、相機與多媒體",
-    "series": "android-camera-multimedia-stack",
-    "seriesName": "Android 原生相機與多媒體子系統",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": "series-camera-hal3",
+    "seriesName": "Android 相機架構演進三部曲",
     "status": "Current",
     "tags": [
-      "camera",
-      "camera2",
-      "hal3"
-    ]
+      "camera2-session",
+      "surface-target",
+      "camera-device-callback",
+      "camera-pipeline"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "27",
+      "912",
+      "1015"
+    ],
+    "relationReason": "實作 CameraDevice、CaptureSession 與多重 Surface 輸出管線閉環"
   },
   {
     "section": "section07_camera_multimedia",
@@ -1029,16 +1490,26 @@
     "title": "FMRadio 開發筆記 （一）-概論",
     "url": "https://boochlin.com/?p=8",
     "relPath": "posts/section07_camera_multimedia/04_FMRadio_概論.md",
-    "cat": "camera-multimedia",
-    "catName": "影像、相機與多媒體",
-    "series": "android-camera-multimedia-stack",
-    "seriesName": "Android 原生相機與多媒體子系統",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": "series-fmradio-aosp",
+    "seriesName": "AOSP 原生 FMRadio 系統服務拆解",
     "status": "Contextual",
     "tags": [
-      "fmradio",
-      "audio",
+      "aosp-framework",
+      "fmradio-architecture",
+      "hardware-hal",
       "system-service"
-    ]
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "5"
+    ],
+    "relationReason": "FMRadio 系統架構全貌，解析應用層到晶片 HAL 的通訊流程"
   },
   {
     "section": "section07_camera_multimedia",
@@ -1046,16 +1517,27 @@
     "title": "FMRadio 開發筆記 （二）- FMRadioMain",
     "url": "https://boochlin.com/?p=5",
     "relPath": "posts/section07_camera_multimedia/05_FMRadio_FMRadioMain.md",
-    "cat": "camera-multimedia",
-    "catName": "影像、相機與多媒體",
-    "series": "android-camera-multimedia-stack",
-    "seriesName": "Android 原生相機與多媒體子系統",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": "series-fmradio-aosp",
+    "seriesName": "AOSP 原生 FMRadio 系統服務拆解",
     "status": "Contextual",
     "tags": [
-      "fmradio",
-      "audio",
-      "system-service"
-    ]
+      "service-connection",
+      "ipc-binder",
+      "activity-lifecycle",
+      "service-binding"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "8",
+      "13"
+    ],
+    "relationReason": "Activity 綁定 Service、ServiceConnection 異步回調與跨進程 IPC"
   },
   {
     "section": "section07_camera_multimedia",
@@ -1063,16 +1545,27 @@
     "title": "FMRadio 開發筆記 （三）- FMRadioService",
     "url": "https://boochlin.com/?p=13",
     "relPath": "posts/section07_camera_multimedia/06_FMRadio_FMRadioService.md",
-    "cat": "camera-multimedia",
-    "catName": "影像、相機與多媒體",
-    "series": "android-camera-multimedia-stack",
-    "seriesName": "Android 原生相機與多媒體子系統",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": "series-fmradio-aosp",
+    "seriesName": "AOSP 原生 FMRadio 系統服務拆解",
     "status": "Contextual",
     "tags": [
-      "fmradio",
-      "audio",
-      "system-service"
-    ]
+      "background-service",
+      "hardware-control",
+      "ipc-binder",
+      "state-machine"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "5",
+      "14"
+    ],
+    "relationReason": "背景 Service 常駐守護、底層硬體指令轉發與廣播狀態同步"
   },
   {
     "section": "section07_camera_multimedia",
@@ -1080,16 +1573,27 @@
     "title": "FMRadio 開發筆記 （四）- AlterActivity",
     "url": "https://boochlin.com/?p=14",
     "relPath": "posts/section07_camera_multimedia/07_FMRadio_AlterActivity.md",
-    "cat": "camera-multimedia",
-    "catName": "影像、相機與多媒體",
-    "series": "android-camera-multimedia-stack",
-    "seriesName": "Android 原生相機與多媒體子系統",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": "series-fmradio-aosp",
+    "seriesName": "AOSP 原生 FMRadio 系統服務拆解",
     "status": "Contextual",
     "tags": [
-      "fmradio",
-      "audio",
-      "system-service"
-    ]
+      "audio-focus",
+      "audiomanager",
+      "interruption-handling",
+      "media-playback"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "13",
+      "17"
+    ],
+    "relationReason": "AudioManager 音訊焦點搶佔協同與來電/通訊中斷之瞬時降音復原"
   },
   {
     "section": "section07_camera_multimedia",
@@ -1097,16 +1601,26 @@
     "title": "FMRadio 開發筆記 （五）- Other",
     "url": "https://boochlin.com/?p=17",
     "relPath": "posts/section07_camera_multimedia/08_FMRadio_Other.md",
-    "cat": "camera-multimedia",
-    "catName": "影像、相機與多媒體",
-    "series": "android-camera-multimedia-stack",
-    "seriesName": "Android 原生相機與多媒體子系統",
+    "cat": "aosp-framework",
+    "catName": "AOSP 系統底層與多媒體",
+    "series": "series-fmradio-aosp",
+    "seriesName": "AOSP 原生 FMRadio 系統服務拆解",
     "status": "Contextual",
     "tags": [
-      "fmradio",
-      "audio",
-      "system-service"
-    ]
+      "broadcast-receiver",
+      "hardware-peripheral",
+      "headset-detection",
+      "system-broadcast"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_AOSP___HAL%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_AOSP___HAL)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%2216%22%20fill%3D%22%230D9488%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2235%22%20cy%3D%2245%22%20r%3D%227%22%20stroke%3D%22%2314B8A6%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M26%2027l4%204M44%2027l-4%204%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3EAOSP%20%2F%20HAL%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%230D9488%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "13"
+    ],
+    "relationReason": "ACTION_HEADSET_PLUG 廣播監聽、耳機天線硬體依賴防禦與邊界處理"
   },
   {
     "section": "section08_projects_iot",
@@ -1114,17 +1628,26 @@
     "title": "Funny Vote 開發雜記",
     "url": "https://boochlin.com/?p=289",
     "relPath": "posts/section08_projects_iot/01_Funny_Vote_開發雜記.md",
-    "cat": "engineering-notes",
-    "catName": "架構實戰與技術觀點",
-    "series": "funny-vote-evolution",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-funny-vote",
     "seriesName": "獨立產品 Funny Vote 架構演進史",
     "status": "Contextual",
     "tags": [
+      "product-bootstrapping",
+      "prototype-design",
       "side-project",
-      "mvp-architecture",
-      "kotlin-migration",
-      "app-development"
-    ]
+      "google-play-policy"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_289_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_289_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "320"
+    ],
+    "relationReason": "從零單幹 Side Project、原型驗證與 Google Play 假冒政策上訴全紀錄"
   },
   {
     "section": "section08_projects_iot",
@@ -1132,17 +1655,27 @@
     "title": "Funny vote APP -MVP 更新雜記",
     "url": "https://boochlin.com/?p=320",
     "relPath": "posts/section08_projects_iot/02_Funny_vote_MVP更新雜記.md",
-    "cat": "engineering-notes",
-    "catName": "架構實戰與技術觀點",
-    "series": "funny-vote-evolution",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-funny-vote",
     "seriesName": "獨立產品 Funny Vote 架構演進史",
     "status": "Contextual",
     "tags": [
-      "side-project",
-      "mvp-architecture",
-      "kotlin-migration",
-      "app-development"
-    ]
+      "mvp-pattern",
+      "architectural-refactoring",
+      "legacy-migration",
+      "code-decoupling"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_320_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_320_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "289",
+      "334"
+    ],
+    "relationReason": "將龐大上帝 Activity 拆解為 MVP 職責分離架構之重構演進"
   },
   {
     "section": "section08_projects_iot",
@@ -1150,17 +1683,27 @@
     "title": "Funny vote APP -MVP Kotlin 改版雜記",
     "url": "https://boochlin.com/?p=334",
     "relPath": "posts/section08_projects_iot/03_Funny_vote_Kotlin改版雜記.md",
-    "cat": "engineering-notes",
-    "catName": "架構實戰與技術觀點",
-    "series": "funny-vote-evolution",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-funny-vote",
     "seriesName": "獨立產品 Funny Vote 架構演進史",
     "status": "Contextual",
     "tags": [
-      "side-project",
-      "mvp-architecture",
       "kotlin-migration",
-      "app-development"
-    ]
+      "language-interop",
+      "codebase-modernization",
+      "refactoring"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_334_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_334_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "320",
+      "667"
+    ],
+    "relationReason": "Java 既有程式碼漸進式遷移 Kotlin、空安全適配與語法互操作"
   },
   {
     "section": "section08_projects_iot",
@@ -1168,17 +1711,22 @@
     "title": "SLAM Note – NDT_TKU",
     "url": "https://boochlin.com/?p=271",
     "relPath": "posts/section08_projects_iot/04_SLAM_Note_NDT_TKU.md",
-    "cat": "edge-ai-iot",
-    "catName": "邊緣 AI 與智慧裝置",
-    "series": "",
-    "seriesName": "",
+    "cat": "edge-ai-spatial",
+    "catName": "邊緣 AI 與空間感知",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "slam",
-      "ndt",
-      "pointcloud",
+      "lidar-slam",
+      "ndt-algorithm",
+      "pointcloud-registration",
       "robotics"
-    ]
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_271_featured_opt-300x300.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_271_featured_opt.webp",
+      "isFallback": false
+    }
   },
   {
     "section": "section08_projects_iot",
@@ -1186,33 +1734,40 @@
     "title": "React Native 學習筆記",
     "url": "https://boochlin.com/?p=136",
     "relPath": "posts/section08_projects_iot/05_React_Native_學習筆記.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Contextual",
     "tags": [
-      "react-native",
-      "native-module",
-      "cross-platform"
-    ]
+      "react-native"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section08_projects_iot",
     "file": "06_React_native_Native_android_module.md",
-    "title": "React Native 學習筆記",
-    "url": "https://boochlin.com/?p=136",
+    "title": "React native Native android module – my god , many issue.",
+    "url": "https://boochlin.com/?p=150",
     "relPath": "posts/section08_projects_iot/06_React_native_Native_android_module.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Contextual",
     "tags": [
-      "react-native",
-      "native-module",
-      "cross-platform"
-    ]
+      "react-native-bridge",
+      "react-native"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section09_orm_tools",
@@ -1220,18 +1775,21 @@
     "title": "Retrofit 2 — How to Upload Files and Parameter list to Server",
     "url": "https://boochlin.com/?p=247",
     "relPath": "posts/section09_orm_tools/01_Retrofit2_Upload_Files.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Contextual",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "retrofit2",
+      "network-protocols",
+      "http-client"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section09_orm_tools",
@@ -1239,18 +1797,22 @@
     "title": "Android volley customize request : gzip and gson.",
     "url": "https://boochlin.com/?p=87",
     "relPath": "posts/section09_orm_tools/02_Volley_gzip_gson.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Legacy",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "volley-library",
+      "network-protocols",
+      "data-serialization",
+      "legacy-migration"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section09_orm_tools",
@@ -1258,18 +1820,26 @@
     "title": "GreenDao 3 Introduction",
     "url": "https://boochlin.com/?p=226",
     "relPath": "posts/section09_orm_tools/03_GreenDao3_Introduction.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-legacy-orm",
+    "seriesName": "早期 Android SQLite ORM 實戰演進",
     "status": "Legacy",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "greendao-3",
+      "sqlite-orm",
+      "code-generation",
+      "database-crud"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "85"
+    ],
+    "relationReason": "GreenDAO 3 註解與代碼生成引擎機制解析"
   },
   {
     "section": "section09_orm_tools",
@@ -1277,18 +1847,27 @@
     "title": "Android ORM Library- Green DAO（一） introduction",
     "url": "https://boochlin.com/?p=85",
     "relPath": "posts/section09_orm_tools/04_GreenDAO_introduction.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-legacy-orm",
+    "seriesName": "早期 Android SQLite ORM 實戰演進",
     "status": "Legacy",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "greendao-legacy",
+      "orm-benchmark",
+      "sqlite-performance",
+      "legacy-architecture"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "226",
+      "92"
+    ],
+    "relationReason": "早期 SQLite ORM 效能對比評測 (GreenDAO vs ORMLite)"
   },
   {
     "section": "section09_orm_tools",
@@ -1296,18 +1875,27 @@
     "title": "Android ORM Library – Green DAO（二）Question: Why can’t set default value for entities",
     "url": "https://boochlin.com/?p=92",
     "relPath": "posts/section09_orm_tools/05_GreenDAO_default_value.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-legacy-orm",
+    "seriesName": "早期 Android SQLite ORM 實戰演進",
     "status": "Legacy",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "sqlite-default-value",
+      "orm-gotchas",
+      "schema-migration",
+      "primitive-wrappers"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    },
+    "relatedPosts": [
+      "85",
+      "1010"
+    ],
+    "relationReason": "排查 Primitive 型別未觸發 SQLite DEFAULT 約束的暗坑，連結 SQLite 儲存實戰"
   },
   {
     "section": "section09_orm_tools",
@@ -1315,18 +1903,20 @@
     "title": "Android ButterKnife introduction",
     "url": "https://boochlin.com/?p=238",
     "relPath": "posts/section09_orm_tools/06_ButterKnife_introduction.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Legacy",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "butterknife",
+      "legacy-migration"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section09_orm_tools",
@@ -1334,18 +1924,19 @@
     "title": "Facebook api on Android : Login FB AP on device , but account manager not show.",
     "url": "https://boochlin.com/?p=111",
     "relPath": "posts/section09_orm_tools/07_Facebook_api_Login.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Contextual",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "third-party-sdk"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section09_orm_tools",
@@ -1353,18 +1944,22 @@
     "title": "Google Analytics Individual Qualification(GAIQ) GET !",
     "url": "https://boochlin.com/?p=164",
     "relPath": "posts/section09_orm_tools/08_GAIQ_GET.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Contextual",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "gaiq-certification",
+      "google-analytics",
+      "telemetry-analytics",
+      "professionalism"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section09_orm_tools",
@@ -1372,18 +1967,21 @@
     "title": "Android google analyze 使用教學(一) 初始化",
     "url": "https://boochlin.com/?p=129",
     "relPath": "posts/section09_orm_tools/09_Google_Analytics_初始化.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Contextual",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "google-analytics-sdk",
+      "telemetry-analytics",
+      "telemetry"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section09_orm_tools",
@@ -1391,18 +1989,19 @@
     "title": "Android studio release jar by gradle",
     "url": "https://boochlin.com/?p=84",
     "relPath": "posts/section09_orm_tools/10_Release_jar_by_gradle.md",
-    "cat": "engineering-tools",
-    "catName": "工程工具與交付",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Contextual",
     "tags": [
-      "tools",
-      "database",
-      "networking",
-      "gradle",
-      "legacy-tech"
-    ]
+      "gradle"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   },
   {
     "section": "section10_philosophy",
@@ -1410,17 +2009,26 @@
     "title": "Clean code: 無瑕的程式碼 – 書摘心得（一）",
     "url": "https://boochlin.com/?p=98",
     "relPath": "posts/section10_philosophy/01_Clean_code_書摘心得一.md",
-    "cat": "engineering-notes",
-    "catName": "架構實戰與技術觀點",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-clean-code",
+    "seriesName": "代碼整潔與軟體工匠研讀筆記",
     "status": "Current",
     "tags": [
       "clean-code",
-      "software-craftsmanship",
-      "engineering-philosophy",
-      "book-review"
-    ]
+      "naming-conventions",
+      "single-responsibility",
+      "refactoring-principles"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_98_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_98_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "101"
+    ],
+    "relationReason": "變數/函式命名之道、單一職責原則與程式碼壞味道消除"
   },
   {
     "section": "section10_philosophy",
@@ -1428,17 +2036,27 @@
     "title": "Clean code: 無瑕的程式碼 – 書摘心得（二）",
     "url": "https://boochlin.com/?p=101",
     "relPath": "posts/section10_philosophy/02_Clean_code_書摘心得二.md",
-    "cat": "engineering-notes",
-    "catName": "架構實戰與技術觀點",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-clean-code",
+    "seriesName": "代碼整潔與軟體工匠研讀筆記",
     "status": "Current",
     "tags": [
-      "clean-code",
-      "software-craftsmanship",
-      "engineering-philosophy",
-      "book-review"
-    ]
+      "error-handling",
+      "unit-testing",
+      "clean-architecture",
+      "software-craftsmanship"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_101_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_101_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "98",
+      "140"
+    ],
+    "relationReason": "錯誤處理與邊界隔離、單元測試 FIRST 原則之工匠實踐"
   },
   {
     "section": "section10_philosophy",
@@ -1446,17 +2064,27 @@
     "title": "The Clean coder: 無瑕的程式碼 番外篇 – 書摘心得",
     "url": "https://boochlin.com/?p=140",
     "relPath": "posts/section10_philosophy/03_The_Clean_coder_番外篇.md",
-    "cat": "engineering-notes",
-    "catName": "架構實戰與技術觀點",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": "series-clean-code",
+    "seriesName": "代碼整潔與軟體工匠研讀筆記",
     "status": "Current",
     "tags": [
-      "clean-code",
+      "professionalism",
       "software-craftsmanship",
-      "engineering-philosophy",
-      "book-review"
-    ]
+      "effort-estimation",
+      "career-growth"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_140_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_140_featured_opt.webp",
+      "isFallback": false
+    },
+    "relatedPosts": [
+      "98",
+      "101"
+    ],
+    "relationReason": "專業軟體工匠承諾、時程估算圓錐與溝通邊界修養"
   },
   {
     "section": "section10_philosophy",
@@ -1464,17 +2092,21 @@
     "title": "約爾趣談軟體-筆記",
     "url": "https://boochlin.com/?p=53",
     "relPath": "posts/section10_philosophy/04_約爾趣談軟體筆記.md",
-    "cat": "engineering-notes",
-    "catName": "架構實戰與技術觀點",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "clean-code",
-      "software-craftsmanship",
-      "engineering-philosophy",
-      "book-review"
-    ]
+      "joel-on-software",
+      "debugging-methodology",
+      "software-craftsmanship"
+    ],
+    "featuredImage": {
+      "url": "https://boochlin.com/wp-content/uploads/2026/09/post_53_featured_opt-300x200.webp",
+      "fullUrl": "https://boochlin.com/wp-content/uploads/2026/09/post_53_featured_opt.webp",
+      "isFallback": false
+    }
   },
   {
     "section": "section10_philosophy",
@@ -1482,16 +2114,20 @@
     "title": "Android 好文整理",
     "url": "https://boochlin.com/?p=79",
     "relPath": "posts/section10_philosophy/05_Android好文整理.md",
-    "cat": "engineering-notes",
-    "catName": "架構實戰與技術觀點",
-    "series": "",
-    "seriesName": "",
+    "cat": "software-craftsmanship",
+    "catName": "軟體工程哲學與演進史",
+    "series": null,
+    "seriesName": null,
     "status": "Current",
     "tags": [
-      "clean-code",
       "software-craftsmanship",
-      "engineering-philosophy",
-      "book-review"
-    ]
+      "architecture-design",
+      "legacy-migration"
+    ],
+    "featuredImage": {
+      "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20width%3D%22160%22%20height%3D%2290%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22grad_CRAFT%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230F172A%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231E293B%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22url(%23grad_CRAFT)%22%2F%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.3%22%2F%3E%0A%20%20%3Cg%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2028h14c4%200%206%202%206%206v28c0-3-2-5-6-5H20V28z%22%20fill%3D%22%236366F1%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%236366F1%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M54%2028H40c-4%200-6%202-6%206v28c0-3%202-5%206-5h14V28z%22%20fill%3D%22%23818CF8%22%20fill-opacity%3D%220.2%22%20stroke%3D%22%23818CF8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2242%22%20fill%3D%22%23F8FAFC%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2212%22%20letter-spacing%3D%221%22%3ECRAFT%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%2276%22%20y%3D%2258%22%20fill%3D%22%236366F1%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CRoboto%2Csans-serif%22%20font-weight%3D%22600%22%20font-size%3D%229%22%20letter-spacing%3D%220.5%22%3EARCHIVE%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "fullUrl": null,
+      "isFallback": true
+    }
   }
 ]

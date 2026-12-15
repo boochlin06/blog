@@ -6,13 +6,13 @@
 
 ---
 
-![g294](../../assets/images/g294.png)
+![Funny Vote 趣投票 Android 架構演進系列](../../assets/images/post320_funny_vote_banner.png)
 
-[https://boochlin.com/wp-content/uploads/2017/04/g294.png](https://boochlin.com/wp-content/uploads/2017/04/g294.png)
+[https://boochlin.com/wp-content/uploads/2026/09/post320_funny_vote_banner.png](https://boochlin.com/wp-content/uploads/2026/09/post320_funny_vote_banner.png)
 
-![mvp](../../assets/images/mvp.png)
+![Android MVP 架構核心流程圖](../../assets/images/post320_android_mvp_diagram.png)
 
-[https://boochlin.com/wp-content/uploads/2018/09/mvp.png](https://boochlin.com/wp-content/uploads/2018/09/mvp.png)
+[https://boochlin.com/wp-content/uploads/2026/09/post320_android_mvp_diagram.png](https://boochlin.com/wp-content/uploads/2026/09/post320_android_mvp_diagram.png)
 
 好一陣子忘記要更新一下 blog，沒想到好不容易建立的開發習慣也會忘記，可見怠惰真的開發的源頭啊(?)，秉持者 something record 的精神，繼續保持好習慣。其實這一篇是 Funny vote 開發札記的後續，主要是記錄釋出後的幾次技術改版練習。順道一題不會教你怎麼改，怎麼用，也沒放上啥程式碼，幾乎都是我的 murmur。
 
@@ -48,9 +48,9 @@ MVC 最主要的問題是讓 Activity 去負責所有的 Controller 邏輯任務
 
 * 通常一個 VIEW，對應一個 Presenter，但是如果一個 activity 有兩個 fragment view 且自己部分 activity view，像是 Funny vote 創建投票頁面，先不說我當初 UI 設計是怎麼想的，最初的思路認為應該讓一個 CreateVotePresenter 去 Handle setting fragment view and option fragment view 和 activity 的 title and image view。
 
-![Screenshot_20170411-000636](../../assets/images/Screenshot_20170411-000636.png)
+![Funny Vote 創建投票畫面 (Create Vote Screen)](../../assets/images/post320_create_vote_screen.png)
 
-[https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170411-000636.png](https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170411-000636.png)
+[https://boochlin.com/wp-content/uploads/2026/09/post320_create_vote_screen.png](https://boochlin.com/wp-content/uploads/2026/09/post320_create_vote_screen.png)
 
 會這樣想，只是單純的認為 activity  跟 fragment  View 之間的互動，可以很簡單的在一個 presenter 中控制，可以少掉很多業務上的 callback ，可以讓 code 變得易讀。但是事情果然不是小弟想的那麼簡單，在經過實作後，發現就會發生一個 presenter 的 code 太多，且太多 view 要一起 ready ， 這在一個人開發時還好，但如果是多人開發時，對於協調 interface設計工作 就會有極大的負擔。
 
@@ -68,11 +68,8 @@ MVC 最主要的問題是讓 Activity 去負責所有的 Controller 邏輯任務
 
 節錄查資料時看到的名言
 
-> 
-
-You need to provide a way of accessing the member variables so you can pass in a mock (the most common ways would be a setter method or a constructor which takes a parameter).
-
-If your code doesn’t provide a way of doing this, it’s incorrectly factored for TDD (Test Driven Development).
+> You need to provide a way of accessing the member variables so you can pass in a mock (the most common ways would be a setter method or a constructor which takes a parameter).  
+> If your code doesn’t provide a way of doing this, it’s incorrectly factored for TDD (Test Driven Development).
 
  
 
@@ -96,10 +93,7 @@ If your code doesn’t provide a way of doing this, it’s incorrectly factored 
 
 節錄查資料時看到的名言，如果寫完你有這樣的感覺，代表..GOOGLE 很厲害啊
 
-> 
-
-Dependency injection frameworks can simplify the code you write and provide an adaptive environment that’s useful for testing and other configuration changes.
-
-If you intend to use a dependency injection framework in your app, consider using [Dagger 2](http://google.github.io/dagger/). Dagger does not use reflection to scan your app’s code. Dagger’s static, compile-time implementation means that it can be used in Android apps without needless runtime cost or memory usage.
+> Dependency injection frameworks can simplify the code you write and provide an adaptive environment that’s useful for testing and other configuration changes.  
+> If you intend to use a dependency injection framework in your app, consider using [Dagger 2](http://google.github.io/dagger/). Dagger does not use reflection to scan your app’s code. Dagger’s static, compile-time implementation means that it can be used in Android apps without needless runtime cost or memory usage.
 
 以上是本次小弟的感想，我真的懶得貼 CODE ，各位真的想看去 Github 吧，通通都放在那，至於 kotlin 版本我則放到下一篇，對小弟來說 kotlin 算是真的完全沒用過，所以測重點會多放在怎麼用，根本篇性質不太相同。所以新開文章

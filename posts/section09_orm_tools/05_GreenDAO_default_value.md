@@ -18,7 +18,7 @@
 
 結果就是以下的 code 無法用GreenDAO generator 的相關 method 自動產生出來。原因出在 DEFAULT -1 這敘述句沒辦法自動產生。
 
-```
+```sql
 db.execSQL("CREATE TABLE " + constraint + "'LeftPage' (" + //
         "'DATA_ID' INTEGER PRIMARY KEY ," + // 0: DataID
         "'CATEGORY' TEXT NOT NULL ," + // 1: Category
@@ -42,7 +42,7 @@ db.execSQL("CREATE TABLE " + constraint + "'LeftPage' (" + //
 
 通常有關 sqlite script 的這段創建 table 的 code 是由GreenDAO generator 在設定 Entity 後自動建出來的：如下
 
-```
+```text
 Entity commonData = schema.addEntity("CommonData");
 commonData.setTableName("LeftPage");
 //commonData.addContentProvider();
@@ -69,7 +69,7 @@ commonData.addIntProperty("DisplayOrder");
 
 簡單來說 通常倒入orm 後，insert 通常都會是以 object 為對象進行操作，而非是Content value，所以當你進行以下操作時
 
-```
+```text
 CommonDataDao.insert(new CommonData());
 ```
 
@@ -81,7 +81,7 @@ CommonDataDao.insert(new CommonData());
 
 直接去修改CommonData.java，例如：定義欄位時直接給值
 
-```
+```text
 private String category;
     private String mProvider;
     private Integer DisplayOrder = -1;
@@ -89,13 +89,13 @@ private String category;
 
 看起來到這邊，至少處理 insert 是對的
 
-```
+```text
 CommonDataDao.insert(new CommonData());
 ```
 
 **3. 但是如果接下來是處理update的情況呢？**
 
-```
+```text
 CommonData data = new CommonData();
     data.setDataID(target_id);
     CommonDataDao.update();

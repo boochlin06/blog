@@ -48,7 +48,7 @@ for (int i = 0; i < 5000; i++) {
 ```
 
 * **實測耗時**：**約 150 毫秒**。
-* **慘況分析**：低階 ARM 晶片上的 Android JVM 根本沒有強大的自動向量化優化能力。CPU 只能像個老實巴交的苦力，老老實實跑完這 256 萬次乘法。單次比對吃掉 150ms，聽起來好像還能擠出 6 FPS？別天真了，這只是整個 Pipeline 的最後一步，前面的人臉偵測、品質過濾、3D 活體防偽全都要吃時間啊！
+* **慘況分析**：低階 ARM 晶片上的 Android JVM 根本沒有強大的自動向量化調校能力。CPU 只能像個老實巴交的苦力，老老實實跑完這 256 萬次乘法。單次比對吃掉 150ms，聽起來好像還能擠出 6 FPS？別天真了，這只是整個 Pipeline 的最後一步，前面的人臉偵測、品質過濾、3D 活體防偽全都要吃時間啊！
 
 ---
 
@@ -68,7 +68,7 @@ featureCmp.put(0, 0, authFace.getRgbFeature());
 Core.gemm(featureDet, featureCmp, 1.0, new Mat(), 0.0, cvResult, Core.GEMM_2_T);
 ```
 
-在 1:1 模式下，這段代碼只執行一次，耗時不到 0.5ms，爽快得很。
+在 1:1 模式下，這段程式碼只執行一次，耗時不到 0.5ms，爽快得很。
 
 但如果把它拿來做 1:N 無感刷臉（不刷卡、從 5,000 人大海撈針），在 Java 外層套上 `for (int i = 0; i < 5000; i++)` 迴圈——**下場就是一場災難**。
 
@@ -130,7 +130,7 @@ NESFeatureMatcher::copy_from_tensor(*_tensor_o, results.get());
 **結果**：蓋章速度直接翻了 4 倍。
 
 ### 4. 矩陣分塊（Tiling）—— 桌面空間管理
-雖然小助手一直搬公文，但員工的「桌面空間有限」（Cortex-A53 L1 數據快取只有 32KB）。如果一次搬 1 萬份過來，會塞爆桌面，公文掉到地上反而更亂（Cache Thrashing）。
+雖然小助手一直搬公文，但員工的「桌面空間有限」（Cortex-A53 L1 資料快取只有 32KB）。如果一次搬 1 萬份過來，會塞爆桌面，公文掉到地上反而更亂（Cache Thrashing）。
 所以員工規定：「每次只搬剛好鋪滿桌面的數量」（4x4 或 8x8 Tile）。這疊蓋完收走，再換下一疊。
 **結果**：桌面永遠保持最高效率的運作狀態，快取命中率飆破 99%。
 
@@ -141,7 +141,7 @@ NESFeatureMatcher::copy_from_tensor(*_tensor_o, results.get());
 
 ---
 
-## 結語與防坑心法
+## 算力並行鋼鐵邊界與收工
 
 SGEMM 就是這整套 **「頂級辦公室 SOP」** 的終極結合體。
 
@@ -151,15 +151,4 @@ SGEMM 就是這整套 **「頂級辦公室 SOP」** 的終極結合體。
 
 下一篇，我們把鏡頭切到雙目 3D 視覺最兇險的戰場：**RGB 與 Sony ToF 深度相機的時空同步！**
 
----
-
-## 參考資料 (References)
-
-1. **ARM Compute Library (ACL) Documentation**.
-https://arm-software.github.io/ComputeLibrary/latest/
-
-2. **OpenCV Core Operations and Matrix Multiplication (GEMM)**.
-https://docs.opencv.org/4.x/d2/de8/group__core__array.html
-
-3. **Cortex-A53 Software Optimization Guide**.
-https://developer.arm.com/documentation/den0042/a/
+感謝觀看，收工。

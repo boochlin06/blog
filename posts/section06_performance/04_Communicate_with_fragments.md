@@ -18,27 +18,21 @@
 
 **1. by viewModels()：私人筆記本** 作用域綁定 Fragment 自己，狀態不外流。
 
-Kotlin
-
-```
+```kotlin
 // ViewModel 只屬於這個 Fragment
 private val viewModel: MyPrivateViewModel by viewModels()
 ```
 
 **2. by activityViewModels()：大廳公用佈告欄** 作用域綁定宿主 Activity，適合跨 Fragment 共享。
 
-Kotlin
-
-```
+```kotlin
 // 所有依附於同一個 Activity 的 Fragment 都能拿到它
 private val sharedViewModel: SharedViewModel by activityViewModels()
 ```
 
 **3. by navGraphViewModels(graphId)：專案團隊的白板** 作用域綁定一個 Navigation Graph，適合特定業務流程（如註冊、結帳）中的數據共享。
 
-Kotlin
-
-```
+```kotlin
 // 只有在 R.id.signup_flow 這個導航圖中的 Fragment 能拿到它
 private val signupViewModel: SignupViewModel by navGraphViewModels(R.id.signup_flow)
 ```
@@ -49,9 +43,7 @@ private val signupViewModel: SignupViewModel by navGraphViewModels(R.id.signup_f
 
 **1. 接收方 (RequestFragment)：登記收信** 用 setFragmentResultListener 監聽一個特定鑰匙 requestKey。
 
-Kotlin
-
-```
+```kotlin
 override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     setFragmentResultListener("requestKey") { key, bundle ->
@@ -63,9 +55,7 @@ override fun onCreate(savedInstanceState: Bundle?) {
 
 **2. 發送方 (ResultFragment)：寄出回條** 用 setFragmentResult 發送帶有同樣 requestKey 的結果。
 
-Kotlin
-
-```
+```kotlin
 // 事情辦完後...
 val result = bundleOf("bundleKey" to "some_result")
 setFragmentResult("requestKey", result)

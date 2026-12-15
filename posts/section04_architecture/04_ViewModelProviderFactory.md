@@ -48,7 +48,7 @@ Activity/Fragment 的生命週期 和 ViewModel 的生命週期 是完全不同�
 
 假設 Android 允許您在 Activity 的 onCreate 中直接建立 ViewModel：
 
-```
+```kotlin
 // ！！！這是一個錯誤的假設性程式碼！！！
 class MyActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

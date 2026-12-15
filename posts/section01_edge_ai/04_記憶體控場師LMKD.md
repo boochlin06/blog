@@ -1,236 +1,121 @@
 # Android 爛裝置想跑人臉辨識4 – 記憶體控場師LMKD
 
 > 原文網址：https://boochlin.com/?p=431
-> 發布日期：2025-05-19
+> 發布日期：2025-04-01
 > 文章編號：431
 
 ---
 
-![](https://lh7-rt.googleusercontent.com/slidesz/AGV_vUdzDPdHhBDxfveZWnWNdlOd01rnkLSEOUMWG5FCqNdT0xGepYZQHGsSdij1EP-tTi-6zjlgN4EgxsAioP-j5SVhVvSUdKm8i2Q3Cbba-S8mSj1StVmP5vSNwXn2RD4GeudUztTmzTXH6rLyW_mtIbx6B7o3_PY=s2048?key=Te3C0G-QmQixACYoDXXiOg)
+![](https://boochlin.com/wp-content/uploads/2025/05/ChatGPT-Image-May-22-2025-05_23_36-AM.png)
 
-你以為把沒用的系統服務砍掉、把 ZRAM 設好，這台破板子就高枕無憂了？
+前面幾篇把沒用到的 system service 砍了一輪，這篇接著記一下 lmkd。是說 daemon 跟 service 到底差在哪，其實也沒必要去深究，以前看鳥哥也是說實務上把這兩者當成同一件事看就好，反正背後就是有支常駐程式在顧著，遇到沒記憶體的時候要想辦法從哪挖出一些空間來用。
 
-天真。
+一般手機管記憶體的想法很單純，盡量少殺一點，背景多留幾個 cache 住的 app，切畫面體驗才好。不過任何調校都要看實際使用情境，我們這台根本不是手機，只是一台掛牆上的人臉辨識機，板子上就只有 2GB ram(老闆為了省錢不想升到 3GB 也沒辦法)，平常根本不會有人去切 app，整台機器唯一要顧的就只有前景那支人臉辨識程式，其他系統服務或背景 process 只要不是維持辨識核心功能必須要有的，記憶體一吃緊本來就該優先清掉。
 
-在只有 2GB RAM 的極限戰場上，雙鏡頭 30fps 影像流源源不絕灌進來，系統記憶體水位永遠在警戒線上游移。真正掌控全系統所有進程生殺大權的活閻王，叫做 **LMKD（Low Memory Killer Daemon）**。
+目標其實就這麼單純。
 
-很多工程師做門禁機，最常遇到的靈異現象就是：人臉辨識跑得好好的，某天突然畫面黑屏，程式莫名其妙重啟。去翻 Logcat，連半行崩潰堆疊（Crash Stacktrace）都沒有。
+## OOM Killer、In-kernel LMK 跟 Userspace LMKD 的歷史混亂
 
-不用懷疑，你的主程式就是被 LMKD 提著大刀在背景給直接斬首了。
+我這邊稍微帶一點歷史，主要是因為在我過去看過的大部分舊 project，甚至在處理這台 android 10 的時候，常常在系統裡看到名字很像的記憶體管理工具，最早我以為同一時間只會有一種在跑，但其實很常有併用的情況(當時真的覺得超混亂)。
 
-手機的邏輯是「盡量不殺、留著快取讓切換 App 絲滑」；但我們做的是專用人臉辨識門禁機，整台設備只有一個核心使命：**人臉辨識 App 必須誓死活著，其他人只要擋路全部給我去死。**
+因為 android 底層是 linux，最底下本來就有原生的 `OOM Killer`，它的算法很直白，照 `oom_score = (RSS + Page tables + Swap) / (physical + Swap)` 去算(參考 https://blog.csdn.net/u010278923/article/details/105688107 )，基本上誰吃記憶體多就先殺誰，而且直接看剩多少可用記憶體才啟動。這在早期不到 512MB 的手機或是我們這種低記憶體 edge device 上根本來不及反應，等它動手的時候系統差不多也崩潰了。
 
-這篇就來拆解我們如何徹底馴服 LMKD，讓它從隨機殺人的死神，變成專屬我們的護航保鏢。
+前傳還沒講完。
 
----
+因為原生不夠即時也不夠彈性，android 最早就自己弄了 `In-kernel LMK`，提出 [oom_adj_score](https://android.googlesource.com/platform/system/memory/lmkd/+/master/README.md) 把程序分成前景、可見、服務、背景、空這五種情境(分數越低優先權越高，越不容易被殺)，再搭配 `minfree` 方便改門檻。
 
-## 演進的荒謬：從 OOM Killer 到 Userspace LMKD
+![](https://boochlin.com/wp-content/uploads/2025/05/image-971x1024.png)
 
-搞懂 LMKD 之前，得先看清 Linux 與 Android 記憶體殺手的演進歷史：
+https://boochlin.com/wp-content/uploads/2025/05/image.png
 
-### 1. 原生 Linux OOM Killer（遲鈍的莽漢）
+只是這個舊版先天限制還是很多。
 
-Linux 內核自古就有 OOM Killer，但它在低階 Android 設備上根本是個災難。
+除了規則幾乎寫死在 kernel driver 裡面害硬體廠客製很麻煩之外，它底層綁在 `Slab Shrinker API` 上面，遇到大檔案 page cache 負載的時候 `vmscan` 會被拖得很慢，反應還是不夠快(那時候測起來搞超久)。
 
-它的觸發時機是「實體記憶體徹底歸零」。在只有 2GB 的設備上，等到記憶體見底才反應，系統早已陷入嚴重的記憶體顛簸（Thrashing），CPU 被換頁卡死，整台機器當場凍結。而且它的評分公式只看進程吃多少記憶體：
+好啦，扯到這邊也是有點累了。
 
-> oom_score = (RSS + Page tables + Swap) / Total RAM
+總之既然寫在 kernel 裡面又笨又難調，後來就改成讓 user space 來決定策略，kernel 專心執行就好，也就是後來的 `Userspace LMKD`。
 
-誰吃得多就殺誰。在我們機器上，吃最多記憶體的偏偏就是相機管線與 AI 推理進程，OOM Killer 一出手，第一個槍斃的就是我們自己。
+至於 user space 要怎麼即時知道現在記憶體壓力有多大，早期 android 先導入的是 `vmpressure`，靠觀察 kernel 在 reclaim 頁面時發出的 event 去反推。
 
-### 2. In-kernel LMK（僵硬的內核驅動）
+![](https://boochlin.com/wp-content/uploads/2025/05/image-1-1024x550.png)
 
-Android 早期為了解決這個問題，在 Linux 內核寫了一個 `lowmemorykiller` 驅動，引入了 `oom_adj_score`（-1000 到 1000），並劃分出前景、可見、服務、快取等層級，搭配 `minfree` 閾值進行階梯式斬殺。
+https://boochlin.com/wp-content/uploads/2025/05/image-1.png
 
-但 In-kernel LMK 有個致命硬傷：它綁定在內核的 Slab Shrinker 機制上，重度的進程掃描與殺戮邏輯卡死在 `vmscan` 流程中，導致內核效能劇烈抖動。
+老實說這方式有點事後諸葛，肯定會有延遲，一開始我也覺得很奇怪幹嘛先用它，但原因好像也蠻簡單的。
 
-### 3. Userspace LMKD（現代體系：策略與機制分離）
+就是因為 `vmpressure` 從 linux kernel 3.14 就開始有了。
 
-從 Android 9 / 10 開始，Google 徹底將殺手移出內核，交給用戶空間的守護行程 **lmkd**。
+後來 kernel 4.20(android 9 實驗支援、android 10 正式變標配，高通 kernel 4.14+ 也有 backport)才引進 `PSI`，在核心裡靠 `psi_memstall_enter` 跟 `psi_memstall_leave` 紀錄任務因為缺記憶體被迫卡住等待的時間比例，分成至少一個任務被延遲的 `some` 跟所有非閒置任務全卡死的 `full` 兩種指標，再讓 `lmkd.c` 去開 `/proc/pressure/memory` 寫入門檻(例如 `"some 150000 1000000"`)並掛上 `epoll`(`EPOLLPRI`)等事件喚醒，完全不用輪詢吃 cpu，精準度跟反應速度才拉上來。
 
-Kernel 專心監控壓力並發送信號，Userspace 的 LMKD 負責讀取配置、挑選祭品並下達 `SIGKILL`。
+## 這台板子最後壓出來的參數與踩到的坑
 
----
+我們最後在系統 property 定調的設定如下
 
-## 壓力探測器的代差：Vmpressure vs PSI
-
-要讓 Userspace LMKD 及時殺人，關鍵在於「它怎麼知道現在快爆了？」
-
-在 Android 10 上，有兩種完全不同時代的感測機制：
-
-### 1. 舊時代的 Vmpressure（事後諸葛）
-
-Linux 3.14 引入的機制。它不是看 Free Memory，而是觀察內核在回收 Page 時發出的事件。
-
-缺點非常明顯：反應極度遲鈍。當它發出「記憶體吃緊」的警報時，系統通常已經在缺頁異常的泥淖中掙扎了幾百毫秒，對 30fps 即時人臉辨識來說，掉幀早已發生。
-
-### 2. 新世代的 PSI（Pressure Stall Information，精確脈搏）
-
-Linux 4.20 引入（Android 9 實驗性支援、Android 10 正式成為標配，高通 Kernel 4.14+ 全面 backport）。PSI 透過在內核追蹤所有任務因等待記憶體而被阻塞的時間比例：
-
-* **some**：至少有一個執行緒因為缺記憶體被卡住的時間佔比。
-* **full**：所有非閒置執行緒全部被卡死、系統徹底失去響應的時間佔比。
-
-在 Userspace LMKD 中，這套機制透過 `/proc/pressure/memory` 檔案節點與 `epoll` 達成微秒級事件通知，徹底取代了傳統定時輪詢或遲鈍的 `cgroup.event_control`：
-
-```c
-// lmkd.c 內部的 PSI 監聽模型
-int psi_fd = open("/proc/pressure/memory", O_RDWR | O_NONBLOCK);
-// 註冊閥值：1000ms（1000000 微秒）窗口內若有線程 stall 超過 150ms（150000 微秒）即觸發警報
-const char *trigger = "some 150000 1000000"; 
-write(psi_fd, trigger, strlen(trigger) + 1);
-
-struct epoll_event ev;
-ev.events = EPOLLPRI;
-ev.data.fd = psi_fd;
-epoll_ctl(epollfd, EPOLL_CTL_ADD, psi_fd, &ev);
-
-// 主迴圈中阻塞等待內核硬體級脈搏事件，零 CPU 輪詢開銷
-while (1) {
-    int nevents = epoll_wait(epollfd, events, MAX_EPOLL_EVENTS, -1);
-    if (nevents > 0) {
-        // 瞬間喚醒，直接依據 oom_score_adj 倒序處決肥貓進程！
-        mp_event_common(KILL_HEAVIEST_TASK);
-    }
-}
-```
-
-PSI 就像直接在心臟裝上壓力感測器，不需要等記憶體崩潰，只要系統開始出現微小的排隊延遲，LMKD 就能在微秒級瞬間察覺！
-
----
-
-## 實戰調教：打造專屬門禁機的冷血殺手
-
-在我們的門禁終端上，所有系統配置必須貫徹一個最高原則：**保證人臉辨識進程永遠為 oom_adj = 0，並在記憶體稍有波動時，毫不留情處決所有無關的背景進程。**
-
-在 `build.prop` 與系統屬性中下達以下配置：
-
-```properties
-# 啟用 Android 低記憶體精簡模式
+```ini
 ro.config.low_ram=true
-
-# 強制切換為 PSI 壓力探測（拋棄遲鈍的 vmpressure）
 ro.lmk.use_psi=true
 ro.lmk.use_minfree_levels=false
-
-# 調整 PSI 觸發靈敏度（單位：ms 停滯時間）
-# 輕度停滯超過 200ms 即開始戒備，完全卡死超過 700ms 展開大屠殺
 ro.lmk.psi_partial_stall_ms=200
 ro.lmk.psi_complete_stall_ms=700
-
-# 階梯式處決閾值（數值越低越兇狠）
-# 以下配置為針對特定 BSP 廠商定製的 LMKD 擴展屬性，非 AOSP 原生標準。
-# 不同 SoC 廠商（高通、聯發科）的 LMKD 魔改版本可能有不同的屬性命名與行為，請以你的 BSP 文件為準。
-# 低壓力時立刻清理快取進程（oom_adj >= 900）
 ro.lmk.low=900
-# 中壓力時清理無用背景服務（oom_adj >= 500）
 ro.lmk.medium=500
-# 極端壓力下容許處決的最低下限（絕對不能低於 0，0 是我們的前景主程式！）
 ro.lmk.critical=0
-
-# 一旦動刀，直接處決該層級吃最多 RAM 的大胖子，以最快速度騰出空間
 ro.lmk.kill_heaviest_task=true
 ```
 
----
+上面 `200` 跟 `700` 這兩個 stall 數字那時候猶豫過要不要再壓更低，越低確實可以讓 lmkd 提早出來處理，但調太低會害系統一直在反覆開關 process，結果反而更糟，最後就停在這兩個數字。另外 `ro.lmk.low` 預設值是 `1001`(禁用，代表低壓力下不殺任何程序)，這邊改成 `900` 去清 `oom_adj 900-1000` 的 cached apps，`ro.lmk.medium=500` 則是針對中等壓力時去清 `oom_adj 500-800` 的 services；前景辨識主程式的 `oom_adj` 是 `0` 當最後防線，目標就是靠前面積極清掉高 `oom_adj` 的程序，盡量不要走到 `0` 那一步。
 
-## Framework 深層動刀：修改 ProcessList.java
+除了這塊，Framework 層的 `ActivityManagerService` / `ActivityManagerConstants` 也可以下手看看，檔案在 `frameworks/base/services/core/java/com/android/server/am/ProcessList.java`。
 
-除了 LMKD 的屬性設定，AOSP 的 Framework 層還有個核心控場閥門：`ProcessList.java`。
+主要是把 `MAX_CACHED_PROCESSES` 從 `32` 改成 `3`，另外把 `getCachedRestoreThresholdKb()` 回傳值改成 `mCachedRestoreLevel / 10`(只留原本 1/10 的一般 cache memory)。
 
-原生 Android 為了讓使用者多工切換時不重新載入 App，預設保留了多達 32 個背景快取進程（`MAX_CACHED_PROCESSES = 32`）。這對門禁機來說簡直荒謬絕倫。
+這兩個參數改下去超快就能看到數據變化。
 
-直接在 AOSP 源碼 `frameworks/base/services/core/java/com/android/server/am/ProcessList.java` 動刀：
+不過直接改這邊也要搭配前面的評估工具在實機上盯著看，因為沒有留 cache process 的問題就是某些看似不起眼、但其實有幫相機串流或 AI 推論做底層支援的背景 service，一旦被頻繁砍掉又重啟，反而會把 cpu loading 衝高。
 
-```java
-// 將背景快取進程上限從 32 個腰斬到 3 個！
-// 門禁機不需要切換 App，多留一個快取都是在浪費寶貴的實體 RAM
-public static final int MAX_CACHED_PROCESSES = 3;
+最後多記一個當時在 android 10 踩到的小故事
 
-// 將快取進程的記憶體保留閾值降為原本的 1/10
-long getCachedRestoreThresholdKb() {
-    return mCachedRestoreLevel / 10;
-}
-```
+當初經過上面一堆調整之後，跑一跑還是偶爾會發現有預期外的 background process 被刪掉，我一開始一直以為是自己 lmkd 參數搞錯，後來盯著 log 看著看著才發現，奇怪，`lowmemorykiller` 怎麼也在運行。這才突破我原本固定的想法，原來 porting 的時候沒注意到，真的有可能同一套系統裡面同時有兩套記憶體管理機制在跑。
 
-這兩行修改的效果極其立竿見影：任何在背景偷跑的殘餘進程，只要敢吃超過一點點記憶體，AMS 就會主動判定其為無效進程並迅速回收，根本輪不到 LMKD 出馬。
-
----
-
-## 防坑血淚：小心系統中「兩個殺手」同時火拼
-
-在我們調試 Android 10 的初期，曾遇到過一個匪夷所思的靈異 Bug：
-
-明明在屬性裡設定了 `ro.lmk.use_psi=true`，但某些特定背景進程依然在不合理的時機被莫名斬殺。翻閱 Logcat，我們差點沒氣到吐血——**系統裡竟然同時跑著兩套記憶體殺手！**
-
-BSP 廠商在移植內核時偷懶，既編譯了舊的 In-kernel LMK 驅動，又啟用了 Android 10 的 Userspace LMKD。兩邊判定規則衝突，在背景搶著殺人。
-
-請務必敲下這幾條指令驗收你的系統：
+底下這幾行指令可以確認板子實際跑在哪種模式
 
 ```bash
-# 檢查 lmkd 是否正常運行
 adb shell ps -A | grep lmkd
-
-# 確認 PSI 是否生效（必須回傳 true）
 adb shell getprop ro.lmk.use_psi
-
-# 檢查 Logcat 關鍵字
-adb shell "logcat -d | grep -E 'Using psi monitors|lowmemorykiller'"
+adb shell logcat | grep lowmemorykiller
+adb shell logcat | grep lmkd
+adb shell ls /proc/pressure/
 ```
 
-如果看到 `lowmemorykiller` 的痕跡，立刻回內核 `defconfig` 把它徹底閹割：
+看 logcat 如果印出 `Using psi monitors for memory pressure detection` 就代表是用 PSI，如果是印 `Using vmpressure for memory pressure detection` 就是跑到舊的 `vmpressure` 模式，另外 `/proc/pressure/` 底下也要看得到 `cpu, io, memory` 這些檔案才算核心有支援；編譯設定那邊也要確定把傳統內建 driver 關掉
 
 ```ini
-# 徹底禁用內核舊版殺手驅動
-# CONFIG_ANDROID_LOW_MEMORY_KILLER is not set
-
-# 確保啟用現代 Memory Cgroup 控制
+CONFIG_ANDROID_LOW_MEMORY_KILLER=n
 CONFIG_MEMCG=y
 CONFIG_MEMCG_SWAP=y
 ```
 
----
+最後展示一下整理完的實測結果，下面是調整前的 `before` 跟全部上完之後的 `final` 對照
 
-## 戰果驗收：小學算術對比
+```text
+before
 
-做完 LMKD + PSI + ProcessList 的三合一手術後，設備開機穩定運作 24 小時的 `dumpsys meminfo` 最終對比：
+Total RAM: 1,909,104K (status normal)
+ Free RAM:   456,339K (  140,995K cached pss +   251,112K cached kernel +    64,232K free)
+ Used RAM: 1,503,496K (1,301,496K used pss +   202,000K kernel)
+ Lost RAM:   125,250K
+     ZRAM:    44,240K physical used for   225,168K in swap (  524,284K total swap)
+      KSM:    26,640K saved from shared       828K              20,964K unshared;     6,096K
 
-* **調教前**：
-  * Total RAM: 1,909,104K
-  * Free RAM: 456,339K（實際可用 free 只有可憐的 **64,232K**）
-  * Used RAM: 1,503,496K（系統滿到喉嚨）
-* **調教後**：
-  * Total RAM: 1,909,104K
-  * Free RAM: 1,135,724K（實際可用 free 暴增至 **469,728K**！）
-  * Used RAM: 804,931K（整整奪回將近 700MB 的絕對安全區）
+final
 
-算式一目了然：
+Total RAM: 1,909,104K (status normal)
+ Free RAM: 1,135,724K (   56,072K cached pss +   609,924K cached kernel +   469,728K free)
+ Used RAM:   804,931K (  641,123K used pss +   163,808K kernel)
+ Lost RAM:   137,107K
+     ZRAM:    39,672K physical used for   212,468K in swap (  262,140K total swap)
+      KSM:     2,872K saved from shared        72K              14,204K unshared;       572K volatile
+```
 
-> 469MB (乾淨自由空間) - 300MB (人臉辨識引擎峰值) = +169MB 充裕安全餘量
-
-從此以後，無論門口人潮多洶湧、連續刷臉多久，LMKD 就像忠誠的獵犬，只咬死外來的雜草，我們的主程式穩如泰山。
-
----
-
-## 結語與防坑心法
-
-1. **認清設備本質**：門禁機不是手機，不要為了虛榮的「多工流暢度」在背景保留任何快取進程。
-2. **現代感測器才是王道**：果斷拋棄 vmpressure，全面擁抱 PSI，在系統產生停滯的最初幾毫秒就將危機撲滅。
-3. **消除機制衝突**：確認關閉 In-kernel LMK，讓 Userspace LMKD 獨攬大權。
-
-**在資源過剩的世界裡，大家講體面、講公平排程；但在 2GB 的破板子上，不心狠手辣處決別人，死的就是你自己的主程式。**
-
-下一篇，我們聊聊那個在 LMKD 拔刀之前，唯一會試圖救你一命的難兄難弟：**ART GC**。
-
----
-
-## 參考資料 (References)
-
-1. **Android Low Memory Killer Daemon (LMKD) AOSP Documentation**.
-https://android.googlesource.com/platform/system/memory/lmkd/
-
-2. **Linux Kernel Pressure Stall Information (PSI)**.
-https://www.kernel.org/doc/Documentation/accounting/psi.txt
-
-3. **AOSP ProcessList and ActivityManager Architecture**.
-https://source.android.com/docs/core/perf/low-ram
+`Used RAM` 直接從 `1,503,496K` 壓到 `804,931K`，`Free RAM` 拉到 `1,135,724K`，總算把記憶體空間挖出來了。

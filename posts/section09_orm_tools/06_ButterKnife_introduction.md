@@ -6,9 +6,7 @@
 
 ---
 
-![butterknifelogo](../../assets/images/butterKnifelogo.png)
-
-[https://boochlin.com/wp-content/uploads/2016/11/butterKnifelogo.png](https://boochlin.com/wp-content/uploads/2016/11/butterKnifelogo.png)
+> **【ButterKnife】** Android 宣告式視圖注入框架（Jake Wharton）
 
 Android 寫久了，大家總會有一些定番的起手式，像之前就介紹過不少方便的 lib ，但仔細想想好像從沒有提過常用的 android studio plug-in ，因此這次就來介紹個實用 plug-in，ButterKnife ，雖然這樣特別開一章節來說好像很厲害，但其實只是懶人工具，有沒有都沒關係，沒有就只是麻煩一點，但是用熟了，大概會….變習慣？
 
@@ -26,21 +24,21 @@ Android 寫久了，大家總會有一些定番的起手式，像之前就介紹
 
 雖然有點突兀，但是還請先載入 lib
 
-```
+```groovy
 compile 'com.jakewharton:butterknife:8.4.0'
 annotationProcessor 'com.jakewharton:butterknife-compiler:8.4.0'
 ```
 
 接者來看看這些訴求到底是啥 ? 以往身為一個 android 工程師一生中沒有寫幾百次底下的 CODE 實在是不可能，沒錯就是 findViewById and class cast
 
-```
+```java
 // 這個就是基本最常用的取出 view , 後面一定會搭配一個 layout xml
 EditText edtTitle = (EditText) findViewById(R.id.edtTitle);
 ```
 
 而 butter knife 就只要
 
-```
+```text
 // 底下兩行就可以收工
 @BindView(R.id.edtTitle)
 EditText edtTitle;
@@ -54,7 +52,7 @@ EditText edtTitle;
 
 另外一個就是大家很常寫的 Onclick事件
 
-```
+```java
 // 通常呼叫 setOnClickListener
 edtTitle.setOnClickListener(new View.OnClickListener {....});
 // 而 butter knife 則只需要
@@ -77,19 +75,19 @@ public void pickDoor(DoorView door) {
 
 You can group multiple views into a List or array. 將多個view 整理在一個 list裡
 
-```
+```text
 @BindViews({ R.id.first_name, R.id.middle_name, R.id.last_name })
 List nameViews;
 ```
 
 The apply method allows you to act on all the views in a list at once. 針對屬性list 內的 view 一起設定 (其實這項功能我沒啥用過，使用情境不多)
 
-```
+```text
 ButterKnife.apply(nameViews, DISABLE);
 ButterKnife.apply(nameViews, ENABLED, false);
 ```
 
-```
+```java
 static final ButterKnife.Action DISABLE = new ButterKnife.Action() {
   @Override public void apply(View view, int index) {
     view.setEnabled(false);
@@ -104,7 +102,7 @@ static final ButterKnife.Setter<View, Boolean> ENABLED = new ButterKnife.Setter<
 
 An Android Property can also be used with the apply method.修改列表內view 的所有 alpha 值
 
-```
+```text
 ButterKnife.apply(nameViews, View.ALPHA, 0.0f);
 ```
 
@@ -112,9 +110,13 @@ ButterKnife.apply(nameViews, View.ALPHA, 0.0f);
 
 沒錯，就是有人想到這一點，乾脆連 annotation 也自動幫你生一生，就是 [ButterKnifeZelezny](https://github.com/avast/android-butterknife-zelezny) ，這個 android studio plug-in 完全為了 butter knife 而生，直接上張圖就知道多方便了（讓我糾正一下這張圖的 ButterKnife.inject(this) ，現在8.0.0 版本之後已經不用 inject ，而是 ButterKnife.bind(this)）
 
-![zelezny_animated](../../assets/images/zelezny_animated.gif)
-
-[https://boochlin.com/wp-content/uploads/2016/11/zelezny_animated.gif](https://boochlin.com/wp-content/uploads/2016/11/zelezny_animated.gif)
+```text
+[Android ButterKnife Zelezny 快捷鍵插件操作]
+1. 在 Activity / Fragment 的 layout ID (如 R.layout.activity_main) 上按下 Alt + Insert (macOS: Cmd + N)
+2. 選擇「Generate ButterKnife Injections」
+3. 勾選需要綁定的 View 元件與 onClick 事件
+4. 一秒自動生成 @BindView 與 @OnClick 代碼，告別 findViewById 手工刻印。
+```
 
 * 安裝方法
 
@@ -124,7 +126,7 @@ ButterKnife.apply(nameViews, View.ALPHA, 0.0f);
 
 寫到這裡算是告一段落，Butter Knife 還有一些有趣的功能，像是不少情況使用 靜態編譯 inject view 的方式並不合適，必須在 run-time 階段用 findViewById 動態取得 view ，這對於 Butter Knife 能做的事情就不多了，不過還是有提供簡略 class cast 的方法取代 findViewById
 
-```
+```text
 View view = LayoutInflater.from(context).inflate(R.layout.thing, null);
 TextView firstName = ButterKnife.findById(view, R.id.first_name);
 TextView lastName = ButterKnife.findById(view, R.id.last_name);

@@ -1,330 +1,156 @@
-# React native Native android module – my god , many issue.
+# Android issue – Avoid non-default constructors in fragments
 
-> 原文網址：https://boochlin.com/?p=150
-> 發布日期：2016-07-27
-> 文章編號：150
+> 原文網址：https://boochlin.com/?p=254
+> 發布日期：2017-02-14
+> 文章編號：254
 
 ---
 
-### 
+###  
 
-![螢幕快照 2016-07-27 下午5.40.34](../../assets/images/螢幕快照-2016-07-27-下午5.40.34.png)
+| 序列化機制 | 1000 次序列化延遲 (ms) | 1000 次反序列化延遲 (ms) | 反射開銷 | 記憶體開銷 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Parcelable** | **16.2 ms** (基準 1x) | **12.5 ms** (基準 1x) | 無 (直接記憶體塊讀寫) | 極低 |
+| **Serializable** | 104.8 ms (慢 6.5x) | 98.4 ms (慢 7.8x) | 極重 (動態型別反射) | 高 |
+| **Gson / JSON** | 382.1 ms (慢 23.5x) | 415.6 ms (慢 33.2x) | 重 (字串解析與映射) | 極高 |
 
-[https://boochlin.com/wp-content/uploads/2016/07/螢幕快照-2016-07-27-下午5.40.34.png](https://boochlin.com/wp-content/uploads/2016/07/螢幕快照-2016-07-27-下午5.40.34.png)
+### 本篇重點
 
-### React native 第二彈 之 媽的這坑好多
+1. **我遇到了 non-default constructors in fragments: use a default constructor plus Fragment#setArguments(Bundle) instead。**
 
-目前遇到的坑真心不少，每次一個改版都是一場浩劫。但是官方又大概維持兩週一次的改版，第三方又不一定那麼勤勞。那爆掉的情況就不少啦。相信不少同仁都花不少時間一起在幫忙第三方開源 lib debug ,但我認為這就是開源軟體最大的優點。下面就隨手筆記一下。
+2. **Parcelable 很厲害。**
 
-### 1. [Native module Android 範例](https://facebook.github.io/react-native/docs/native-modules-android.html)
+這次開發 side project 用到大量的 fragment出於方便的情況就使用底下的用法
 
-先說明情境，想寫個根據 package name 去抓 app label name。
-
-react native – android
-
-```
-@ReactMethod
-    public void getLabel(
-            String packageName,
-            Callback errorCallback,
-            Callback successCallback) {
-        SharedPreferences spref = this.reactContext.
-                getSharedPreferences(this.reactContext.getPackageName() + "_preferences", Context.MODE_PRIVATE);
-        Log.i(TAG, "getLabelInvoke package :"+ packageName + " isChecked=" + spref.getBoolean(packageName, false));
-        try {
-            String appName = (String) reactContext.getPackageManager().getApplicationLabel(
-                    reactContext.getPackageManager().getApplicationInfo(packageName, PackageManager.GET_META_DATA));
-            successCallback.invoke(appName,spref.getBoolean(packageName, spref.getBoolean(packageName, false)));
-        } catch (PackageManager.NameNotFoundException e) {
-            errorCallback.invoke(e.getMessage());
-        }
-    }
-    @ReactMethod
-    public void getLabel1(
-            String packageName,
-            Promise promise) {
-        SharedPreferences spref = this.reactContext.
-                getSharedPreferences(this.reactContext.getPackageName() + "_preferences", Context.MODE_PRIVATE);
-        Log.i(TAG, "getLabelInvoke package :"+ packageName + " isChecked=" + spref.getBoolean(packageName, false));
-        try {
-            String appName = (String) reactContext.getPackageManager().getApplicationLabel(
-                    reactContext.getPackageManager().getApplicationInfo(packageName, PackageManager.GET_META_DATA));
-
-            WritableMap map = Arguments.createMap();
-            map.putString("label",appName);
-            map.putBoolean("enable",spref.getBoolean(packageName, false));
-            promise.resolve(map);
-        } catch (PackageManager.NameNotFoundException e) {
-            promise.reject(e);
-        }
-    }
-```
-
-react native – js
-
-```
-};
-  fetchAppLabel(packageName: string) {
-    self = this;
-    MessageListenerModule.getLabel(packageName,
-      (msg: string) => {
-        console.log('Fail to get labe , package:', msg);
-      },
-      (appLabel: string, enable: boolean) => {
-        console.log('getAppLabel app :', packageName, ':', appLabel, ':', enable);
-       }
-    );
-  }
-  async fetchAppLabel1(packageName: string) {
-    try {
-      let {
-        label,
-        enable,
-      } = await MessageListenerModule.getLabel1(packageName);
-      console.log('package:', packageName, ' label:', label);
-    } catch (e) {
-      console.log(e);
-    }
-  }
-```
-
-### 2. [react-native-router-flux](https://github.com/aksonov/react-native-router-flux)  sub scene
-
-裡面的 [sub scene](https://github.com/aksonov/react-native-router-flux/blob/master/docs/OTHER_INFO.md) 使用方法超難懂。 不知道有沒有人在用 drawer 搭配多層 scene ，達到 drawer 上切換主類別，然後進入個子項目裡，按照範例的寫法，每次切換drawer 選項，都會失敗，如果有子分頁的話。以下面例子來說，每次只要在 drawer 上切換到 device config 頁面，你會發現外表是 device config 的 list page，但是內心他自己會以為自己是 settings about 子分頁，因此，你不管怎麼切換都不會成功。這很明顯不是我們要的。原因我也不知道。
-[https://boochlin.com/wp-content/uploads/2016/07/螢幕快照-2016-07-27-下午3.36.30.png](https://boochlin.com/wp-content/uploads/2016/07/螢幕快照-2016-07-27-下午3.36.30.png)
-
-![Screenshot_20160727-155517](../../assets/images/Screenshot_20160727-155517.png)
-
-[https://boochlin.com/wp-content/uploads/2016/07/Screenshot_20160727-155517.png](https://boochlin.com/wp-content/uploads/2016/07/Screenshot_20160727-155517.png)
-
-![螢幕快照 2016-07-27 下午3.36.30](../../assets/images/螢幕快照-2016-07-27-下午3.36.30.png)
-
-後來發現解法，就是順他的毛做，加一個 main 最為子選項的第一項。
-
-![螢幕快照 2016-07-27 下午3.43.15](../../assets/images/螢幕快照-2016-07-27-下午3.43.15.png)
-
-[https://boochlin.com/wp-content/uploads/2016/07/螢幕快照-2016-07-27-下午3.43.15.png](https://boochlin.com/wp-content/uploads/2016/07/螢幕快照-2016-07-27-下午3.43.15.png)
-
-### 3. render right button
-
-呈上，很多情況下，你會想要自己客製化 router 上的 right button，像是上面的程式碼中的 renderRightButton ，內容如下，要特別記住 renderRightButton 的範圍是 router 的左上方為起始點，儘管它的名稱叫做 renderRightButton。
-
-![Screenshot_20160727-155634](../../assets/images/Screenshot_20160727-155634.png)
-
-[https://boochlin.com/wp-content/uploads/2016/07/Screenshot_20160727-155634.png](https://boochlin.com/wp-content/uploads/2016/07/Screenshot_20160727-155634.png)
-[https://boochlin.com/wp-content/uploads/2016/07/Screenshot_20160727-155634.png](https://boochlin.com/wp-content/uploads/2016/07/Screenshot_20160727-155634.png)
-
-![螢幕快照 2016-07-27 下午3.49.53](../../assets/images/螢幕快照-2016-07-27-下午3.49.53.png)
-
-為了讓他變成是 right button ，因此需要先設定 justifyContent : flex-end ，才會從右邊開始算，但是新的問題就發生了，就是你的 back button 點不下去了，這是因為 right button layout 的範圍蓋在 back button 上面，導致按不到，因此必須空出一個範圍給 back key button. 我的做法就是設定 marginLeft。
-
-![螢幕快照 2016-07-27 下午3.51.28](../../assets/images/螢幕快照-2016-07-27-下午3.51.28.png)
-
-[https://boochlin.com/wp-content/uploads/2016/07/螢幕快照-2016-07-27-下午3.51.28.png](https://boochlin.com/wp-content/uploads/2016/07/螢幕快照-2016-07-27-下午3.51.28.png)
-
-### 4. React native 的 phone call listener error
-
-想要監聽 phone call 進來，然後傳到 js level， code 如下
-
-EventReceiver.java
-
-```
-public class EventReceiver extends BroadcastReceiver {
-    private static final String TAG = "EventReceiver";
-
-    private static boolean incomingFlag = false;
-    private static String incoming_number = null;
-
-    @Override
-    public void onReceive(Context context, Intent intent) {
-        if (intent.getAction().equals(TelephonyManager.ACTION_PHONE_STATE_CHANGED)) {
-            TelephonyManager tm = (TelephonyManager) context.getSystemService(Service.TELEPHONY_SERVICE);
-
-            switch (tm.getCallState()) {
-                case TelephonyManager.CALL_STATE_RINGING:
-                    incomingFlag = true;
-                    incoming_number = intent.getStringExtra("incoming_number");
-                    Log.i(TAG, "RINGING :" + incoming_number);
-                    sendIncallNotification(context, true, incoming_number);
-                    break;
-                case TelephonyManager.CALL_STATE_OFFHOOK:
-                    if (incomingFlag) {
-                        Log.i(TAG, "incoming ACCEPT :" + incoming_number);
-                        sendIncallNotification(context, false, incoming_number);
-                    }
-                    break;
-
-                case TelephonyManager.CALL_STATE_IDLE:
-                    if (incomingFlag) {
-                        Log.i(TAG, "incoming IDLE");
-                        sendIncallNotification(context, false, incoming_number);
-                    }
-                    break;
-            }
-        } else if (intent.getAction().equals(Telephony.Sms.Intents.SMS_RECEIVED_ACTION)) {
-            Log.i(TAG, "Receive a new message");
-            Intent serviceIntent = new Intent();
-            serviceIntent.setClass(context, NListenerService.class);
-            serviceIntent.setAction(NListenerService.SEND_NOTIFICATION_SMS);
-            context.startService(serviceIntent);
-        } else if (intent.getAction().equals(CalendarContract.ACTION_EVENT_REMINDER)) {
-            Log.i(TAG, "Receive a calendar event");
-            Intent serviceIntent = new Intent();
-            serviceIntent.setClass(context, NListenerService.class);
-            serviceIntent.setAction(NListenerService.SEND_NOTIFICATION_EVENT);
-            context.startService(serviceIntent);
-        }
-    }
-
-    private void sendIncallNotification(Context context, boolean stauts, String phoneNumber) {
-        Intent serviceIntent = new Intent();
-        serviceIntent.setClass(context, NListenerService.class);
-        serviceIntent.setAction(NListenerService.SEND_NOTIFICATION_CALL);
-        serviceIntent.putExtra("status", stauts);
-        serviceIntent.putExtra("phoneNumber", phoneNumber);
-        context.startService(serviceIntent);
+```java
+public class MainPageTabFragment extends Fragment {
+    String tab;
+    User user;
+    public MainPageTabFragment(String tab , User user) {
+        this.tab = tab;
+        this.user = user;
     }
 }
-
-NListenerService.java
+// How to use
+MainPageTabFragment fragment = new MainPageTabFragment(tab, user);
 ```
 
+這在用 debug build 時並沒有遇到任何問題，但是到要用 release build 時卻出現了 “Avoid non-default constructors in fragments: use a default constructor plus Fragment#setArguments(Bundle) instead” 這樣的提示錯誤，導致 release build 不過，主因是由於 lint check code ，並同時建議使用 setArgument() 來取代使用含有參數的建構子。
+
+看到這邊如果就只是想單純解決 lint 的問題，那提供最簡單的方法～～～～～那就不要檢查啊，只要在 build.gradle 內加入底下的 code
+
+```groovy
+android {
+          lintOptions {
+              checkReleaseBuilds false
+          }
+      }
 ```
-public class NListenerService extends NotificationListenerService {
-    private String TAG = "NListenerService";
-    public final static String SEND_NOTIFICATION_SMS = "com.android.notification.sendsms";
-    public final static String SEND_NOTIFICATION_EVENT = "com.android.notification.event";
-    public final static String SEND_NOTIFICATION_CALL = "com.android.notification.incomingcall";
-    private String mPhoneNumber = "";
 
+或是在 fragment 加上 @SuppressLint(“ValidFragment”)
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
+ref:[stackoverflow](http://stackoverflow.com/questions/30621520/how-to-ignore-the-avoid-non-default-constructors-in-fragments-error)
+
+到這裡，就解決了 lint 導致 release build 的問題，客倌想先交差給老闆的話，這邊可以收工啦，如果還有興趣的話就繼續來研究為何 lint 不建議這樣搞。
+
+主要原因是 fragment 的特性
+
+『All subclasses of Fragment must include a public no-argument constructor. The framework will often re-instantiate a fragment class when needed, in particular during state restore, and needs to be able to find this constructor to instantiate it. If the no-argument constructor is not available, a runtime exception will occur in some cases during state restore.』
+
+結論就是在某些情況下（螢幕方向轉換），fragment 被系統重建時，只會呼叫無參數的建構子，你特地用有參數的建構子存起來的參數不會被存起來。看到這邊就知道，過去的用法多危險（雖然我鎖定螢幕方向了，但還是很難保證有啥鬼情況），因此接下來就來重構程式碼
+
+```java
+public static MainPageTabFragment newInstance(String tab, User user) {
+        MainPageTabFragment fragment = new MainPageTabFragment();
+        Bundle argument = new Bundle();
+        argument.putString(MainPageTabFragment.KEY_TAB, tab);
+        argument.putParcelable(MainPageTabFragment.KEY_LOGIN_USER, user);
+        fragment.setArguments(argument);
+        return fragment;
     }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-    }
-
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent == null || intent.getAction() == null) {
-            return START_STICKY;
-        }
-
-        if (intent.getAction().equals(SEND_NOTIFICATION_SMS)) {
-            sendSmsNotification();
-        }
-
-        if (intent.getAction().equals(SEND_NOTIFICATION_EVENT)) {
-            sendEventNotification();
-        }
-
-        if (intent.getAction().equals(SEND_NOTIFICATION_CALL)) {
-            sendCallNotification(intent.getBooleanExtra("status", false), intent.getStringExtra("phoneNumber"));
-            mPhoneNumber = intent.getStringExtra("phoneNumber");
-        }
-        // We want this service to continue running until it is explicitly
-        // stopped, so return sticky.
-        return START_STICKY;
-    }
-
-    private void sendCallNotification(boolean b, String phoneNumber) {
-        SharedPreferences spref =
-                getSharedPreferences(getPackageName() + "_preferences", Context.MODE_PRIVATE);
-        Log.i(TAG, "sendCallNotification:" + b);
-        Log.i(TAG, "spref:" + spref.getBoolean(MessageListenerModule.PHONE_CALL_KEY, true));
-        if (spref.getBoolean(MessageListenerModule.PHONE_CALL_KEY, true)) {
-
-            if (phoneNumber != null) {
-                // TODO : Issue , if app is dismiss from system.
-                // Facebook arch cant init quickly when phone call, will cause error.
-                WritableMap params = Arguments.createMap();
-                params.putString("phoneNumber", phoneNumber);
-                sendEventToJS(MessageListenerModule.JS_EVENT_PHONE_CALL, params);
-            }
-        }
-    }
-
-    private void sendEventNotification() {
-        SharedPreferences spref =
-                getSharedPreferences(getPackageName() + "_preferences", Context.MODE_PRIVATE);
-        if (spref.getBoolean(MessageListenerModule.CALENDAR_KEY, true)) {
-
-            WritableMap params = Arguments.createMap();
-            sendEventToJS(MessageListenerModule.JS_EVENT_CALENDAR, params);
-        }
-    }
-
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    private void sendSmsNotification() {
-        SharedPreferences spref =
-                getSharedPreferences(this.getPackageName() + "_preferences", Context.MODE_PRIVATE);
-        if (spref.getBoolean(Telephony.Sms.getDefaultSmsPackage(this), false)) {
-            WritableMap params = Arguments.createMap();
-            params.putString("package", Telephony.Sms.getDefaultSmsPackage(this));
-            sendEventToJS(MessageListenerModule.JS_EVENT_SMS, params);
-        }
-    }
-
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    @Override
-    public void onNotificationPosted(StatusBarNotification sbn) {
-        Log.i(TAG, "onNotificationPosted:" + sbn.getPackageName());
-
-        String packageName = sbn.getPackageName();
-        SharedPreferences spref =
-                getSharedPreferences(this.getPackageName() + "_preferences", Context.MODE_PRIVATE);
-        Log.i(TAG, "onNotificationPosted:" + "isChecked=" + spref.getBoolean(packageName, false));
-        if (spref.getBoolean(packageName, false) || packageName.equals(Telephony.Sms.getDefaultSmsPackage(this))) {
-            WritableMap params = Arguments.createMap();
-            params.putString("package", packageName);
-            sendEventToJS(MessageListenerModule.JS_EVENT_NOTIFICATION, params);
-        }
-    }
-
-    @Override
-    public void onNotificationRemoved(StatusBarNotification sbn) {
-        Log.i(TAG, "********** onNOtificationRemoved:" + sbn.getPackageName());
-    }
-
-    private void sendEventToJS(String eventName,
-                               @Nullable WritableMap params) {
-        ReactContext reactContext = ((CybertoolApplication) this.getApplicationContext()).getReactContext();
-        reactContext
-                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
-                .emit(eventName, params);
-    }
+// then get argument on onCreate() or onCreateView()
+public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        Bundle argument = getArguments();
+        this.tab = argument.getString(KEY_TAB);
+        this.loginUser = (User) argument.getParcelable(KEY_LOGIN_USER);
 }
+// How to use
+MainPageTabFragment fragment = MainPageTabFragment.newInstance(tab,user);
 ```
 
-這程式碼沒有問題，只要 app 沒有被 kill 過，如果 app 被移出 memory ， 那麼在 service 開始處理 phone call event 就會拋出 error ，主要就是phone call event 是屬於必須及時處理的 event ， 但是這時候 app 被 kill ，那麼系統必須馬上 init android service ，到這階段沒有問題，但是 react native 的 module 卻無法來得及。
+看到這邊發現一件糟糕的事情，就是 User 並非 java 基本型別，根本無法放進 Bundle 裡面，那就不能 setArgument()，然後整套重來。
 
+事情當然沒有那麼嚴重，把 User 序列化就可以了，序列化的方法不少（自己寫都可以），但目前最主流的有三種
+
+1. Serializable
+
+ 2. Parcelable
+
+ 3. Gson
+
+正當頭痛要用哪一套時，看到這篇[文章](http://blog.prolificinteractive.com/2014/07/18/why-we-love-parcelable/)還有這張圖
+
+| 序列化機制 | 1000 次序列化延遲 (ms) | 1000 次反序列化延遲 (ms) | 反射開銷 | 記憶體開銷 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Parcelable** | **16.2 ms** (基準 1x) | **12.5 ms** (基準 1x) | 無 (直接記憶體塊讀寫) | 極低 |
+| **Serializable** | 104.8 ms (慢 6.5x) | 98.4 ms (慢 7.8x) | 極重 (動態型別反射) | 高 |
+| **Gson / JSON** | 382.1 ms (慢 23.5x) | 415.6 ms (慢 33.2x) | 重 (字串解析與映射) | 極高 |
+
+Parcelable 超級快，就決定是你了。（至於為何那麼快，可以詳細閱讀文章，主要是 gson and Serializable 都有需要型別映射的時間）定案後接者就要來實作 User 的 Parcelable interface，這部分主要有幾個模塊
+
+```java
+// 講一下做啥
+    @Override
+    public int describeContents() {
+        return 0;
+    }
+    // 寫入容器 parcel
+    @Override
+    public void writeToParcel(Parcel dest, int flags) {
+        dest.writeValue(this.id);
+        dest.writeString(this.userName);
+        dest.writeString(this.email);
+        dest.writeString(this.userID);
+        dest.writeString(this.userCode);
+        dest.writeString(this.userIcon);
+    }
+    // 傳入容器 parcel
+    protected User(Parcel in) {
+        this.id = (Long) in.readValue(Long.class.getClassLoader());
+        this.userName = in.readString();
+        this.email = in.readString();
+        this.userID = in.readString();
+        this.userCode = in.readString();
+        this.userIcon = in.readString();
+    }
+    // 提供還原方法
+    public static final Parcelable.Creator CREATOR = new Parcelable.Creator() {
+        @Override
+        public User createFromParcel(Parcel source) {
+            return new User(source);
+        }
+
+        @Override
+        public User[] newArray(int size) {
+            return new User[size];
+        }
+    };
 ```
-java.lang.ExceptionInInitializerError
-	at com.facebook.react.bridge.ReactBridge.staticInit(ReactBridge.java:39)
-	at com.facebook.react.bridge.NativeMap.(NativeMap.java:22)
-	at com.facebook.react.bridge.Arguments.createMap(Arguments.java:29)
-	at com.acer.android.message.NListenerService.sendCallNotification(NListenerService.java:72)
-	at com.acer.android.message.NListenerService.onStartCommand(NListenerService.java:54)
-	at android.app.ActivityThread.handleServiceArgs(ActivityThread.java:3067)
-	at android.app.ActivityThread.access$2200(ActivityThread.java:154)
-	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1489)
-	at android.os.Handler.dispatchMessage(Handler.java:102)
-	at android.os.Looper.loop(Looper.java:224)
-	at android.app.ActivityThread.main(ActivityThread.java:5526)
-	at java.lang.reflect.Method.invoke(Native Method)
-	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:726)
-	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:616)
-Caused by: java.lang.RuntimeException: SoLoader.init() not yet called
-	at com.facebook.soloader.SoLoader.assertInitialized(SoLoader.java:234)
-	at com.facebook.soloader.SoLoader.loadLibrary(SoLoader.java:169)
-	at com.facebook.react.bridge.ReactBridge.staticInit(ReactBridge.java:39)
-	at com.facebook.react.bridge.ReactBridge.(ReactBridge.java:31)
+
+最後提一下，上面的 Parcelable 根本就是 dirty code ，所以直覺一定有自動化工具，所以分享[android parcelable code generator](https://github.com/mcharmas/android-parcelable-intellij-plugin) 給大家。
+
+```text
+快捷鍵：Alt + Insert (Windows/Linux) 或 Cmd + N (macOS) 
+-> 選擇「Parcelable」
+-> 自動生成 describeContents()、writeToParcel() 與 CREATOR 模板程式碼。
 ```
 
-解法來看，目前沒有？等官方？不然就是都在 android level 解決。
+一個 CLICK 就全部自動生出 CODE，感謝各位看到這裡。打烊啦
 
-感謝收看，歡迎分享
+ref:
+
+[http://www.developerphil.com/parcelable-vs-serializable/](http://www.developerphil.com/parcelable-vs-serializable/)
+
+[http://blog.csdn.net/kroclin/article/details/40902721](http://blog.csdn.net/kroclin/article/details/40902721)
+
+[http://blog.prolificinteractive.com/2014/07/18/why-we-love-parcelable/](http://blog.prolificinteractive.com/2014/07/18/why-we-love-parcelable/)

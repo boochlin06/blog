@@ -2,3 +2,17 @@ node_modules/
 _book/
 .DS_Store
 .honkit/
+.env
+.env.*
+.cache/
+backups/
+scratch/
+scripts/__pycache__/
+assets/images/*_raw.png
+preview_*.html
+current_page_*.html
+live_page_*.html
+page_*_with_hero.html
+template_stewart_index_*.html
+codex_taxonomy_proposal.json
+recent_posts.json

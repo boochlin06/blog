@@ -1,18 +1,18 @@
 # Android 爛裝置想跑人臉辨識14 – 門禁機當 BLE Peripheral 的現場踩坑記
 
-在邊緣工控場景中，有一款型號叫 **Mkspure**。這是一台專為嚴苛環境設計的純硬體設備：**沒有螢幕、沒有鍵盤、零實體按鍵**。
-
-設備被金屬支架死死釘在兩公尺高的立柱上。一旦工廠現場更換了 WiFi 基地台、改了密碼，或者需要設定固定 IP，連操作介面都沒有，總不可能叫維護人員扛著鋁梯拆外殼接串口線調試。
-
-讓門禁機作為 **BLE Peripheral（GATT Server）**，讓現場人員拿手機透過藍牙連線完成配網，是這台純硬體盲盒機在現場最核心的通訊生命線。
-
-這篇不談花拳繡腿，直接從 `BleService.java` 與 `BleUtils.java` 的真實代碼出發，還原這套 BLE 配網通道的真實協議實作、現場物理邊界，以及從「現場救火原型」演進至「商用量產防禦」的架構思考。
+> 原文網址：https://boochlin.com/?p=1118
+> 發布日期：2026-09-02
+> 文章編號：1118
 
 ---
 
-## 核心交互時序
+之前在工控現場有一台型號叫 Mkspure 的門禁機，機器本身完全沒有螢幕也沒鍵盤或實體按鍵，整台又用金屬支架鎖在兩公尺高的立柱上，只要工廠改 Wi-Fi 密碼或是現場要換固定 IP，不可能每次都叫維護人員扛鋁梯爬上去拆殼接序列埠 debug，所以最後乾脆讓門禁機自己當 BLE Peripheral(也就是 GATT Server)，讓現場人員拿手機開藍牙連上來配網。
 
-手機與門禁機的配網流程，依序分為「讀取設備識別」、「寫入網路參數」、「輪詢連線狀態」三個階段：
+這篇順手翻一下當時寫的 `BleService.java` 跟 `BleUtils.java`，把現場踩到的幾個硬體限制跟後來改版補洞的地方記一下。
+
+## 整個配網交握怎麼跑
+
+手機跟門禁機的配網流程拆成三段，先讀裝置識別碼，再寫網路參數，最後輪詢連線狀態確認有沒有通：
 
 ![現場配網時序與角色定義架構圖](../../assets/images/ble_provisioning_sequence_diagram_1788359237209.jpg)
 
@@ -24,7 +24,7 @@ sequenceDiagram
     participant S as 雲端管理後台
 
     Note over D: 開機常駐發射主廣播 (31B 內)
-    D-->>M: 主廣播 ADV_IND (設備名稱-短序號, TxPower)
+    D-->>M: 主廣播 ADV_IND (裝置名稱-短序號, TxPower)
     M->>D: 主動掃描 SCAN_REQ
     D-->>M: 掃描回應 SCAN_RSP (128-bit 專屬 Service UUID)
     
@@ -32,15 +32,15 @@ sequenceDiagram
     M->>D: CONNECT_REQ 建立連線並 Discover Services
 
     rect rgb(240, 245, 255)
-    Note over M,D: 階段一：讀設備 ID (定長分片特徵值)
+    Note over M,D: 階段一：讀裝置 ID (定長分片特徵值)
     M->>D: Read CHAR_READ_DEVICE_ID_CHUNK_NUM
     D-->>M: 回傳總片數 (0x04)
     M->>D: 依序 Read CHUNK_0 ~ CHUNK_3
-    D-->>M: 回傳各片 20-Byte 序號數據
+    D-->>M: 回傳各片 20-Byte 序號資料
     end
 
     rect rgb(245, 255, 245)
-    Note over M,D: 階段二：寫入網路配置 (Wi-Fi 或 乙太網靜態 IP)
+    Note over M,D: 階段二：寫入網路配置 (Wi-Fi 或 乙太網路靜態 IP)
     alt Wi-Fi 配網情境
         M->>D: Write SSID 分包 [Index, TotalLen, Payload]
         D-->>M: GATT ACK
@@ -54,17 +54,17 @@ sequenceDiagram
         M->>D: 依序寫入 7-Byte 定長幀 (0x01=IP ~ 0x04=DNS1)
         D-->>M: GATT ACK
         M->>D: 寫入 0x05 (DNS2) 並發送 Commit 指令
-        D-->>M: GATT ACK，原子化生效配置並重啟網卡
+        D-->>M: GATT ACK，原子化生效配置並重啟網路卡
     end
     end
 
     rect rgb(255, 250, 240)
-    Note over M,D: 階段三：主動輪詢與狀態閉環
+    Note over M,D: 階段三：主動輪詢與狀態完整確認
     loop 手機端每秒發一次 Read 特徵值
         M->>D: Read CHAR_READ_NOTIFY_SERVER_CONNECTED
         D-->>M: 回傳 6-Byte [Status: 0x02(連線中), IPVer: 0x04, IP: 0.0.0.0]
     end
-    D->>S: 網路連通，WebSocket 握手成功 (Status 變 0x01)
+    D->>S: 網路連通，WebSocket 交握成功 (Status 變 0x01)
     M->>D: Read CHAR_READ_NOTIFY_SERVER_CONNECTED
     D-->>M: 回傳 6-Byte [Status: 0x01(已連線), IPVer: 0x04, IP: 192.168.1.100]
     Note over M: 手機 UI 亮綠燈，配網成功
@@ -73,15 +73,13 @@ sequenceDiagram
     Note over D: 門禁機回到被動廣播，常駐待命
 ```
 
----
+流程其實就長這樣。
 
-## 一、 廣播層：31-Byte 限制與前綴裁剪
+## 廣播層：31-Byte 上限與名稱裁剪
 
-標準 BLE Legacy 廣播封包的淨載上限只有 **31 Bytes**。扣除廣播 Flags（3 Bytes）與長度開銷，留給設備名稱與廣播資料的空間極其有限。
+標準 BLE Legacy 廣播封包的淨載上限就只有 31 Bytes，扣掉 Flags 佔掉 3 Bytes(長度 1B + 類型 1B + 資料 1B)、Tx Power 佔 3 Bytes、Local Name 標頭再扣 2 Bytes，留給裝置名稱跟廣播資料的空間少得可憐，門禁機出廠序號前面又自帶 4 碼廠商識別前綴(像 `PROD12345678`)，我一開始沒想太多直接把完整型號連序號塞進名稱，再加上 16 Bytes 的 128-bit Service UUID，結果一開機 `mBluetoothLeAdvertiser.startAdvertising()` 就噴 `ADVERTISE_FAILED_DATA_TOO_LARGE`(錯誤碼 1)。
 
-門禁機出廠序號自帶 4 碼廠商識別前綴（例如 `PROD12345678`）。如果直接把完整的設備型號連同序號塞入名稱，再加上 16 Bytes 的 128-bit 服務 UUID，廣播封包立刻突破 31 Bytes，`mBluetoothLeAdvertiser.startAdvertising()` 會直接拋出 `ADVERTISE_FAILED_DATA_TOO_LARGE`（錯誤碼 1）。
-
-現場救火時的最直接解法，是採用雙層廣播拆分：
+現場救火那版直接走雙層廣播拆分，主廣播 `ADV_IND` 只放切掉前綴的短機號跟發射功率，壓在 31 Bytes 內常駐廣播；長達 16 Bytes 的 128-bit Service UUID 丟去第二層掃描回應 `SCAN_RSP`，等手機送主動掃描 `SCAN_REQ` 再回：
 
 ```java
 // File: BleService.java (行 156-158)
@@ -90,17 +88,9 @@ uniqueSerial = DeviceCodeUtils.getSerialNum().substring(4);
 bluetoothAdapter.setName(deviceName + "-" + uniqueSerial);
 ```
 
-1. **第一層主廣播（ADV_IND）**：只放裁剪後的短機號與發射功率，壓在 31 Bytes 內常駐廣播。
-2. **第二層掃描回應（SCAN_RSP）**：把長達 16 Bytes 的 128-bit Service UUID 挪到第二層，僅在手機發起主動掃描（SCAN_REQ）時回傳。
+原型階段這樣確實馬上能動。
 
-### 架構深思：31-Byte 的邊界計算防線
-
-在救火原型中，`substring(4)` 假設了序號結構永遠固定且為純 ASCII。但在商用量產環境中，**BLE 廣播長度是嚴格以 UTF-8 位元組（Bytes）計算，而非 Java 字元數**。Legacy Advertising 的 31 Bytes 包含每個 AD Structure 的長度與標頭開銷：
-* `Flags`：3 Bytes（長度 1B + 類型 1B + 數據 1B）
-* `Tx Power`：3 Bytes
-* `Local Name` 標頭：2 Bytes（長度 1B + 類型 1B）
-
-若要避免在各種 OEM 藍牙晶片或異常序號下崩潰，商用級代碼應採 CodePoint 級的 UTF-8 位元組預算裁剪：
+不過後來冷靜想一下，直接寫死 `substring(4)` 其實是在賭序號格式永遠固定、而且裡面全是純 ASCII，問題是 BLE 廣播長度算的是 UTF-8 bytes，根本不管 Java 字元數，要上商用量產又怕遇到奇怪 OEM 藍牙晶片或異常序號炸掉，比較穩的做法還是照 CodePoint 算 UTF-8 位元組預算來切：
 
 ```java
 private static final int LEGACY_ADV_MAX_BYTES = 31;
@@ -127,16 +117,15 @@ static String buildSafeAdvertisedName(String deviceName, String serialSuffix, in
 }
 ```
 
----
+多寫這十幾行至少不會在奇怪字元上面直接 crash。
 
-## 二、 傳輸層：20-Byte 限制下的三個資料流實作
+## 傳輸層：卡在 20-Byte 底下拆三種資料流
 
-BLE 預設的 ATT MTU 單包淨載為 **20 Bytes**。配網資料雖然量不大，但仍包含 64 碼設備識別碼、WiFi 帳密以及 IP 參數。代碼針對不同資料屬性，實作了三種傳輸方式：
+BLE 預設的 ATT MTU 單包淨載就 20 Bytes(懶得去踩各家手機 MTU 協商相容性的坑，直接壓在 20 Bytes 基線最省事)，但配網還是得傳 64 碼裝置識別碼、Wi-Fi 帳密跟乙太網路 IP 參數，所以我那時候照資料特性拆了三種傳法：
 
 ![BLE 三大二進制通訊封包佈局圖](../../assets/images/ble_binary_packet_layouts_1788423952069.jpg)
 
-### 2.1 讀取 Device ID：定長分片特徵值
-設備 ID 為 64 碼（AES 加密晶片識別碼），無法單包傳輸。代碼在 GATT 服務中動態註冊 4 個 20-Byte 的分片特徵值（CHUNK_0 ~ CHUNK_3），並在讀取回調中用特徵值末碼計算偏移：
+第一種是讀 Device ID。裝置 ID 是 64 碼的 AES 加密晶片識別碼，一包一定塞不下，我的做法是在 GATT service 裡面動態註冊 4 個 20-Byte 的分片特徵值(`CHUNK_0` 到 `CHUNK_3`)，手機先讀 `CHAR_READ_DEVICE_ID_CHUNK_NUM` 拿總片數(`0x04`)，再依序讀 4 次自己拼起來，裝置端讀取 callback 直接拿 UUID 最後一個字元算偏移：
 
 ```java
 // File: BleService.java (行 286-291)
@@ -147,10 +136,9 @@ mBluetoothGattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS,
     Arrays.copyOfRange(DeviceCodeUtils.getCode().getBytes(StandardCharsets.UTF_8), shift, shift + 20));
 ```
 
-手機端先讀取 `CHAR_READ_DEVICE_ID_CHUNK_NUM` 取得總片數（`0x04`），再依序發起 4 次讀取拼出完整 64 碼。靜態特徵值映射徹底繞過了協議棧內部的動態 offset 狀態維護。
+這樣直接省掉協定堆疊裡的動態 offset 狀態維護。
 
-### 2.2 寫入 WiFi 帳密：2-Byte 標頭滑動分包
-對於長度不定的 SSID、密碼與後台網址，協議定義了 2-Byte 標頭結構：`[Index(1B), TotalLength(1B), Payload(10B)]`。每包淨載固定 10 Bytes，加上標頭共 12 Bytes。
+第二種是寫 Wi-Fi 帳密，SSID、密碼跟後台網址長度都不固定，協定就自己定義了一個 2-Byte 標頭的滑動分包：`[Index(1B), TotalLength(1B), Payload(10B)]`，每包淨載固定 10 Bytes，加標頭總共 12 Bytes：
 
 ```java
 // File: BleUtils.java (行 43-55)
@@ -162,16 +150,13 @@ if (expectedLen < sb.length()) {
     return false;              // 序號不匹配：表示掉包，拒絕拼接
 }
 
-// 關鍵修正：截斷前 2 Bytes 標頭，只取實際 payload
+// 截斷前 2 Bytes 標頭，只取實際 payload
 String payload = new String(bytes, 2, bytes.length - 2, StandardCharsets.UTF_8);
 sb.append(payload);
 return bytes[1] == sb.length();  // 累積長度達到預期總長時返回 true
 ```
 
-#### 工程演進：從共享緩衝到 Byte-oriented 重組器
-在現場原型中，透過 `index * 10 == sb.length()` 校驗分包順序，並利用靜態物件複用壓低 GC 開銷。然而在更高標準的商用設計中，將分包直接累積為 String 存在 UTF-8 多位元組字元跨包割裂的風險。
-
-更健壯的解法是先在二進位層級（`ByteArrayOutputStream`）完成組包與 Sequence 校驗，收齊後再做一次性 UTF-8 解碼，徹底防範字元截斷與並發重入污染：
+老實說這段原型 code 當初是為了圖省事兼複用 buffer 壓低 GC，用 `index * 10 == sb.length()` 檢查順序，但回頭看破綻也蠻明顯的，直接把每片 bytes 轉成 String 接起來，萬一 SSID 或密碼裡有多位元組 UTF-8 字元剛好跨包切半就會變亂碼，共用 `StringBuilder` 碰到重入也會互相污染，比較靠得住的改法是先在二進位層級用 `ByteArrayOutputStream` 驗完 `txId` 跟 `Sequence` 收齊整包，最後再一次做 UTF-8 解碼：
 
 ```java
 final class FragmentAssembler {
@@ -179,6 +164,11 @@ final class FragmentAssembler {
     private final int totalBytes;
     private final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
     private int nextSeq = 0;
+
+    FragmentAssembler(int txId, int totalBytes) {
+        this.txId = txId;
+        this.totalBytes = totalBytes;
+    }
 
     boolean append(int incomingTxId, int seq, byte[] payload) {
         if (incomingTxId != txId || seq != nextSeq) return false;
@@ -197,31 +187,26 @@ final class FragmentAssembler {
 }
 ```
 
-### 2.3 寫入乙太網路靜態 IP：7-Byte 定長控制幀
-乙太網路參數（IP、掩碼、網關、DNS）皆為固定 4 Bytes 的 IPv4 地址。代碼直接採用 7-Byte 定長幀，無需 Length 欄位：
-`[Type(1B), Ver(1B), Key(1B), IPv4(4B)]`
+最後一種是寫乙太網路靜態 IP。IP、子網路遮罩、預設閘道、DNS 全部都是固定 4 Bytes 的 IPv4 位址，連 Length 欄位都省了，直接定 7-Byte 定長幀 `[Type(1B), Ver(1B), Key(1B), IPv4(4B)]`，手機照順序把 IP 到 DNS1 寫完，等門禁機收到最後一筆 DNS2(Key `0x05`)就當成齊全，直接呼叫系統專屬的 `EthernetManager` 重啟網卡生效：
 
 ```java
 // File: BleService.java (行 424-437 節選)
 case 0x05: // Key 0x05 (DNS2) 作為最後一筆配置，觸發配置生效
     staticIpConfig.dns2 = BleUtils.ipv4ToString(ipBytes);
-    ethernetManager.setStaticIp(staticIpConfig); // 生效配置並重啟網卡
+    ethernetManager.setStaticIp(staticIpConfig); // 生效配置並重啟網路卡
     staticIpConfig = null;
     break;
 ```
 
-手機端依序寫入 IP 至 DNS1，收到最後一筆 DNS2（Key `0x05`）時，門禁機判定所有靜態參數已齊全，調用系統專屬的 `EthernetManager` 重啟網卡生效。
+這塊很直白，沒啥毛病。
 
----
+## 狀態同步：別再用 sleep 賭時序
 
-## 三、 狀態同步與流程銜接：從「時間巧合」到「顯式 Transaction」
-
-### 3.1 原始代碼的時序盲點
-在早期 Wi-Fi 配網實作中，手機端會連續發送 SSID、密碼與後台網址。設備端的銜接代碼位於 `connectToWifi`：
+早期在寫 `connectToWifi` 的時候，我自己埋過一個蠻醜的時序雷。當時手機端會連續把 SSID、密碼跟後台網址丟過來，裝置端連上 Wi-Fi 之後就開個迴圈每兩秒 `Thread.sleep(2000)` 檢查一次 `serverHostDone`：
 
 ```java
 // File: BleService.java (行 528-542 節選)
-// Wi-Fi 握手成功後，非同步等待後台網址接收完成
+// Wi-Fi 交握成功後，非同步等待後台網址接收完成
 int count = 0;
 while (count < 10) {
     if (serverHostDone) { // 後台網址已收齊，寫入配置
@@ -234,27 +219,23 @@ while (count < 10) {
 }
 ```
 
-* **現場時序依賴**：這段代碼隱含了一個時序假設——手機端會在 1 秒內連續發送完畢，而 Wi-Fi 連線與 DHCP 分配需要 2~5 秒。因此當連線成功回調觸發時，後台網址「通常」已收齊。
-* **架構隱患**：一旦 Wi-Fi 晶片快取了熱點資訊而瞬間秒連，或手機端排程延遲，設備就會套用半殘的設定；且輪詢 20 秒超時後缺乏清晰的失敗回滾與診斷回報。
+這段 code 其實完全在賭時間巧合(當時想說手機 1 秒內會傳完，Wi-Fi 連線加 DHCP 怎麼也要 2 到 5 秒，所以連線成功時網址通常都收齊了)，結果真碰到 Wi-Fi 晶片快取過熱點瞬間秒連，或是手機排程卡一下，門禁機就會吃到半殘設定，等滿 20 秒超時也沒回滾機制，手機端只能盯著「連線中」發呆，完全不知道到底卡在哪。
 
-### 3.2 量產級演進：顯式 Commit 與可診斷狀態機（FSM）
+這種寫法早晚出事。
 
-成熟的工控通訊必須消除「賭時序」的寫法。正確模型是**顯式交易（Transaction Commit）**：
-1. **暫存接收**：手機發送 SSID、密碼與後台網址，設備僅存入交易暫存區。
-2. **顯式 Commit**：手機所有資料寫畢後，發送 Commit 指令。
-3. **原子校驗與套用**：設備驗證必填欄位完整性，持久化設定後啟動網路連線，並回報診斷狀態碼。
+後來改量產版我就直接改成顯式 Transaction Commit 配可診斷狀態機(FSM)，手機送來的 SSID、密碼、後台網址全部先放暫存區，送齊再補一發 Commit 指令，門禁機收到 Commit 才一次校驗必填欄位、寫檔、連線，並把真實狀態碼回寫給特徵值：
 
 ```java
-// 現場可診斷的狀態碼枚舉
+// 現場可診斷的狀態碼列舉
 public enum ProvisionStatus {
     IDLE((byte) 0x00),
-    SUCCESS((byte) 0x01),                  // 成功（Wi-Fi + 後台握手全通）
+    SUCCESS((byte) 0x01),                  // 成功（Wi-Fi + 後台交握全通）
     CONNECTING((byte) 0x02),               // 網路關聯與交握中
     WIFI_AUTH_FAILED((byte) 0x03),         // 密碼錯誤
     SSID_NOT_FOUND((byte) 0x04),           // 找不到 Wi-Fi 熱點
-    BACKEND_HANDSHAKE_FAILED((byte) 0x05), // 雲端後台連線或握手失敗
+    BACKEND_HANDSHAKE_FAILED((byte) 0x05), // 雲端後台連線或交握失敗
     INVALID_CONFIG((byte) 0x06),           // 參數校驗失敗
-    NETWORK_TIMEOUT((byte) 0x07);          // DHCP 分配或連線超時
+    NETWORK_TIMEOUT((byte) 0x07);          // DHCP 分配或連線逾時
 
     public final byte code;
     ProvisionStatus(byte code) { this.code = code; }
@@ -302,27 +283,20 @@ public void commitProvision(int transactionId) {
 }
 ```
 
-手機端不再只能看著「連線中」乾等，一旦密碼打錯或後台網址填錯，狀態特徵值能精準回報 `0x03` 或 `0x05`，現場人員秒知問題所在。
+密碼打錯直接回 `0x03`，後台連不上回 `0x05`。
 
----
+現場人員看手機馬上知道要改啥。
 
-## 四、 商用門禁的最低資安防線
+## 最後補個量產最低資安防線
 
-在工控與公共安全場景中，BLE 配網承載的是 Wi-Fi 金鑰與雲端管理後台端點，絕不能把「人在設備旁邊」當成授權依據。量產版本必須建立最低防禦邊界：
+BLE 配網裡面傳的是工廠 Wi-Fi 金鑰跟雲端管理後台網址，真的不能把「人就站在門禁機旁邊」當成已經授權，我自己幫量產版劃了三條底線。
 
-1. **出廠預共享金鑰（PSK）與挑戰應答（Challenge-Response）**：
-   每台設備出廠擁有專屬 PSK。手機透過 BLE 連線後，設備生成隨機 Nonce 發給手機，手機使用 PSK 計算 HMAC-SHA256 回傳。門禁機校驗通過前，**拒絕任何特徵值的寫入與讀取**，防止陌生手機任意覆寫配網參數。
-2. **防重放機制（Anti-Replay）**：
-   所有寫入分包均綁定當次連線生成的 `Transaction ID` 與嚴格遞增的 `Sequence`，現場抓包無法錄製重放。
-3. **記憶體安全衛生（Memory Hygiene）**：
-   Wi-Fi 密碼等高度敏感資訊以 `byte[]` 處理，使用完畢後立即以 `Arrays.fill(bytes, (byte) 0)` 抹除，嚴禁轉化為不可變的 Java `String` 長期滯留於 Dalvik Heap 中被 Heap Dump 抓取。
+第一條是出廠預共享金鑰(PSK)搭 Challenge-Response，每台機器出廠各自帶一把專屬 PSK，手機藍牙連上來之後先由門禁機丟一組隨機 Nonce，手機拿 PSK 算完 HMAC-SHA256 丟回來驗證，沒驗過之前所有特徵值讀寫一律擋掉，省得路過的人拿手機隨便把配網覆寫掉；第二條是防重放(Anti-Replay)，所有寫入分包全綁上當次連線生成的 `Transaction ID` 跟嚴格遞增的 `Sequence`，就算有人在旁邊側錄封包，錄下來重放也沒用。
 
----
+最後一條是記憶體衛生，Wi-Fi 密碼這種敏感資料全程用 `byte[]` 接，用完立刻在 `finally` 裡面 `Arrays.fill(bytes, (byte) 0)` 抹零，別轉成不可變的 Java `String` 掛在 Dalvik Heap 裡(不然哪天被人拉走一份 Heap Dump 密碼直接裸奔)。
 
-## 結語
+工控 BLE 通道不用搞花俏的動態協商。
 
-工控場景的邊緣通訊，不需要花哨的動態協商，但必須具備**狀態可觀測性與失敗防禦力**。
+31-Byte 雙層廣播加 20-Byte 分包配主動輪詢就夠穩了。
 
-面對無螢幕的工控盲盒機，一套基於 31-Byte 廣播拆分、20-Byte 定長分包與主動輪詢的通道，在量產救火初期以極精簡的代碼完成了從硬體識別、網路配置到狀態驗證的全流程閉環。
-
-然而，一個真正成熟的商用系統，絕不能依賴「剛好連上」的時間巧合；唯有透過**顯式 Transaction Commit、完備的診斷狀態機（FSM）、以及記憶體敏感資料擦除**，才能在惡劣的電磁環境與網路波動下，提供真正堅固的工業級可靠性。
+只是該有的 Transaction Commit、狀態碼跟敏感記憶體歸零還是別省。

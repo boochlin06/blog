@@ -5,12 +5,32 @@
   "scripts": {
     "start": "honkit serve",
     "build": "honkit build",
-    "serve": "honkit serve --port 4000"
+    "serve": "honkit serve --port 4000",
+    "sync": "node scripts/sync_blog.js",
+    "sync:all": "node scripts/sync_blog.js --all",
+    "sync:about": "node scripts/sync_blog.js --about",
+    "publish": "node scripts/sync_blog.js --file",
+    "pull": "node scripts/sync_blog.js --pull",
+    "backup": "node scripts/sync_blog.js --pull",
+    "lint:voice": "node scripts/voice_gate.js",
+    "lint:voice:all": "node scripts/voice_gate.js --all"
   },
-  "keywords": ["android", "kotlin", "gitbook", "edge-ai", "compose", "blog"],
+  "keywords": [
+    "android",
+    "kotlin",
+    "gitbook",
+    "edge-ai",
+    "compose",
+    "blog"
+  ],
   "author": "Boochlin",
   "license": "MIT",
   "devDependencies": {
     "honkit": "^6.2.2"
+  },
+  "dependencies": {
+    "highlight.js": "^11.12.0",
+    "marked": "^18.0.12",
+    "turndown": "^7.2.4"
   }
 }

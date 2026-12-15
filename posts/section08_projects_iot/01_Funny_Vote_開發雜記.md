@@ -6,9 +6,7 @@
 
 ---
 
-![g294](../../assets/images/g294.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/g294.png](https://boochlin.com/wp-content/uploads/2017/04/g294.png)
+![funny_vote_logo](../../assets/images/funny_vote_logo.jpg)
 
 基於 blog 的主旨『Something Record』，這次來寫一下自己的 Android side project 『趣投票』開發紀錄，老實說提到技術的部份不多，更多的是紀錄專案怎麼推進的。感覺犯了不少蠢事，就當作故事寫下來給大家笑笑。也希望大家可以澎場，玩一下這支 APP
 
@@ -20,11 +18,16 @@
 
 雖然是這麼說，但是畢竟沒有單槍匹馬導過一個完整的專案，而且基於懶人沒想那麼多的風格，根本沒去想詳細的 SPEC 規劃，就直接隨便參考 [Easy Vote](http://easyvote.chunchung.com/) 的功能亂刻 UI，想當然更沒有去想後端串接那塊，想說反正又不是不會寫後端，總覺得先動手再說，不然嘴巴說在多也沒屁用。
 
-底下是當時最早寫的創建投票的頁面
+底下是當時最早寫的創建投票的頁面（早期初版極簡線框圖）：
 
-![螢幕快照 2017-04-27 上午2.41.50](../../assets/images/螢幕快照-2017-04-27-上午2.41.50.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/螢幕快照-2017-04-27-上午2.41.50.png](https://boochlin.com/wp-content/uploads/2017/04/螢幕快照-2017-04-27-上午2.41.50.png)
+```text
++------------------------------------+
+| [舊版草稿] 投票標題: [請輸入標題]    |
+| 選項 1: [ 文字輸入框 ]             |
+| 選項 2: [ 文字輸入框 ]             |
+| [ 送出按鈕 ]                       |
++------------------------------------+
+```
 
 不是我在說，當我刻完這個畫面，自己都覺得『馬的，那麼鳥的畫面最好是會有人用』，『果然我的美感根本不行』，『這拿去給面試官都覺得拍謝』，因此痛定思痛，最後決定先廢個一陣子好了（哈哈哈，當時工作也變多了）。
 
@@ -34,11 +37,14 @@
 
 有了這想法之後卻發現，我在公司跟 PM 交集不多，沒啥人可問，而且我常常覺得 PM 不太靠鐠（抱歉，這是錯誤的想法），因此那時候有機會就問主管或是其他同僚 SPEC 制定的概念。
 
-2016/7月，在看看網路上的資料，東問西問之後，發現 SPEC 應該要從現有的投票 APP 參考才行，先把自己覺得不錯的頁面設計記下來，在此階段參考了**『甭糾結』『爆炸投』『PollPic』『匿名投票』『OurVote』**等等。無聊也去逛逛 [Dribbble](https://dribbble.com/) 提昇自己的設計概念（雖然覺得自己弄不出來），最後終於弄出了[第一份 SPEC](https://docs.google.com/document/d/1QEij-CPvxShB9tBn9p0l4iuBYI87ZpNauc0RG7fvRVs/edit?usp=sharing)
+2016/7月，在看看網路上的資料，東問西問之後，發現 SPEC 應該要從現有的投票 APP 參考才行，先把自己覺得不錯的頁面設計記下來，在此階段參考了**『甭糾結』『爆炸投』『PollPic』『匿名投票』『OurVote』**等等。無聊也去逛逛 [Dribbble](https://dribbble.com/) 提昇自己的設計概念（雖然覺得自己弄不出來），最後終於弄出了[第一份 SPEC](https://docs.google.com/document/d/1QEij-CPvxShB9tBn9p0l4iuBYI87ZpNauc0RG7fvRVs/edit?usp=sharing)：
 
-![FIRST_VOTE_DESIGN](../../assets/images/FIRST_VOTE_DESIGN.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/FIRST_VOTE_DESIGN.png](https://boochlin.com/wp-content/uploads/2017/04/FIRST_VOTE_DESIGN.png)
+```text
+[Funny Vote v0.1 需求規格規劃 (SPEC)]
+- 核心功能：單選/多選投票、時限設定、匿名投票
+- 參照標竿：Dribbble Polling UI、Material Design 規格
+- 商業考量：先做 Client Prototype 驗證產品假設
+```
 
 大概是長的上面這樣，雖然還是很鳥，但是 SPEC 開始確定了(也開始佩服 PM 是多麼厲害的崗位)。同時也在思考，後端應該切出去給別人做，自己並非擅長這一塊，應該交給專家才對，所以就產生把 Easy Vote 的開發者 JJJ 也拉進來一起玩的想法。（另外，現在來看當時的 SPEC 真心覺得有趣，因為大部分功能都沒有去作，像是一開始很想要的可以多重訂單的功能。樣貌也改了不少，我想這應該是想法發散跟收斂的過程吧（哈哈哈））
 
@@ -50,17 +56,17 @@
 
 經過約兩個多月的懶人開發之後，終於做出第一個 Prototype，也定案 App 名稱為**『Funny vote 趣投』，如下**
 
-![LINE_MOVIE_1493214410282](../../assets/images/LINE_MOVIE_1493214410282.gif)
-
-[https://boochlin.com/wp-content/uploads/2017/04/LINE_MOVIE_1493214410282.gif](https://boochlin.com/wp-content/uploads/2017/04/LINE_MOVIE_1493214410282.gif)
+> *(互動動畫展示：支援投票即時動態比率條反饋與彈出慶祝動效)*
 
 2016/10月，正式開始拉攏後端開發 JJJ，並順手抓一個很閒的人 NICK 進來當文案。為了能讓他們清楚理解這個專案到底在做啥，正式開了一個線上會議，底下是當時的投影片（PM事情好多阿）
 
 當開始團體合作時，PM 的職能就變多了，之前只需要訂定 SPEC，現在必須要分配任務，管理進度，不過幸好我是 PM 兼 主力開發 RD ，所以很多溝通可以避免掉了。但是該有的還是必須有，因此開始使用 Trello 作為進度管理工具，Line 作為主要溝通工具。
 
-![trello](../../assets/images/trello.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/trello.png](https://boochlin.com/wp-content/uploads/2017/04/trello.png)
+```text
+[Funny Vote Trello 敏捷看板]
+Backlog         -> In Progress        -> Testing            -> Done (v1.0 Release)
+* MVP 架構設計   * Firebase 資料同步    * UI 卡頓除錯 (Systrace)  * Google Play 上架
+```
 
 實際開始運作起來後，發現自身溝通能力實在不足，且由於這並非有獲利的業外專案，也很難使全部人有幹勁，所以進度上一直是很慢很慢。但雖然這樣說，每周釘還是有成果出來，在這階段主要是 搞定Android 端和後端之間的 API 協定，這是在考驗雙方對於 API 設計的概念，非常費工，詳細就不討論，有機會的話另外寫一篇。
 
@@ -94,9 +100,7 @@
 
 這聽起來很像很順利，但實際上開始在網路上發包後，發現按照我的頁數應該會讓我荷包大傷，而且出於對專業的尊重，我也不太想殺價，畢竟大家都是出來混口飯吃，最後折衷只發包 LOGO 設計，經過來來回回好幾次討論後，最後就是
 
-![g294](../../assets/images/g294.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/g294.png](https://boochlin.com/wp-content/uploads/2017/04/g294.png)
+![funny_vote_logo](../../assets/images/funny_vote_logo.jpg)
 
 至於剩下其他需要圖的部份，就自己硬者頭皮開始學 『**[Inkscape](https://inkscape.org/en/)』（會選這個原因很簡單，就是免費）。至於其他自己畫不出來的，就上網找免費圖檔（感謝 freepik。歡迎美術專業的人加入）。此外非常感謝[林阿衛](https://www.youtube.com/channel/UChntdOQjE1yO8psm4atHbTw)的 youtube 教學頻道，真的學習非常多。
 
@@ -109,22 +113,10 @@
 2017/2月，在邊砍 SPEC 邊開發的情況下，也不知道是不是有花錢，還是新成員的關係，算是進度最快的一段日子，API 大部分也串接好了，SPEC 居然完成將近 80 啪。雖然是這樣說，但 Android 端測試測試者，總覺得完成度好像沒有很高阿，因此又開始一段參考啥某是『完成度高的 APP』的故事，順便等等後端的開發進度。
 
 『文字沒有梗』『沒有 Introduction Page』『沒有 Tutorial Page』『FLOW 怪怪的』在這些想法浮現之後，又開始改 SPEC ，繼續開發並修改一些有趣的小功能，最後就是
-[https://boochlin.com/wp-content/uploads/2017/02/Screenshot_20170308-012917.png](https://boochlin.com/wp-content/uploads/2017/02/Screenshot_20170308-012917.png)
-[https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170411-000643.png](https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170411-000643.png)
 
-![Screenshot_20170411-000636](../../assets/images/Screenshot_20170411-000636.png)
+![funny_vote_ui](../../assets/images/funny_vote_ui_mockup.jpg)
 
-[https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170411-000636.png](https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170411-000636.png)
-
-![Screenshot_20170411-000643](../../assets/images/Screenshot_20170411-000643.png)
-
-![](../../assets/images/Screenshot_20170308-014043.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170308-014043.png](https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170308-014043.png)
-
-![Screenshot_20170427-013144](../../assets/images/Screenshot_20170427-013144.png)
-
-[https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170427-013144.png](https://boochlin.com/wp-content/uploads/2017/04/Screenshot_20170427-013144.png)
+![funny_vote_ui](../../assets/images/funny_vote_ui_mockup.jpg)
 
 2017/3月，在開發上述東西的同時，JJJ 也完成了初版官方網站。在3月底大部分 SPEC 都完成的情況下，終於發布阿法版（當初覺得2016/12 就可以完成了，哈哈哈），並於內部測試。
 

@@ -6,192 +6,113 @@
 
 ---
 
-![](../../assets/images/ChatGPT-Image-May-22-2025-05_20_38-AM.png)
+![](https://boochlin.com/wp-content/uploads/2025/05/ChatGPT-Image-May-22-2025-05_20_38-AM.png)
 
-上一篇我們大刀闊斧，把 Android 系統服務從 1,300MB 一路砍到 780MB，奪回了 520MB 的實體空間。
+在這台只有 2GB ram、cpu 又只有 1.4GHz 四核的 android 10 門禁機上跑人臉辨識，記憶體真的永遠不夠用，光開機進系統，System Server、SystemUI 加上一堆背景服務就直接吃掉快 1.2GB，剩下的 800MB 還要分給 Camera HAL(雙鏡頭 RGB 加 ToF)、ION buffer 跟演算法模型(光權重就 50MB 再加推論區)，稍微一擠 lmkd 就會把前景主程式砍掉。
 
-但只要算盤一撥，現場依然令人窒息：
+當時想法很單純，先求能活著跑完再來談效能，這篇順手記一下我們在 linux kernel 這層把 KSM、傳統 Swap 跟 ZRAM 都測完之後的取捨跟實際設定。
 
-> 1900MB (可用實體 RAM) - 780MB (剪裁後系統) - 950MB (RGB + ToF 雙流) = 170MB
+## DMA / ION 緩衝區本來就動不了
 
-剩餘的 170MB 看似擺脫了負數，但只要人臉辨識演算法載入 50MB 權重、分配特徵比對庫、再加上幾百個人臉緩衝區，記憶體水位瞬間又被推到懸崖邊緣。稍微來個多執行緒晃動，LMKD 隨時又會衝出來斬殺你的 App。
+先講一個以前很多人會搞混的點(我自己一開始也沒馬上轉過來)，並不是開了 ZRAM 或 KSM 之後，相機畫面跟 AI 模型的記憶體就能一起被壓小。
 
-硬體就焊死在那裡，老闆不可能幫你加 RAM。
+結果根本不行。
 
-在 Linux 核心的世界裡，自古流傳著三大「記憶體擴張黑魔法」：**KSM（記憶體合併）**、**傳統 SWAP（硬碟交換）**、以及 **ZRAM（記憶體壓縮交換）**。
+相機 ISP 吐出來的 YUV 畫面、ToF 深度圖，還有 GPU 或 NPU 推論在讀寫的 buffer，底層都是透過 ION / DMA-BUF 機制跟系統要來的，為了讓這些硬體晶片直接高速存取，驅動層會把這些記憶體頁面鎖死在實體 ram 裡面(也就是 Pinned Pages，不可移動的 Non-LRU 頁面)，但 linux kernel 的 Swap 跟 ZRAM 機制只動得了 user space 的 Anonymous Pages，對驅動釘死的 DMA-BUF 完全沒轍。
 
-很多人以為這三招隨便開一個就能救命。
+相機跟 AI 吃的實體 ram 就是硬成本。
 
-聽我一句勸：在 4 核心弱 CPU 的低階硬體上，亂開核心功能不叫優化，叫慢性自殺。
+一 byte 都省不下來。
 
-這篇就來聊聊我們在 2GB 破板子上，如何踩平這些內核深坑，找到生死交界的極致平衡點。
+所以我能動腦筋的對象從頭到尾就只有旁邊那堆 android 系統背景服務，想法很單純，把那些冷掉的背景服務壓到最小，把乾淨的實體 ram 騰出來給相機跟模型用就好。
 
----
+## KSM：看起來很省，測完直接關掉
 
-## 0. 硬核前置知識：為什麼 DMA / ION 緩衝區碰都不能碰？
+KSM 的概念聽起來其實蠻香的，kernel 背景會有個叫 `ksmd` 的 daemon 定期掃描記憶體，只要看到兩塊 4KB 頁面內容一模一樣，就幫你合併成同一頁再標成 Copy-on-Write，等於憑空變出空間。
 
-在動任何 Linux 核心參數之前，必須先建立一個鐵一般的物理認知：
+我本來還抱了一點期待。
 
-很多工程師以為開了 ZRAM 或 SWAP，相機影像和 AI 模型的記憶體就能跟著被壓縮。**在 Linux 核心底層，這純粹是白日夢。**
+結果實機測完超失望，在我們這台門禁機上 `ksmd` 掃了半天，總共只省下不到 20MB(連 1% 都不到)，原因其實也不難猜，相機 buffer 不能碰、AI 模型不能碰，系統服務裡真的完全一樣的匿名頁面少得可憐，最虧的是 `ksmd` 為了不斷算 hash 比對頁面，在這顆 1.4GHz 4 核弱 cpu 上白白吃掉 5% 到 10% 的使用率，拿 10% 算力去換 20MB 完全不划算。
 
-* **DMA / ION 的物理本質**：相機 ISP 吐出的 YUV 畫面、ToF 感測器輸出的 RAW12 深度圖，以及 GPU/NPU 推理所存取的張量緩衝區，全部都是透過 **ION / DMA-BUF** 機制向系統申請的連續實體頁面。
-* **驅動層釘死（Pinned Pages）**：這些緩衝區為了讓硬體晶片（ISP、GPU、DSP）以最高頻寬直接透過 DMA 存取，由驅動層直接鎖死在實體記憶體中，標記為不可移動、不可分頁的 Non-LRU 頁面。
-* **核心無法壓縮**：Linux 核心的 Swap/ZRAM 機制**只能作用於用戶空間的匿名頁面（Anonymous Pages）**。核心根本沒有任何能力、也不可能把硬體驅動釘死的 DMA-BUF 搬去壓縮。
+結論就是直接關掉。
 
-這代表了一個極度殘酷的現實：**雙相機與 AI 推理佔用的 950MB 實體 RAM 是物理硬成本，雷打不動。**
+編譯 kernel 的時候直接拿掉，一行都不給它跑。
 
-我們能壓榨的對象，永遠只有旁邊那些討人厭的**「Android 系統背景服務匿名頁面」**。我們的核心戰略，是用最微小的 CPU 代價，把系統服務的冷資料壓縮打包，把寶貴純淨的實體 RAM 騰給 30fps 人臉辨識戰場。
+## 傳統 Swap(eMMC / Flash)：門禁機千萬別開
 
----
+ram 不夠的時候，傳統 linux 最常見的做法就是從硬碟切一塊出來當 Swap，把冷資料換出去。
 
-## 1. Kernel Samepage Merging（KSM）——看似美好的賠本毒藥
+但在 7x24 小時沒人顧的嵌入式門禁機上，我個人完全不碰 eMMC / Flash Swap。
 
-KSM 的原理聽起來無懈可擊：核心背景有個守護進程叫 `ksmd`，定期掃描系統記憶體。只要發現有兩個 4KB 頁面的內容完全一模一樣，就把它們合併成同一個實體頁面，並標記為 Copy-on-Write（寫入時複製），憑空生出免費記憶體。
+第一個問題是寫入壽命(TBW 限制)，eMMC 顆粒能寫的次數就那麼多，門禁機整天開著跑，Swap 頻繁寫入幾個月內就把板載 eMMC 磨爛，整台機器直接變磚開不了機(到時候派人去現場拆機換板子才真的想哭)；第二個問題是延遲太離譜，eMMC 讀寫動輒幾十 ms，ram 是 ns 等級的東西，只要關鍵 thread 踩到一次 eMMC Swap In，畫面直接定格卡住，相機馬上掉幀。
 
-聽起來很神對吧？我們在 QM215 上實測的結果只有四個字：**血本無歸**。
+android 原廠平常不開 eMMC Swap 是有道理的。
 
-* **記憶體省了個寂寞**：KSM 在背景掃描了半天，全機總共只省下了不到 **20MB**（佔比不足 1%）。因為相機緩衝區不能碰、AI 模型不能碰，系統服務裡真正完全相同的匿名頁面少得可憐。
-* **CPU 算力被嚴重偷吃**：`ksmd` 為了不斷比對記憶體頁面的 Hash，在我們那 4 顆弱雞 1.3GHz A53 核心上，硬生生吃掉了 **8% ~ 10% 的 CPU 使用率**！
+別手癢自己去掛 Flash Swap。
 
-算式擺在眼前：
+## ZRAM：弱 cpu 上只能克制著用
 
-> 消耗：10% CPU 寶貴算力
-> 收益：省下 20MB 記憶體
-> 結論：賠本生意，人臉辨識幀率直接從 30fps 掉到 24fps
+前面兩條路都走不通，剩下的就只有 ZRAM。
 
-**工程決策：果斷關閉 KSM。內核編譯時直接拿掉，連一行背景掃描代碼都不准跑。**
+ZRAM 的邏輯是在 ram 裡面切一塊虛擬區塊，記憶體緊張時把少用的資料靠 cpu 壓縮塞進去，需要用的時候再解壓還原，全程不碰慢吞吞的 eMMC。
 
----
+不過弱 cpu 上面開 ZRAM 真的不能貪心。
 
-## 2. 傳統 Swap（eMMC / Flash）——工控終端的自毀定時炸彈
+先講壓縮演算法，ZSTD 跟 GZIP 壓縮率確實漂亮(可以壓到 3 到 4 倍)，但在這顆 1.4GHz 弱 cpu 上解壓太吃算力，隨便就飆出 cpu 尖峰，相比之下 LZ4 壓縮比雖然低一點(大概 2.5 到 3 倍)，可是解壓極快、延遲低很多，要穩跑 30fps 即時人臉辨識，我測下來只有 LZ4 及格。
 
-當 RAM 不足時，傳統 Linux 伺服器最常做的事就是切一塊硬碟分區當 Swap，記憶體不夠就往硬碟倒。
+再來是容量大小，一般手機 cpu 夠強動輒開 1GB 甚至 2GB，但說白了 ZRAM 就是拿 cpu 算力去換記憶體空間，在這台 4 核低階板子上開太大，資料頻繁換入換出的時候解壓開銷會直接搶走 AI 推論跟相機 pipeline 的算力，我後來自己壓測抓數字，系統常駐的 System Server、Settings、Launcher 這批背景服務冷資料大概佔 1.1GB，過完 LZ4 壓縮大概落在 250MB 左右。
 
-但在 7x24 小時無人看管的壁掛門禁機上，**絕對嚴禁使用板載 eMMC / Flash 當作 Swap**：
+最後就直接鎖在 256MB(`268435456` bytes)。
 
-* **Flash 壽命被迅速磨穿（TBW 限制）**：板載 eMMC 顆粒的擦寫次數（P/E Cycles）是極其有限的。門禁機全天候運作，頻繁的 Swap 寫入會在幾個月內將 eMMC 顆粒特定區塊寫爛，整台機器當場變磚開不了機。
-* **災難級的 I/O 延遲**：eMMC 的隨機讀寫延遲動輒幾十毫秒（ms），而 RAM 是奈秒（ns）級。一旦相機或演算法執行緒踩到 eMMC Swap-in 缺頁異常，畫面瞬間卡死定格，相機管線直接暴斃掉幀。
+這樣剛好把系統背景服務收進去，用很小的 cpu 代價擠出大概 150 到 200MB 的乾淨實體 ram 給相機跟 AI，也不至於把 cpu 拖垮。
 
-**工程決策：Android 原廠從不啟用 Flash Swap 是完全正確的，千萬別自己自作聰明去掛載 eMMC Swap。**
+## 最後定案的 kernel 與系統設定
 
----
+下面順手記一下當時在 android 10 改過的設定檔。
 
-## 3. ZRAM（記憶體壓縮）——弱 CPU 設備上的「克制藝術」
-
-排除掉兩條死路，唯一能在這台破板子上活命的，就只有 **ZRAM（記憶體壓縮交換）**。
-
-ZRAM 的概念極度優雅：它在 RAM 內部劃出一塊虛擬區塊，當記憶體告急時，核心把系統較少存取的冷資料透過 CPU 快速壓縮後塞進這塊區域。需要用時再解壓縮還原，完全不經過慢速的 eMMC。
-
-但在弱 CPU 設備上玩 ZRAM，必須有極度冷靜的**「克制思維」**。
-
-### 壓縮演算法抉擇：為什麼非 LZ4 不可？
-
-* **ZSTD / GZIP**：壓縮率確實漂亮（可達 3~4 倍），但解壓縮是 CPU 殺手。在 1.3GHz 的弱雞 A53 上，一次解壓縮尖峰就能讓相機預覽掉幀卡頓。
-* **LZ4**：壓縮比稍低（約 2.5 ~ 2.8 倍），但**解壓縮速度極快、指令集開銷極低**。對於必須維持 30fps 即時辨識的系統來說，LZ4 是唯一及格的選擇。
-
-### 容量設定抉擇：為什麼只設 256MB，而不是手機常見的 1GB？
-
-很多從手機移植過來的人習慣開 1GB 甚至 2GB 的 ZRAM。
-
-記住：**ZRAM 的本質是「拿 CPU 算力換記憶體空間」**。
-
-如果 ZRAM 開到 1GB，當大量記憶體頁面頻繁換入換出（Thrashing）時，解壓縮的 CPU 開銷會直接把 4 顆 A53 核心全部吃滿，AI 推理直接被餓死。
-
-我們實測系統服務的冷資料特性：
-
-* 剪裁後的 Android 系統背景服務，冷資料匿名頁面大約有 650MB ~ 700MB。
-* 透過 LZ4 壓縮（壓縮比 2.8:1），大約需要 **250MB 的壓縮空間**。
-* 因此，我們把 ZRAM 大小精確卡死在 **256MB（268435456 bytes）**。
-
-這達成了最完美的邊界：**剛好把系統服務的冷頁面收納進去，擠出約 450MB 的純淨實體 RAM 給 AI 引擎，而 CPU 開銷幾乎感受不到。**
-
----
-
-## 4. 關鍵配置與實戰程式碼
-
-要讓這套內核架構在 Android 10 BSP 完美落地，動刀點在三個層級：
-
-### 1. 內核配置（Kernel defconfig）
-
-在自編的 Linux 內核中啟用 ZRAM，並在源頭拔除 KSM：
+自編 linux kernel 的 defconfig 要把 ZRAM 跟現代 Memory Cgroup 打開，確定 KSM 是關的(舊版 `CONFIG_CGROUP_MEM_RES_CTLR` 已經廢棄了，別再填那個)：
 
 ```ini
-# 啟用 Swap 與 ZRAM 核心模組
+# 啟用 Swap 與 ZRAM 核心支援
 CONFIG_SWAP=y
 CONFIG_ZRAM=y
 CONFIG_ZSMALLOC=y
 
-# 啟用現代 Memory Cgroup 控制器
+# 啟用現代 Memory Cgroup（注意：舊版 CONFIG_CGROUP_MEM_RES_CTLR 已廢棄）
 CONFIG_MEMCG=y
 CONFIG_MEMCG_SWAP=y
 
-# 關鍵決策：直接拔除 KSM，省下 10% CPU 算力
+# 關鍵決策：關閉 KSM，省下 10% CPU 算力
 # CONFIG_KSM is not set
 ```
 
-### 2. fstab 掛載設定
-
-在設備的 `fstab.qcom` 中加入 ZRAM 設備掛載。
-
-**注意：參數逗號間嚴格禁止空格**，否則 AOSP 的 `fs_mgr` 解析器會當場爆炸，導致開機掛載失敗：
+接著在 `/vendor/etc/fstab.qcom` 加上 ZRAM 掛載。這邊有個很容易手殘的坑，參數逗號中間不能塞空格，不然 `fs_mgr` 會解析失敗直接掛不起來：
 
 ```text
-# /vendor/etc/fstab.qcom (緊湊格式，逗號後絕不可留空格)
+# /vendor/etc/fstab.qcom (緊湊無空格)
 /dev/block/zram0 none swap defaults zramsize=268435456
 ```
 
-### 3. init.rc 系統啟動調優
-
-在開機腳本中掛載 Swap，並注入決定系統流暢度的靈魂參數：
+最後是開機的 `init.rc`，掛完 Swap 之後把這兩個 vm 參數寫進去：
 
 ```text
 # 1. 啟用所有 Swap 分割區
 swapon_all /vendor/etc/fstab.qcom
 
-# 2. 靈魂參數：徹底關閉 Swap 預讀（page-cluster 設為 0）
-# 傳統機械硬碟需要一次預讀 2^3=8 頁 (32KB) 來平攤磁頭尋道時間。
-# 但 ZRAM 是 RAM 尋道時間為 0！設為 0 代表每次只解壓真正觸發 page fault 的那 4KB，省下巨大的無效 CPU 解壓開銷！
+# 2. 關閉 Swap 預讀（page-cluster 設為 0）
+# 傳統硬碟需要一次預讀 8 頁 (32KB) 減少 seek；ZRAM 沒有機械尋軌時間，設 0 每次只解壓觸發的 4KB，省下不少 CPU 算力
 write /proc/sys/vm/page-cluster 0
 
-# 3. 設定換出積極度（設為 60，兼顧冷頁面回收與 CPU 負載）
+# 3. 設定換出積極度（設為 60，避免過於頻繁觸發壓縮）
 write /proc/sys/vm/swappiness 60
 ```
 
----
+`page-cluster` 設成 `0` 我覺得是這組設定裡面最關鍵的一行，ZRAM 本來就在記憶體裡沒啥 seek 成本，沒事一次預讀 8 頁(32KB)只會多做一堆白工浪費 cpu。
 
-## 戰果驗收：極限調優後的全機記憶體全貌
+設定大概就這些，重點就是 DMA / ION 認命不動、KSM 跟 eMMC Swap 都不開，只留 256MB 的 LZ4 ZRAM 配 `page-cluster=0` 幫背景服務瘦身。
 
-做完這套內核手術後，開機進入系統，再次敲下 `adb shell dumpsys meminfo`：
+## 參考資料
 
-* **ZRAM**：256MB 實體空間，收納了近 680MB 的系統冷頁面。
-* **KSM**：0 CPU 開銷，背景進程徹底消失。
-* **Free RAM**：全機乾淨的自由空間穩定維持在 **350MB 以上**。
-* **CPU 佔用**：背景閒置 CPU 佔用率低於 **2%**，4 顆 A53 核心隨時待命全速處理相機幀。
-
----
-
-## 結語與防坑心法
-
-在低階硬體上調教 Linux 核心，最重要的一堂課叫做**「認清代價」**：
-
-1. **認清硬體邊界**：DMA / ION 是驅動釘死的硬成本，不要浪費時間妄想去壓縮相機與模型緩衝區。
-2. **拒絕算力誘惑**：KSM 看似神奇，但在弱 CPU 上是賠本買賣，果斷拔除。
-3. **敬畏物理壽命**：eMMC 經不起頻繁擦寫，永遠不要把 Flash 當 Swap。
-4. **精準克制平衡**：**256MB ZRAM + LZ4 + page-cluster=0**，以最小的 CPU 代價換取最大的記憶體空間。
-
-系統剪裁與核心調優做完，舞台已經被清空。
-
-下一篇，我們把目光轉向 Android 的死神看門狗：**LMKD（Low Memory Killer Daemon）**。看看在記憶體見底的最後關頭，如何透過調整 `oom_score_adj` 與 ProcessList，保證我們的人臉辨識進程永遠免死！
-
----
-
-## 參考資料 (References)
-
-1. **Android Low RAM Configuration Guide**: Google 官方低記憶體設備調優指南.
-https://source.android.com/docs/core/perf/low-ram
-
-2. **Linux Kernel ZRAM Documentation**: Official Linux ZRAM module architecture & tuning.
-https://www.kernel.org/doc/Documentation/blockdev/zram.txt
-
-3. **Linux Kernel Memory Cgroup (memcg)**: Control Group Memory Resource Controller.
-https://www.kernel.org/doc/Documentation/cgroup-v1/memory.txt
+- Android Low RAM Configuration Guide：https://source.android.com/docs/core/perf/low-ram
+- Linux Kernel ZRAM Documentation：https://www.kernel.org/doc/Documentation/blockdev/zram.txt
+- Linux Kernel Memory Cgroup (memcg)：https://www.kernel.org/doc/Documentation/cgroup-v1/memory.txt

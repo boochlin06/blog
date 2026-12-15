@@ -16,7 +16,7 @@
 
 ### 專案檔案結構
 
-```
+```text
 MyPlayerApp/
 ├── app/
 │   └── build.gradle.kts  (app 模組的設定檔)
@@ -35,7 +35,7 @@ MyPlayerApp/
 
 **MyPlayerApp/build.gradle.kts (根目錄)**
 
-```
+```kotlin
 // 這裡是「總管理處」，只發布公告，不執行具體安裝
 plugins {
     // 公告1：本公司是「Android 應用程式」專案，若有模組是 App，請用 8.4.1 版
@@ -44,11 +44,11 @@ plugins {
     // 公告2：若有模組是「Android 函式庫」，請用 8.4.1 版
     id("com.android.library") version "8.4.1" apply false
 
-    // 公告3：本公司統一使用 Kotlin 語言，標準版號是 1.9.23
-    id("org.jetbrains.kotlin.android") version "1.9.23" apply false
+    // 公告3：本公司統一使用 Kotlin 語言，標準版號是 2.0.21
+    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
 
-    // 公告4：若需要 Jetpack Compose UI 功能，統一使用 1.6.10 版
-    id("org.jetbrains.kotlin.plugin.compose") version "1.6.10" apply false
+    // 公告4：Kotlin 2.0+ 由 JetBrains 官方接管 Compose 編譯器外掛，版本與 Kotlin 語言核心嚴格 1:1 對齊
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
 }
 ```
 
@@ -66,7 +66,7 @@ app 模組是主程式，有 UI 介面，所以它需要 com.android.application
 
 **MyPlayerApp/app/build.gradle.kts**
 
-```
+```kotlin
 plugins {
     // 申請1：向總部申請成為一個「Android 應用程式」
     id("com.android.application")
@@ -93,7 +93,7 @@ android {
 
 **MyPlayerApp/feature_playlist/build.gradle.kts**
 
-```
+```kotlin
 plugins {
     // 申請1：向總部申請成為一個「Android 函式庫」
     id("com.android.library")
@@ -116,7 +116,7 @@ android {
 
 **MyPlayerApp/core_network/build.gradle.kts**
 
-```
+```kotlin
 plugins {
     // 申請1：向總部申請成為一個「Android 函式庫」
     id("com.android.library")
@@ -136,21 +136,20 @@ android {
 
 這樣做最大的好處是**維護性**。
 
-假設幾個月後，Google 發布了新的 Compose Compiler 1.7.0 版。你**只需要做一件事**：
+假設幾個月後，Kotlin 與 Compose 發布了新的 2.1.0 版。你**只需要做一件事**：
 
-**回到專案根目錄的 build.gradle.kts，修改那一條「公告」即可。**
+**回到專案根目錄的 build.gradle.kts，修改那兩條「公告」即可。**
 
-Kotlin
-
-```
+```kotlin
 // MyPlayerApp/build.gradle.kts
 plugins {
     // ...
-    // 只需修改這一行，整個專案就升級了！
-    id("org.jetbrains.kotlin.plugin.compose") version "1.7.0" apply false
+    // 只需將 Kotlin 與 Compose 編譯器外掛統一升級至 2.1.0，整個專案就完成了！
+    id("org.jetbrains.kotlin.android") version "2.1.0" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.1.0" apply false
 }
 ```
 
-所 Compose 功能的模組（app 和 feature_playlist）在下次建構時，都會自動拿到 1.7.0 版本，你完全不需要去一個個修改它們的檔案。這就是 apply false 在實際開發中的強大之處。
+所有使用 Compose 功能的模組（app 和 feature_playlist）在下次建構時，都會自動吃到 2.1.0 的編譯器外掛，你完全不需要去一個個修改它們的模組檔案。這就是 `apply false` 統一控管版本的強大之處。
 
 —

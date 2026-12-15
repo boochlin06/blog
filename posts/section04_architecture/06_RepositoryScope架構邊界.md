@@ -10,9 +10,7 @@
 
 這招的核心是「分離執行與等待的生命週期」。Repository 接受一個長壽的 externalScope，用 async 把任務丟進去獨立執行，UI 層則用 await 等待結果。UI 離開，await 取消，但 async 區塊的任務會繼續完成。
 
-Kotlin
-
-```
+```kotlin
 // In NewsRepository.kt
 class NewsRepository(
     private val newsApi: NewsApiService,
@@ -37,9 +35,7 @@ class NewsRepository(
 
 說實話，async/await 有點像在門口乾等外送。在多數情況下，一個更優雅、更解耦的作法是「射後不理」。UI 只負責觸發刷新，然後持續觀察一個資料流 (Flow) 的變化。
 
-Kotlin
-
-```
+```kotlin
 // In NewsRepository.kt
 class NewsRepository(...) {
     private val _newsFlow = MutableStateFlow<List<News>>(emptyList())

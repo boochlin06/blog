@@ -50,9 +50,7 @@ Compose 的自訂繪圖是效能殺手。每次畫面重組，你的繪圖邏輯
 
 首先，這是圓餅圖共用的資料：
 
-Kotlin
-
-```
+```kotlin
 import androidx.compose.ui.graphics.Color as ComposeColor
 
 // 圓餅圖的數據模型
@@ -75,9 +73,7 @@ val pieChartData = listOf(
 
 比喻： 先在牆上塗鴉，再把畫框掛上去。
 
-Kotlin
-
-```
+```kotlin
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -119,9 +115,7 @@ fun SimplePieChartWithDrawBehind(data: List<PieSlice>, modifier: Modifier = Modi
 
 比喻： 像攝影師，能決定先加濾鏡（繪製），再拍照 (drawContent)，或拍完照再加浮水印（再繪製）。
 
-Kotlin
-
-```
+```kotlin
 import androidx.compose.ui.draw.drawWithContent
 
 @Composable
@@ -161,9 +155,7 @@ fun PieChartWithDrawWithContent(data: List<PieSlice>, modifier: Modifier = Modif
 
 比喻： 餐廳預先做好一道功夫菜，客人點了直接上，不用等廚師現做。
 
-Kotlin
-
-```
+```kotlin
 import androidx.compose.ui.draw.drawWithCache
 
 @Composable

@@ -6,7 +6,7 @@
 
 ---
 
-前幾篇我們在跟 LMKD 搏鬥、跟 ART GC 算帳、在 Linux 內核裡斤斤計較每一個 Page。
+前幾篇我們在跟 LMKD 搏鬥、跟 ART GC 算帳、在 Linux 核心裡斤斤計較每一個 Page。
 
 今天換個全新戰場：在影像資料送進 AI 模型之前，將相機硬體吐出來的 `YUV_420_888` 轉換為模型所需的格式。這是整個影像流水線中最容易被菜鳥忽視、卻能拼出十倍加速空間的兵家必爭之地。
 
@@ -22,7 +22,7 @@
 
 `YUV_420_888` 這個格式的誕生，根源在於人類眼睛演化上的先天缺陷。
 
-人眼中負責感知亮度的視桿細胞高達 1.2 億個，而負責感知顏色的視錐細胞只有可憐的 600 萬個。這意味著：人類大腦對「明暗邊界」極度敏感，但對「色彩細節」本質上是個半瞎子。
+人眼中負責感知亮度的視桿細胞高達 1.2 億個，而負責感知顏色的視錐細胞只有可憐的 600 萬個。人類大腦對「明暗邊界」極度敏感，但對「色彩細節」根本是個半瞎子。
 
 工程師抓住這個生理漏洞發明了 YUV：
 
@@ -68,8 +68,8 @@ U 和 V 交錯存放在同一個 Buffer 中，這叫 **Semi-Planar（NV21 / NV12
 多出來的 32 bytes 全是無意義的 Padding 垃圾：
 
 ```text
-行 0: [800 bytes 有效 Y 數據] [32 bytes 垃圾 Padding]
-行 1: [800 bytes 有效 Y 數據] [32 bytes 垃圾 Padding]
+行 0: [800 bytes 有效 Y 資料] [32 bytes 垃圾 Padding]
+行 1: [800 bytes 有效 Y 資料] [32 bytes 垃圾 Padding]
 ... 共 600 行
 ```
 
@@ -117,7 +117,7 @@ Java 虛擬機在每次呼叫 `get()` 時，底層都會強制做一次記憶體
 ```java
 // CameraRgbHelper.java
 if (true == useFastCv) {
-    // 調用高通 Native 函式庫：直接傳入 DirectByteBuffer，實現真正物理零拷貝！
+    // 呼叫高通 Native 函式庫：直接傳入 DirectByteBuffer，實現真正物理零複製！
     result = QFastCV.yuv420SPToYuv420PZeroCopy(
         image.getPlanes()[0].getBuffer(), // DirectByteBuffer
         image.getPlanes()[1].getBuffer(),
@@ -131,14 +131,14 @@ if (true == useFastCv) {
 
 ### 終極榨汁：為什麼不要用 byte[] 中轉？
 
-很多工程師寫 JNI，直覺會在 Java 端先用 `byteBuffer.get(bufferY)` 把數據拷貝進 Java 的 `byte[]` 鐵碗，再把陣列傳進 C++。
+很多工程師寫 JNI，直覺會在 Java 端先用 `byteBuffer.get(bufferY)` 把資料複製進 Java 的 `byte[]` 鐵碗，再把陣列傳進 C++。
 
 但在每秒 30 幀高頻下，這在 Java Heap 與 Native 間多做了一次整包 `memcpy`（每秒無謂消耗 20MB/s 記憶體頻寬）。
 
 Camera2 的 `Image.Plane.getBuffer()` 本身就是 **`DirectByteBuffer`**，其底層是相機 ISP 硬體 DMA 直接寫入的 ION 堆外記憶體。最頂級的寫法是**連 Java byte 陣列都不借**，直接在 JNI C++ 層直取硬體物理指標：
 
 ```cpp
-// QFastCV_JNI.cpp：真正的物理零拷貝
+// QFastCV_JNI.cpp：真正的物理零複製
 JNIEXPORT jboolean JNICALL
 Java_com_edge_ai_vision_QFastCV_yuv420SPToYuv420PZeroCopy(
     JNIEnv *env, jclass clazz,
@@ -147,7 +147,7 @@ Java_com_edge_ai_vision_QFastCV_yuv420SPToYuv420PZeroCopy(
     jint srcStrideY, jint srcStrideUV,
     jobject dstBufY, jobject dstBufU, jobject dstBufV) {
 
-    // 直取相機硬體 DMA 映射的虛擬位址，0 拷貝開銷！
+    // 直取相機硬體 DMA 映射的虛擬位址，0 複製開銷！
     uint8_t* pSrcY  = (uint8_t*) env->GetDirectBufferAddress(directBufY);
     uint8_t* pSrcUV = (uint8_t*) env->GetDirectBufferAddress(directBufUV);
     uint8_t* pDstY  = (uint8_t*) env->GetDirectBufferAddress(dstBufY);
@@ -156,7 +156,7 @@ Java_com_edge_ai_vision_QFastCV_yuv420SPToYuv420PZeroCopy(
 
     if (!pSrcY || !pSrcUV || !pDstY || !pDstU || !pDstV) return JNI_FALSE;
 
-    // 直接調用高通 FastCV 原生 NEON 向量指令拆分 UV 與去 Padding
+    // 直接呼叫高通 FastCV 原生 NEON 向量指令拆分 UV 與去 Padding
     fcvColorYUV420u8ToYUV420Planaru8(
         pSrcY, pSrcUV, width, height,
         srcStrideY, srcStrideUV,
@@ -199,25 +199,14 @@ ARM 架構專門為拆解交錯資料設計了 **`VLD2`（Vector Load 2-element 
 
 ---
 
-## 結語與防坑心法
+## 像素重排算力極限與收工
 
-`YUV_420_888`、`Semi-Planar`、`Row Stride`——這三個概念追根究底，都是幾十年前晶片設計師在有限的矽晶圓面積與記憶體頻寬壓力下，做出的最務實硬體妥協。
+`YUV_420_888`、`Semi-Planar`、`Row Stride`——這三個概念都是幾十年前晶片設計師在有限的矽晶圓面積與記憶體頻寬壓力下，做出的最務實硬體妥協。
 
 你不理解底層硬體原理，就看不懂為什麼一個看似簡單的「格式轉換」能吃掉 15ms。搞懂整條因果鏈之後，才能精準下刀——用高通 QFastCV 與 ARM NEON 向量指令，在 1 個時脈週期內做掉 Java 要跑 16 次迴圈的事。
 
-在低配邊緣設備上，每一個你以為「應該很快」的細節，都可能藏著拖垮整個系統的暗箭。
+在低階邊緣裝置上，每一個你以為「應該很快」的細節，都可能藏著拖垮整個系統的暗箭。
 
 下一篇，我們聊聊人臉辨識最核心的數學戰場：**5000 人 1:N 特徵比對，如何用 ARM Compute Library (ACL) 把比對時間從 320ms 暴降到 3ms！**
 
----
-
-## 參考資料 (References)
-
-1. **ARM NEON Technology: Vector Load and Store Instructions (VLD2/VST2)**.
-https://developer.arm.com/architectures/instruction-sets/simd-isas/neon
-
-2. **Qualcomm FastCV Computer Vision SDK Developer Guide**.
-https://developer.qualcomm.com/software/fastcv-sdk
-
-3. **Android Camera2 YUV_420_888 Image Format Specification**.
-https://developer.android.com/reference/android/graphics/ImageFormat#YUV_420_888
+感謝觀看，收工。

@@ -16,7 +16,7 @@
 
 目前底下的code已經符合要求
 
-```
+```java
 def versionPropsFile = file('../version.properties')
 task releaseJar(type: Copy) {
     if (versionPropsFile.canRead()) {

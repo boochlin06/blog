@@ -6,7 +6,7 @@
 
 ---
 
-![google analyze](https://www.google.com/intl/zh-TW_tw/analytics/images/feat-hed-mobile.png)
+> **【Google Analytics for Mobile】** Google 官方行動端數據統計與使用者行為追蹤 SDK 初始化指南
 
 『Google Analytics (分析) 可讓您評估行動網站、應用程式，以及可上網的行動裝置 (高階和基本手機/平板電腦都算在內) 所帶來的訪客流量。我們為行銷人員提供了與客戶相關的分析數據，協助他們掌握關鍵時刻，在各種螢幕和裝置上成功創造業績。您可以開始製作目標明確且成效良好的行銷廣告活動，隨時隨地接觸訪客。』
 
@@ -16,9 +16,10 @@
 
 reference : [http://blog.wis.com.tw/2013/steven/gaversion/](http://blog.wis.com.tw/2013/steven/gaversion/)
 
-![版本差異-680x369](../../assets/images/版本差異-680x369.png)
-
-[https://boochlin.com/wp-content/uploads/2016/04/版本差異-680x369.png](https://boochlin.com/wp-content/uploads/2016/04/版本差異-680x369.png)
+| SDK 版本 | 核心分發服務 | 推薦配置方式 |
+| :--- | :--- | :--- |
+| **Google Analytics v4 (Services)** | Google Play Services Client | `global_tracker.xml` + `AnalyticsReceiver` |
+| **Legacy v2 / v3** | 獨立 jar 包 (`libGoogleAnalyticsServices.jar`) | Java 代碼硬編碼 Tracker |
 
 還有一個差異沒有畫出來，就是一般版只要０元，但是進階版要每年十五萬美元，這可能要超大型app才有機會啦，至少是要能每年賺上十五萬美元的高利潤服務，結案。
 
@@ -30,13 +31,22 @@ reference : [http://blog.wis.com.tw/2013/steven/gaversion/](http://blog.wis.com.
 
 GA 是會使用到網路的(好像廢話)，所以第一步就是在 manifest 裡要求網路存取權限
 
-![ga_manifest](../../assets/images/ga_manifest.png)
+```xml
+<!-- AndroidManifest.xml 必須宣告之權限與 Receiver -->
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-[https://boochlin.com/wp-content/uploads/2016/04/ga_manifest.png](https://boochlin.com/wp-content/uploads/2016/04/ga_manifest.png)
+<receiver android:name="com.google.android.gms.analytics.AnalyticsReceiver" android:enabled="true">
+    <intent-filter>
+        <action android:name="com.google.android.gms.analytics.ANALYTICS_DISPATCH" />
+    </intent-filter>
+</receiver>
+<service android:name="com.google.android.gms.analytics.AnalyticsService" android:enabled="true" android:exported="false" />
+```
 
 然後在 Gradle 加入底下的 code 就可以拿到 GA lib
 
-```
+```groovy
 compile 'com.google.android.gms:play-services-analytics:8.4.0'
 ```
 
@@ -44,7 +54,7 @@ compile 'com.google.android.gms:play-services-analytics:8.4.0'
 
 接者根據官方範例。開始做一個全域 google tracker 掛在 Application 底下。
 
-```
+```java
 /*
  * Copyright Google Inc. All Rights Reserved.
  *
@@ -94,13 +104,19 @@ public class AnalyticsApplication extends Application {
 
 global_tracker.xml
 
-![ga_config](../../assets/images/ga_config.png)
-
-[https://boochlin.com/wp-content/uploads/2016/04/ga_config.png](https://boochlin.com/wp-content/uploads/2016/04/ga_config.png)
+```xml
+<!-- res/xml/global_tracker.xml -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ga_trackingId">UA-XXXXXXXX-Y</string>
+    <integer name="ga_dispatchPeriod">1800</integer>
+    <bool name="ga_dryRun">false</bool>
+</resources>
+```
 
 其實只是很單純的組態設定檔，如果你沒有啥特別想設定的話，那就只要留下最基本的 ga_trackingId （[如何取得](https://analytics.google.com/analytics/web/)，先到後台管理頁面，點擊上方”管理“ -> ”追蹤資訊“ -> ”追蹤程式碼“ -> ”追蹤編號“）就可以啟用，甚至可以不用寫這 xml 檔(記得要放 project/xml 下)，只要把上述程式碼改一下就可以。如果想瞭解上面的參數設定意義，可以看[這裡](https://developers.google.com/analytics/devguides/collection/android/v4/parameters#parameters) 或 [中文](http://blog.csdn.net/figo0423/article/details/47666315)
 
-```
+```text
 mTracker = analytics.newTracker(R.xml.global_tracker);
 // modify to
 mTracker = analytics.newTracker("UA-0000-1");
@@ -110,7 +126,7 @@ mTracker = analytics.newTracker("UA-0000-1");
 
 這邊提供一個簡單的範例，多個 tracker 的意義就就看得出來，當你做產品到一個階段，想先讓部分公司內部受測者先用用看，但是不想因此打亂原本 GA 帳戶的內容，就可以先導向到 test GA 帳戶，這樣的概念同時也可以應用到只是想分開 phone 跟 tablet 的操作導向，這有可能是因為 phone and tablet 的設計差太多，不想混在一起看。
 
-```
+```java
 public final class GoogleAnalyticsTrackers {
 
     public enum Target {
@@ -175,13 +191,13 @@ public final class GoogleAnalyticsTrackers {
 
 或是
 
-```
+```text
 tracker.enableAutoActivityTracking(true);
 ```
 
 就會自動記錄頁面的切換，頁面名稱會是 activity 的 component name, 但是目前會全部用 activity 當作頁面的app 根本沒幾隻，通常會有很多自定義 view (tab view , page switcher) ， fragment 作為頁面操作的載體，而這類情況則需要開發者自己去掌握切換點，以及名稱
 
-```
+```text
 Log.i(TAG, "Setting screen name: " + name);
 mTracker.setScreenName("Image~" + name);
 mTracker.send(new HitBuilders.ScreenViewBuilder().build());
@@ -193,13 +209,21 @@ mTracker.send(new HitBuilders.ScreenViewBuilder().build());
 
 ga 上面的行為流程圖
 
-![flow](../../assets/images/flow.png)
+```mermaid
+sequenceDiagram
+    participant App as Android Activity
+    participant Tracker as GoogleAnalytics Tracker
+    participant Service as AnalyticsService (GMS)
+    participant Cloud as GA Cloud Endpoint
 
-[https://boochlin.com/wp-content/uploads/2016/04/flow.png](https://boochlin.com/wp-content/uploads/2016/04/flow.png)
+    App->>Tracker: send(HitBuilders.ScreenViewBuilder().build())
+    Tracker->>Service: 將 Hit 加入本地 SQLite 隊列 (非同步)
+    Service-->>Cloud: 依 dispatchPeriod (1800s) 批次上傳數據
+```
 
 除了頁面記錄以外，剩下的就是開發者自己在意的東西，這一類我們通通用 event 一概稱之，這個的定義就可以很廣啦，像是 button 點擊，back 事件，只要你想得到的通通可以用者個，以官方提供的用法來說，主要有四個參數- 分類 – 行為 – 標籤 – 價值。雖然這四個參數有對應的意義，但是基本上是隨便你要塞啥進去都可以，當然要讓他變得有意義，而且會對應在 ga 後台的報告中。
 
-```
+```text
 mTracker.send(new HitBuilders.EventBuilder()
     .setCategory("Action")
     .setAction("Share")
@@ -214,8 +238,14 @@ mTracker.send(new HitBuilders.EventBuilder()
 
 ga event 報表
 
-![ga_event](../../assets/images/ga_event.png)
-
-[https://boochlin.com/wp-content/uploads/2016/04/ga_event.png](https://boochlin.com/wp-content/uploads/2016/04/ga_event.png)
+```java
+// 發送自訂事件 Hit
+tracker.send(new HitBuilders.EventBuilder()
+    .setCategory("Video")
+    .setAction("Play")
+    .setLabel("Tutorial")
+    .setValue(1)
+    .build());
+```
 
 第一階段先以基本使用及介紹，到此告一段落，下一篇開始談比較進階的部分

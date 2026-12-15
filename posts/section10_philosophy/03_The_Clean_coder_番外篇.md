@@ -6,7 +6,7 @@
 
 ---
 
-![the clean coder](http://im1.book.com.tw/image/getImage?i=http://www.books.com.tw/img/001/059/82/0010598217.jpg&v=521b3c39&w=348&h=348)
+![The Clean Coder 書籍封面](../../assets/images/clean_coder_cover.jpg)
 
 **這是一本調適與人與程式碼相處的狀態對應書**
 

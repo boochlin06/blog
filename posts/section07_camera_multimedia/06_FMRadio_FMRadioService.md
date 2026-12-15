@@ -142,7 +142,7 @@ Service 為android 固定運作在後台的一個componemt，聽收音機一般�
 
 **** ****
 
-```
+```java
 tmgr = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
 
 tmgr.listen(mPhoneStateListener, PhoneStateListener.LISTEN_CALL_STATE |
@@ -160,7 +160,7 @@ PhoneStateListener.LISTEN_CALL_STATE
 
 於fmradio中主要為fmActionOnCallState（）對應手機打來的行為.
 
-```
+```text
 //if Call Status is non IDLE we need to Mute FM as well stop recording if
 
 //any. Similarly once call is ended FM should be unmuted.
@@ -184,7 +184,7 @@ CALL_STATE_IDLE
 
 **registerScreenOnOffListener（）**
 
-```
+```text
 /**
 
 * Registers an intent to listen for
@@ -246,7 +246,7 @@ The intent will have the following extra values:
 
 WindowManagerPolicy 為隱藏的第三方framework （不是很確定…又好像是在windowmanagerservice下的內千類別）
 
-```
+```text
 if (action.equals(WindowManagerPolicy.ACTION_HDMI_PLUGGED)) {
 
 //FM should be off when HDMI is connected.

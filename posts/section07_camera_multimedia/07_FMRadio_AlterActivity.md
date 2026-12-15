@@ -68,7 +68,7 @@ FMRadio2的實作方法就是這樣
 
 需要注意的部份在於啟動方法
 
-```
+```java
 Intent startIntent = new Intent(this, AlertActivity.class);
 
 startIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -76,7 +76,7 @@ startIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
 **** ****
 
-```
+```text
 <activity
 
 android:name=".AlertActivity"
@@ -98,7 +98,7 @@ A3:
 
 修改建立的Dialog屬性LayoutParams
 
-```
+```text
 WindowManager.LayoutParams.TYPE_SYSTEM_ALERT
 ```
 

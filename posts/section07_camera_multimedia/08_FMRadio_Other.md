@@ -14,7 +14,7 @@
 
 ## 1.Android Manifest note:
 
-```
+```text
 [supports-screens
     android:largeScreens="true"
 
@@ -35,7 +35,7 @@ update: 事實上「smallScreens」代表的是小螢幕，「normalScreens」�
 
 **** ****
 
-```
+```text
 android:lunchmode = singleTask
 ```
 
@@ -55,7 +55,7 @@ ps.為了讓fmradiomain永遠只有一個
 
 **receiver中的**
 
-```
+```text
 ACTION_MEDIA_BUTTON  ="android.intent.action.MEDIA_BUTTON"
 ```
 
@@ -65,13 +65,13 @@ Intent 附加值为(Extra)点击MEDIA_BUTTON的按键码 ：
 
 **
 
-```
+```text
 KeyEvent keyEvent = (KeyEvent)intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
 ```
 
 //获得Action
 
-```
+```text
 String intentAction = intent.getAction() ;
 ```
 
@@ -93,7 +93,7 @@ android.intent.action.MEDIA_BUTTON
 
 利用
 
-```
+```text
 KeyEvent event = (KeyEvent)intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
 ```
 

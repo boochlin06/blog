@@ -6,9 +6,16 @@
 
 ---
 
-![gaiq_cert](../../assets/images/gaiq_cert.png)
-
-[https://boochlin.com/wp-content/uploads/2016/08/gaiq_cert.png](https://boochlin.com/wp-content/uploads/2016/08/gaiq_cert.png)
+```text
++-------------------------------------------------------------------+
+|               Google Analytics Individual Qualification           |
+|                          CERTIFICATE OF COMPLETION                |
+|                                                                   |
+|                      Awarded to: Booch Lin                        |
+|   For successfully passing the Google Analytics Assessment        |
+|             Focus: Advanced Tracking, Funnels & Data Analysis     |
++-------------------------------------------------------------------+
+```
 
 其實這有點像是紀念意味
 

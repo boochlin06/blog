@@ -33,7 +33,7 @@ CameraProxy.getInstance().setCameraDeviceStateCallback(new ICameraInstance.Camer
     @Override
     public void onClosed(int cameraId) {
         if (cameraId == ICameraInstance.ALL) {
-            // 收到關閉通知後，在 UI 線程硬等 5 秒！
+            // 收到關閉通知後，在 UI 執行緒硬等 5 秒！
             ThreadPoolManager.getInstance().runOnUiThreadDelay(() -> {
                 iSwitcher.switchTo(Const.MAIN_FRAGMENT, WebRTCFragment.class.getName());
             }, 5000);
@@ -45,11 +45,14 @@ ThreadPoolManager.getInstance().execute(() -> {
 });
 ```
 
-這段代碼完美體現了「能跑就不要動」的精髓，但也埋下了兩顆地雷：
+這段程式碼就是標準的「能跑就不要動」，但也埋下了兩顆地雷：
 
-### 1. 去程 5 秒黑屏與 onClosed 的假象欺騙
+### 1. 去程 5 秒黑屏與 onClosed 的假象欺騙（專案真實 Git 鐵證）
 
-訪客按門鈴後，螢幕黑屏整整 5 秒。為什麼不敢設 500ms？因為底層 `CameraInstance.java` 裡的 `onClosed(ALL)` 根本是個假訊號：
+翻開我們專案庫的提交歷史，赫然躺著這條血淚記錄：
+> `Commit 809de5ff`: `CHANGE: enter webRTC use RunOnUiThread delay 5sec. for let rgb tof onClosed`
+
+訪客按門鈴後，為什麼不敢設 500ms 而要硬等 5 秒？底層 `CameraInstance.java` 裡的 `onClosed(ALL)` 根本是個假訊號：
 
 ```java
 // CameraInstance.java
@@ -61,9 +64,9 @@ if (stateCallback != null) {
 }
 ```
 
-`onClosed` 只代表「Java 層發出了關閉請求」，底層 Linux Kernel 的相機設備節點根本還在釋放 DMA 記憶體與清理 HAL 狀態。開發者不知道底層到底何時放手，只好展現工程師的浪漫——「我不知道它何時關完，但我賭 5 秒後它肯定下班了」。
+`onClosed` 只代表「Java 層發出了關閉請求」，底層高通 Camera HAL3 `cameraserver` 在釋放雙鏡頭 Session 時需要時間排空硬體緩衝區。Linux 核心裝置節點根本還在釋放 DMA 記憶體。如果 WebRTC 迫不及待去搶開相機，會當場噴出 `CAMERA_IN_USE (4)` 致命異常導致 App 崩潰！
 
-### 2. 回程 0 毫秒搶相機引發崩潰死鎖
+### 2. 回程 0 毫秒搶相機引發崩潰死鎖與硬體重啟
 
 更精彩的是掛斷通話時：
 
@@ -79,21 +82,34 @@ private void hangup() {
 }
 ```
 
-主線程 0ms 切回主畫面，`RecognitionFragment.onResume()` 秒呼 `CameraProxy.open()`。
+主執行緒 0ms 切回主畫面，`RecognitionFragment.onResume()` 秒呼 `CameraProxy.open()`。
 
-但 WebRTC 的背景執行緒甚至還沒向相機驅動說完再見，主畫面就一腳踹開大門進來搶相機。結果 `cameraserver` 當場噴出 `CAMERA_IN_USE` 異常，**相機直接死鎖黑屏，整棟大樓的住戶站在門口跟你面面相覷，只能拔插頭重開機**。
+但 WebRTC 的背景執行緒甚至還沒向相機驅動說完再見，主畫面就一腳踹開大門進來搶相機。結果 `cameraserver` 當場噴出 `CAMERA_IN_USE` 異常，相機直接死鎖黑屏！
+
+更有甚者，快速開關相機還引發了更恐怖的硬體災難：
+> `Commit 1181`: `FIX: webRTC close and start quickly will cause tof reboot.`  
+高頻快速開關相機造成 MIPI/I2C 匯流排供電脈衝異常，Sony iToF 模組直接硬體斷電重開機！
 
 ---
 
-## 終極架構：永遠不要關閉相機（記憶體偷天換日）
+## 為什麼教科書教的「多行程隔離」是象牙塔空談？
 
-既然開關相機是一場豪賭，那我們老鳥最擅長的招數就來了：**永遠不要關相機，假裝無事發生，在記憶體裡偷天換日動態轉發影格！**
+常有人問：「為什麼不乾脆開兩個行程，一個跑門禁辨識，一個跑 WebRTC 對講？」  
+在 2GB QM215 板子上，這想法必死無疑：
+1. **底層硬體排他鎖**：Camera HAL3 只認一個 Client。門禁核心行程 7x24 咬死相機，獨立對講行程根本打不開相機。
+2. **跨行程搬運必死**：若由主行程 open 相機再透過 Binder / Ashmem 每秒跨行程搬移 30 幀 1080p 資料，在弱處理器上會引發昂貴的 IPC 複製與排程延遲，直接把系統拖垮。
+
+---
+
+## 終極架構：永遠不要關閉相機（單行程影格分發與被動餵入）
+
+既然開關相機是一場豪賭，那我們老鳥最擅長的招數就來了：**永遠不要關相機，假裝無事發生，在同一個行程內透過被動影格分發管線（ExternalVideoCapturer）將畫面分流！**
 
 ![](../../assets/images/blog13_webrtc_dispatcher_flowchart_v2_1787988797409.jpg)
 
 ### 1. 消除 Data Race：帶有釋放保護的物件池
 
-WebRTC MediaCodec 硬體編碼是非同步的。如果不做物件池，相機 33ms 吐一幀，WebRTC 40ms 才編完，下一幀會直接在編碼器嘴巴裡塞進新數據，遠端警衛看到的就不只是訪客，而是二維維度打擊般的現代藝術綠屏。
+WebRTC MediaCodec 硬體編碼是非同步的。如果不做物件池，相機 33ms 吐一幀，WebRTC 40ms 才編完，下一幀會直接在編碼器嘴巴裡塞進新資料，遠端警衛看到的就不只是訪客，而是二維維度打擊般的現代藝術綠屏。
 
 透過 3 槽位物件池搭配 `releaseCallback` 實現精準管理：
 
@@ -169,27 +185,16 @@ if (mIsIntercomActive) {
 }
 ```
 
-訪客按鈴切換對講時，耗時從原本的 **5000ms 直接暴跌至 0ms**！相機根本沒關過，硬體狀態紋風不動，只是多了一條分支把記憶體拷貝進 WebRTC 編碼隊列。
+訪客按鈴切換對講時，耗時從原本的 **5000ms 直接暴跌至 0ms**！相機根本沒關過，硬體狀態紋風不動，只是多了一條分支把記憶體複製進 WebRTC 編碼佇列。
 
 通話結束時把標誌設為 false，主畫面無縫繼續人臉辨識，徹底消滅 `CAMERA_IN_USE` 異常。
 
 ---
 
-## 結語與防坑心法
+## 影像編碼硬體妥協與收工
 
 1. **不要相信非同步的 onClosed**：硬體驅動的釋放往往遠落後於 Java 抽象層的通知，靠 sleep 賭運氣早晚要翻車。
 2. **化被動為主動**：面對排他性硬體資源，永遠不要讓兩個上層模組搶著當主人。將硬體包裝成單一常駐源，用分發器向多個消費者分發影格。
-3. **有借有還的 Buffer Pool**：高頻影像進入非同步編碼器時，必須用帶有生命週期回調的緩衝池杜絕綠屏與記憶體洩漏。
+3. **有借有還的 Buffer Pool**：高頻影像進入非同步編碼器時，必須用帶有生命週期回呼的緩衝池杜絕綠屏與記憶體洩漏。
 
----
-
-## 參考資料 (References)
-
-1. **WebRTC Official Native VideoCapturer Specification**.
-https://webrtc.googlesource.com/src/+/refs/heads/main/sdk/android/api/org/webrtc/VideoCapturer.java
-
-2. **Android CameraServer IPC Architecture & Device State Callback**.
-https://source.android.com/docs/core/camera
-
-3. **Android MediaCodec Asynchronous Processing Mode**.
-https://developer.android.com/reference/android/media/MediaCodec
+感謝觀看，收工。

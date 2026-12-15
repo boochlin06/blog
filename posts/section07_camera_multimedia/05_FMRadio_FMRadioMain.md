@@ -12,9 +12,12 @@
 
  
 
-![fmradioMain](../../assets/images/fmradioMain.png)
-
-[https://boochlin.com/wp-content/uploads/2015/02/fmradioMain.png](https://boochlin.com/wp-content/uploads/2015/02/fmradioMain.png)
+```mermaid
+graph LR
+    UI[FMRadioMain UI] -->|控制頻道/音量| Service[FMRadioService]
+    Service -->|AudioManager| HAL[Audio HAL / FM Tuner]
+    HAL -->|音訊硬體流| Headset[3.5mm 耳機天線 / 揚聲器]
+```
 
 ## 
 
@@ -34,7 +37,7 @@
 
 用於音量調整
 
-```
+```text
 setVolumeControlStream(AudioManager.STREAM_FM);
 ```
 
@@ -48,7 +51,7 @@ STREAM_FM IS A STREAM STRATGE  HAS 10 LEVEL VOLUME
 
 藉著幾行程式碼來取得手機螢幕的解析度，當中的關鍵為DisplayMetrics類別應用。
 
-```
+```java
 DisplayMetrics metrics = new DisplayMetrics();
 
 getWindowManager().getDefaultDisplay().getMetrics(metrics);
@@ -72,7 +75,7 @@ TextView1.setText("手機銀幕大小為 "+metrics.widthPixels+" X "+metrics.hei
 
 ****
 
-```
+```java
 @override
 
 public object onretainnonconfigurationinstance()
@@ -106,7 +109,7 @@ onRetainNonCongigurationInstance
 
 ## 2.some method
 
-```
+```java
 mLinearLayout = (LinearLayout) findViewById(R.id.layout_panel);
 if (mLinearLayout != null){
 mLinearLayout.setOnTouchListener(new OnTouchListener() {
@@ -135,7 +138,7 @@ mLinearLayout.setOnTouchListener(new OnTouchListener() {
 
 3.確認是否為AirPlaneMode()…必須搭配
 
-```
+```text
 isAirplaneModeEnabled（）…裡面實作
    Settings.System.getInt(context.getContentResolver(),
    Settings.System.AIRPLANE_MODE_ON) == 1;
@@ -161,7 +164,7 @@ isAirplaneModeEnabled（）…裡面實作
 
 創造選擇頻道的對話框
 
-```
+```java
 AlertDialog.Builder builder = new AlertDialog.Builder(this);
 
 builder.setTitle(this.getString(R.string.menu_set_frequency));
@@ -183,7 +186,7 @@ View layout = inflater.inflate(R.layout.value_picker,
 
 因此****
 
-```
+```text
 FmConfig fmConfig = FmSharedPreferences.getFMConfiguration()
 ```
 
@@ -193,7 +196,7 @@ FmConfig fmConfig = FmSharedPreferences.getFMConfiguration()
 
 還必須根據國籍調整
 
-```
+```text
 int countryCode = FmSharedPreferences.getCountry();
 ```
 
@@ -209,7 +212,7 @@ int countryCode = FmSharedPreferences.getCountry();
 
 利用
 
-```
+```text
 int countryCode = FmSharedPreferences.REGIONAL_BAND_AUTO;
 ```
 
@@ -223,7 +226,7 @@ int countryCode = FmSharedPreferences.REGIONAL_BAND_AUTO;
 
 ### **createProgressDialog()**
 
-```
+```text
 boolean bSearchActive = isSeekActive() || isScanActive() ||isSearchActive();
 ```
 
@@ -261,7 +264,7 @@ enableRadioOnOffUI(false);
 
 並不支援同時有fm and hdmi
 
-```
+```text
 if (isHdmiOn()) {
 
     showDialog(DIALOG_CMD_FAILED_HDMI_ON);
@@ -278,7 +281,7 @@ if (isHdmiOn()) {
 
 **** ****
 
-```
+```java
 private boolean isHdmiOn() {
 // HDMI and FM concurrecny is not supported.
 
@@ -300,7 +303,7 @@ return false;
 
 ### bar頻道響應
 
-```
+```java
 private View.OnTouchListener mShiftFineTuneFigureListener = new View.OnTouchListener() {
 
 @Override
@@ -320,7 +323,7 @@ public boolean onTouch(View v, MotionEvent event) {
 
 ### **** Handler Control****
 
-```
+```java
 private Handler mEnableRadioHandler = new Handler();
 
 private Handler mDisableRadioHandler = new Handler();
@@ -336,7 +339,7 @@ private Runnable mEnableRadioTask = new Runnable() {
 
 ### Search Progress control
 
-```
+```java
 private void resetSearchProgress() {
 
 private void updateSearchProgress() {
@@ -358,7 +361,7 @@ search 結束後 發出END_PROGRESS_TXT
 
 ### **** First Run Something****
 
-```
+```java
 private void FirstRunSeekNextStation() {
 private void updateFirstRunSearchProgress() {
 ```
@@ -383,7 +386,7 @@ private void updateFirstRunSearchProgress() {
 
 ### UI Update
 
-```
+```java
 private void updateStationInfoToUI() {
 private void updateFineTuneUI() {
 ```
@@ -396,7 +399,7 @@ private void updateFineTuneUI() {
 
 ### SeekSomething
 
-```
+```java
 private void SeekPreviousStation() {
 
 private void SeekNextStation() {
@@ -414,7 +417,7 @@ Seek基本上就是移動到下一個具有效力的電台
 
 ************************************
 
-```
+```java
 private static final int UPDATE_PROGRESS_TXT_1 = 1;   //three type for scanning anim
 
     private static final int UPDATE_PROGRESS_TXT_2 = 2;
@@ -448,7 +451,7 @@ mSearchProgressHandler.**removeMessages**
 
 ### **History Station**
 
-```
+```java
 private void addHistoryStation(PresetStation station){
 
 follow tuneRadio();mSearchComplete;mUpdateStationInfo
@@ -492,7 +495,7 @@ mTunedStation並沒有被跟新成searchcomplete後的結果
 
 **** ****
 
-```
+```java
 private void tuneRadio(int frequency) {
 ```
 
@@ -520,6 +523,6 @@ private void tuneRadio(int frequency) {
 
  
 
-```
+```java
 public static boolean bindToService(Context context, ServiceConnection callback)
 ```
