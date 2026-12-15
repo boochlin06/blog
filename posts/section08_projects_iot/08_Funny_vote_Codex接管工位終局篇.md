@@ -213,3 +213,5 @@ fun VoteCircularProgress(progress: Float, modifier: Modifier = Modifier) {
 十年後再看這支老 App，這次是真的可以放心關上電腦了。
 
 這款 App，算是徹底做完了。
+
+（2026 年底更新：嘴上說做完關電腦，結果隔沒多久手又癢起來，拿本地 Room 版的 `modern-android` 切出去拔掉 Hilt 換 Koin 4、接 Kotzilla 還補了四層整合測試，續篇寫在這裡：[Funny vote APP – 才剛說收工又手癢：拔掉 Hilt 換 Koin 4、Kotzilla 與四層整合測試（九）](https://boochlin.com/?p=1684)。）
