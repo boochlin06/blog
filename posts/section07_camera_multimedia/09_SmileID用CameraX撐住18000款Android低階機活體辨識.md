@@ -1,4 +1,4 @@
-# 18,000 款 android 爛機也要跑活體辨識：看 SmileID 怎麼用 CameraX 把 OOM 跟畸變清掉
+# CameraX 跑在 1GB 爛機上：別再手寫 Build.MODEL 補丁跟賭 OOM 了
 
 > 原文網址：https://boochlin.com/?p=1719
 > 發布日期：2026-12-20

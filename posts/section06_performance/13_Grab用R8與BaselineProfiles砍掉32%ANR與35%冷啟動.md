@@ -1,4 +1,4 @@
-# 1,000 萬行老專案怎麼不靠重寫砍掉 32% ANR：看 Grab 用 R8 Full Mode 跟 Baseline Profiles 瘦身
+# proguard-android-optimize.txt 跟 R8 Full Mode 都不開，ANR 跟 APK 體積當然一路長
 
 > 原文網址：https://boochlin.com/?p=1720
 > 發布日期：2026-12-20
