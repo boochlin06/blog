@@ -1,4 +1,4 @@
-# Funny vote APP – 跟 Codex 協作收尾與 OWASP MASVS 資安檢修（八）
+# Funny Vote 改版雜記（八）：拉 Codex 一起收尾，順手把 OWASP MASVS 補到滿分
 
 > 原文網址：https://boochlin.com/?p=1315
 > 發布日期：2026-09-14
@@ -214,4 +214,4 @@ fun VoteCircularProgress(progress: Float, modifier: Modifier = Modifier) {
 
 這款 App，算是徹底做完了。
 
-（2026 年底更新：嘴上說做完關電腦，結果隔沒多久手又癢起來，拿本地 Room 版的 `modern-android` 切出去拔掉 Hilt 換 Koin 4、接 Kotzilla 還補了四層整合測試，續篇寫在這裡：[Funny vote APP – 才剛說收工又手癢：拔掉 Hilt 換 Koin 4、Kotzilla 與四層整合測試（九）](https://boochlin.com/?p=1684)。）
+（2026 年底更新：嘴上說做完關電腦，結果隔沒多久手又癢起來，拿本地 Room 版的 `modern-android` 切出去拔掉 Hilt 換 Koin 4、接 Kotzilla 還補了四層整合測試，續篇寫在這裡：[Funny Vote 改版雜記（九）：才說收工又手癢，拔掉 Hilt 換 Koin 4、Kotzilla 跟四層整合測試](https://boochlin.com/?p=1684)。）

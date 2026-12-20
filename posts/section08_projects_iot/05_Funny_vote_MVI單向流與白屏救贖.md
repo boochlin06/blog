@@ -1,4 +1,4 @@
-# Funny vote APP – 換上 MVI 單向流解掉下拉白屏雜記（五）
+# Funny Vote 改版雜記（五）：狀態互打受不了，乾脆改寫成 MVI 順便修白屏
 
 > 原文網址：https://boochlin.com/?p=1297
 > 發布日期：2026-09-14

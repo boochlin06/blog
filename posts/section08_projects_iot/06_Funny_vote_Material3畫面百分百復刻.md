@@ -1,4 +1,4 @@
-# Funny vote APP – 用 Material 3 把十年前的畫面全部補齊（六）
+# Funny Vote 改版雜記（六）：手癢把十年前的畫面照抄搬進 Material 3
 
 > 原文網址：https://boochlin.com/?p=1299
 > 發布日期：2026-09-14

@@ -1,4 +1,4 @@
-# Funny vote APP – 五美元主機關機後，用 Firebase 雲端換心雜記（七）
+# Funny Vote 改版雜記（七）：五美元主機早被刪了，改接 Firebase 撐場
 
 > 原文網址：https://boochlin.com/?p=1313
 > 發布日期：2026-09-14

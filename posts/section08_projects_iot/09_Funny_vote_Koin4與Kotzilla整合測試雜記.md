@@ -1,4 +1,4 @@
-# Funny vote APP – 才剛說收工又手癢：拔掉 Hilt 換 Koin 4、Kotzilla 與四層整合測試（九）
+# Funny Vote 改版雜記（九）：才說收工又手癢，拔掉 Hilt 換 Koin 4、Kotzilla 跟四層整合測試
 
 上一篇才剛說 [Funny Vote 徹底做完可以關電腦了](https://boochlin.com/?p=1315)，結果沒多久自己又手癢把這支老專案拉回來開刀。
 

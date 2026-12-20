@@ -1,4 +1,4 @@
-# Funny vote APP – MVP Kotlin 改版雜記（三）
+# Funny Vote 改版雜記（三）：從 Java 轉 Kotlin，結果 unit test 全紅
 
 > 原文網址：https://boochlin.com/?p=1284
 > 發布日期：2022-03-09

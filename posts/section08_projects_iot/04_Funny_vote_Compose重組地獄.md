@@ -1,4 +1,4 @@
-# Funny vote APP – 告別 XML 換上 Compose 與重組踩坑雜記（四）
+# Funny Vote 改版雜記（四）：把 XML 換成 Compose，順便踩了一輪重組坑
 
 > 原文網址：https://boochlin.com/?p=1288
 > 發布日期：2026-09-14
