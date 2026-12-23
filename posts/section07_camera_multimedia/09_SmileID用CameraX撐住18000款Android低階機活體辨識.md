@@ -127,9 +127,19 @@ SmileID 拉高目標解析度後，自拍跟活體擷取像素直接提升 4x，
 
 CameraX 比較值錢的其實不是 api 長得好看，是後面那兩層相容性工程。
 
-第一層是 Google 的 Camera and Media Test Lab，每天拿超過 190 款實體 android 機型矩陣自動跑測試（不同晶片、不同 OS 版本），有 lib regression 會先被擋下來，不會等使用者回報才發現。
+第一層是 Google 的 Camera and Media Test Lab。這間實體機房 2019 年從 52 款手機起跳，2022 年擴到 150 款（覆蓋超過 7.5 億的 28 天活躍裝置），現在已經有超過 190 款實體 android 機型每天自動輪跑測試。挑機也不是只收旗艦，是按活躍用戶數跟不同 SoC 晶片廠，一路從 Android 5.1 往上配。
 
-第二層是 `camera-camera2` 裡面的 quirk 機制，像是 `DeviceQuirks` 跟 `CameraQuirks`（在 `DeviceQuirksLoader.kt` 裡維護）。有些機器調曝光會直接失敗，有些機器在特定比例會把影像翻轉，這些已知坑 CameraX 偵測到型號就會自己把 workaround 掛進去，你的 sdk code 裡不用塞滿針對特定機器的醜 patch。
+裡面其實蠻硬派的 (老實說一般團隊根本養不起這種實體機房)。
+
+每款機型都關在自己的獨立控光箱裡，先把環境光這些干擾擋掉。箱內並排兩台同型號實機分別簡化前後鏡測試，裝在機械旋轉支架上切直向跟橫向。對面擺一張高解析標準測試圖卡，用來跑色彩準度、解析度、銳利度、動態範圍這些業界標準量測，圖卡上也特別放了人臉偵測用的測試元素。
+
+剛好就打在我們這篇最在意的地方。
+
+官方沒有把機房裡每支自動化腳本都公開出來，但我自己看，光是把 190 多款跨晶片、跨 OS 版本的實機每天對著標準圖卡翻直翻橫、同時測前後鏡與人臉偵測，很多 lib regression 就已經先在上版前被擋下來了，不會等到使用者客訴才發現。
+
+我自己看這兩層其實是綁在一起的。
+
+第二層是 `camera-camera2` 裡面的 quirk 機制，像是 `DeviceQuirks` 跟 `CameraQuirks`（在 `DeviceQuirksLoader.kt` 裡維護）。Google 會把手動測試、Test Lab 自動測試跟公開 Issue Tracker 收到的 bug 回報整理進去，像是有些機器調曝光會直接失敗、有些機器在特定比例會把影像翻轉，或是像 `OnePixelShiftQuirk` 處理 YUV 轉 RGB 偏掉一欄像素的狀況，CameraX 偵測到型號就會自己把 workaround 掛上去，你的 sdk code 裡不用塞滿針對特定機器的醜 patch。
 
 靠這樣，SmileID 撐住了 18,000+ 款 android 機型，累計處理超過 1.6 億（160 million+）次身份驗證。
 
@@ -155,3 +165,4 @@ android skills add camerax
 
 - [How SmileID Scaled Identity Verification to 18,000+ Android Device Types with CameraX](https://developer.android.com/blog/posts/smileid-camerax-android-identity-verification)
 - [CameraX Official Documentation](https://developer.android.com/media/camera/camerax)
+- [Better Device Compatibility with CameraX](https://android-developers.googleblog.com/2022/10/better-device-compatibility-with-camerax.html)
