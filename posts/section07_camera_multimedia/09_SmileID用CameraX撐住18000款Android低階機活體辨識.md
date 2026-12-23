@@ -1,4 +1,4 @@
-# CameraX 跑在 1GB 爛機上：別再手寫 Build.MODEL 補丁跟賭 OOM 了
+# 說真的 camerax 的一大價值就是，不用針對單一手機型號寫一堆 if (Build.MODEL == ...)
 
 > 原文網址：https://boochlin.com/?p=1719
 > 發布日期：2026-12-20
