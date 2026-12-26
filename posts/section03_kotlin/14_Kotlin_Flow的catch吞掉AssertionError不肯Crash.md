@@ -26,11 +26,11 @@
 
 Crashlytics 一片安靜。
 
-整個 app 帶著已經損毀的 state 繼續往下跑，甚至可能一路寫進本機資料庫或送回 server。
+壞掉的 state 沒被擋住，後面照樣繼續算、繼續存進本機資料庫或打給 server。
 
-比起直接當掉，這種安靜吞錯的狀況更難 debug，因為你連 log 裡出過事都看不出來。(這種回傳預設值的寫法最常掩蓋現場)
+這種錯最煩，log 裡啥都沒留，要 debug 的時候根本不知道從哪查起。(回傳預設值真的很常把現場蓋掉)
 
-同樣會被吞掉的還有 `TODO()` 丟出來的 `NotImplementedError`，甚至連 `OutOfMemoryError`、`StackOverflowError` 這類 JVM 層級的致命問題，在沒過濾的 `.catch {}` 面前全都會變成你的 fallback。
+漏刪的 `TODO()` 會丟 `NotImplementedError`，一樣被吃掉；`OutOfMemoryError`、`StackOverflowError` 碰到沒過濾的 `.catch {}`，也是直接變 fallback。
 
 ## Throwable 站在最頂端
 
@@ -44,7 +44,9 @@ public fun <T> Flow<T>.catch(
 
 它攔截的是 `Throwable`，不是 `Exception`。
 
-在 JVM 跟 Kotlin 的例外階層裡，`Throwable` 站在最頂端，往下才分成兩條路：一條是可恢復的操作失敗 `Exception`（像是 `IOException` 或連線逾時），另一條是代表程式邏輯崩壞或系統資源耗盡的 `Error`（例如 `AssertionError`、`NotImplementedError`、`OutOfMemoryError`、`StackOverflowError`）。
+在 JVM 上 `Throwable` 下面分成 `Exception` 跟 `Error`。
+
+`IOException` 或連線逾時這種屬於 `Exception`，重試或給預設值通常還救得回來；`AssertionError`、`OutOfMemoryError` 是 `Error`，程式都壞掉或記憶體見底了，照理講該直接停下來。
 
 寫一個沒過濾型別的 `.catch {}`，等於拿同一個籃子去接這兩條完全不同性質的路。
 
@@ -138,6 +140,39 @@ fun <T> Flow<T>.catchExceptions(
 
 差很多。
 
+## 順手掃了一輪自己的 FunnyVote，果然抓出三個現場
+
+寫完上面這些規則，我自己心虛去搜了一遍 `FunnyVote` 的 `koin-kotzilla-testing` branch，結果真的抓到三個很典型的問題。
+
+第一個在 `HomeViewModel.kt`。裡面的 `loadVotes()` 跟 `performSearch()` 都直接接裸的 `.catch { e -> ... }`，出事就把 `e.message` 塞進 `_uiState` 當提示訊息，要是哪天底層真的噴了 `AssertionError` 或 `OutOfMemoryError`，畫面上大概只會冒出一條看起來很無辜的錯誤字樣。
+
+第二個在 `VoteDetailViewModel.kt`，這個最真實。以前的自己其實記得在 `loadVoteDetail()` 裡補過一行 `if (e is CancellationException) throw e`，當時肯定覺得有擋好就沒事了，結果根本漏掉 `Error`，`AssertionError` 照樣會被當成普通失敗塞進 `errorMessage`。(以為防住了，結果只防一半)
+
+第三個在 `VoteRepository.kt`。`addNewOption()`、`submitVote()`、`createNewVote()` 三個 `suspend` function 都用 `runCatching { ... }` 包 Room DAO 寫入。這寫法更慘，畫面退出讓 `viewModelScope` 取消的時候，連 `CancellationException` 都被包進 `Result.failure`，呼叫端接著照跑 `.onFailure` 跳 Snackbar。
+
+後來乾脆在 `util/CoroutineExceptionExtensions.kt` 把工具抽齊，順手把 `catchTyped` 的型別上限再收緊成 `reified E : Exception` 並多擋一層 `CancellationException`，ViewModel 那三條 flow 全改呼叫 `.catchExceptions`，Repository 那三個寫入就換成下面這支 `runSuspendCatching`：
+
+```kotlin
+inline fun <R> runSuspendCatching(block: () -> R): Result<R> {
+    return try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+}
+```
+
+寫完又補了 `CoroutineExceptionExtensionsTest`、`VoteRepositoryTest`，還有兩個 ViewModel 的 `AssertionError` test。
+
+有個小踩坑順便記一下。
+
+測 `viewModelScope.launch` 噴出的 `AssertionError` 時，在 JVM 上靠 `Thread.uncaughtExceptionHandler` 是接不到的，因為 `kotlinx-coroutines-test` 會自己註冊 `ExceptionCollector` 先收走，改用 `assertThrows(AssertionError::class.java) { runTest { ... } }` 才抓得到而且不會害下一條 test 炸 `UncaughtExceptionsBeforeTest`。
+
+最後在本地跑 `./gradlew testDebugUnitTest`，57 個 test 全部綠燈過關，修完已經推回 `koin-kotzilla-testing` branch 的 commit `8a449a2`。
+
 ## 參考資料
 
 - [My Kotlin Flow Refused to Crash, and That's the Bug (Chetan Garg)](https://chetan-garg36.medium.com/my-kotlin-flow-refused-to-crash-and-thats-the-bug-a6e8ace86845)
+- [FunnyVote (koin-kotzilla-testing branch)](https://github.com/boochlin06/FunnyVote/tree/koin-kotzilla-testing)
