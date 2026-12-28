@@ -1,7 +1,7 @@
 # handle all repostiory operation  that out of Composable/ViewModel scope
 
 > 原文網址：https://boochlin.com/?p=783
-> 發布日期：2025-07-21
+> 發布日期：2023-10-14
 > 文章編號：783
 
 ---

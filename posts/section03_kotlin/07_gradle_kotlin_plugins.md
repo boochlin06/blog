@@ -1,7 +1,7 @@
 # id(“org.kotlin.xxxx”) version “2.1.0” apply false  這不要你還特地寫上去啊？.
 
 > 原文網址：https://boochlin.com/?p=632
-> 發布日期：2025-02-14
+> 發布日期：2024-11-23
 > 文章編號：632
 
 ---

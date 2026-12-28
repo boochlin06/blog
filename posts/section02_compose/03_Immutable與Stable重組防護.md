@@ -1,7 +1,7 @@
 # @Immutable @Stable 如果 immutableList 內包含 list ．這樣會造成 recomposition 嗎？
 
 > 原文網址：https://boochlin.com/?p=820
-> 發布日期：2025-08-05
+> 發布日期：2025-01-19
 > 文章編號：820
 
 ---

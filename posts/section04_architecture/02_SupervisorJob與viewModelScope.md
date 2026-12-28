@@ -1,7 +1,7 @@
 # SupervisorJob 不就是 viewModelScope嗎？
 
 > 原文網址：https://boochlin.com/?p=672
-> 發布日期：2025-07-14
+> 發布日期：2023-02-11
 > 文章編號：672
 
 ---

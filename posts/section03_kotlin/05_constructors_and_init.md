@@ -1,7 +1,7 @@
 # Difference between constructors and init in kotlin
 
 > 原文網址：https://boochlin.com/?p=765
-> 發布日期：2025-07-17
+> 發布日期：2022-05-18
 > 文章編號：765
 
 ---

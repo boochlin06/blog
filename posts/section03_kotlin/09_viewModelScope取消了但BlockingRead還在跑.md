@@ -1,7 +1,7 @@
 # viewModelScope 取消了，為什麼你的 Blocking Read 還在跑
 
 > 原文網址：https://boochlin.com/?p=1659
-> 發布日期：2026-12-15
+> 發布日期：2026-12-03
 > 文章編號：1659
 
 ---

@@ -1,7 +1,7 @@
 # Kotlin Flow 的 .catch 全部照接，連 AssertionError 也吞掉不肯 crash
 
 > 原文網址：https://boochlin.com/?p=1731
-> 發布日期：2026-12-27
+> 發布日期：2026-12-19
 > 文章編號：1731
 
 ![Refused to Crash — Kotlin Flow catch Throwable Trap Cover](../../assets/images/kotlin_flow_catch_bug_cover.webp)

@@ -1,7 +1,7 @@
 # 麻煩 ViewModelProvider.Factory 你了，因為系統不讓我直接 new 一個 ViewModel
 
 > 原文網址：https://boochlin.com/?p=636
-> 發布日期：2025-07-14
+> 發布日期：2022-11-26
 > 文章編號：636
 
 ---

@@ -1,7 +1,7 @@
 # Android 爛裝置想跑人臉辨識9 – 兄弟齊心，軟硬兼施：ARM Compute Library (ACL)
 
 > 原文網址：https://boochlin.com/?p=943
-> 發布日期：2026-07-24
+> 發布日期：2025-11-09
 > 文章編號：943
 
 ---

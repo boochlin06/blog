@@ -1,7 +1,7 @@
 # CreationExtras.inventoryApplication() 這有點跳：解密 ViewModel 依賴注入的演進與解耦邊界
 
 > 原文網址：https://boochlin.com/?p=641
-> 發布日期：2025-09-14
+> 發布日期：2023-06-22
 > 文章編號：641
 
 ---

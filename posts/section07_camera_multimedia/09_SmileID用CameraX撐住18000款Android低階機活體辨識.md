@@ -1,7 +1,7 @@
 # 說真的 camerax 的一大價值就是，不用針對單一手機型號寫一堆 if (Build.MODEL == ...)
 
 > 原文網址：https://boochlin.com/?p=1719
-> 發布日期：2026-12-20
+> 發布日期：2026-12-11
 > 文章編號：1719
 
 ![18,000 Phones, Zero OOM — CameraX 封面](../../assets/images/smileid_camerax_cover.webp)

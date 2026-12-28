@@ -1,7 +1,7 @@
 # Modifier 效能 Draw 啥比較好：drawBehind , drawWithContent,drawWithCache
 
 > 原文網址：https://boochlin.com/?p=653
-> 發布日期：2025-03-17
+> 發布日期：2024-08-24
 > 文章編號：653
 
 ---

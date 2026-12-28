@@ -1,7 +1,7 @@
 # 用 Compose 寫客製 Android Launcher 其實沒多神秘：四個設定跟幾個玩具範例常漏的坑
 
 > 原文網址：https://boochlin.com/?p=1746
-> 發布日期：2026-12-27
+> 發布日期：2026-12-24
 > 文章編號：1746
 
 ![CUSTOM LAUNCHER — COMPOSE HOME SCREEN](../../assets/images/custom_android_launcher_cover.webp)

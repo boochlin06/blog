@@ -1,7 +1,7 @@
 # Compose 三階段渲染管線：從單趟測量到 Intrinsic Measurements 尺寸查詢
 
 > 原文網址：https://boochlin.com/?p=650
-> 發布日期：2025-10-14
+> 發布日期：2024-10-26
 > 文章編號：650
 
 ---

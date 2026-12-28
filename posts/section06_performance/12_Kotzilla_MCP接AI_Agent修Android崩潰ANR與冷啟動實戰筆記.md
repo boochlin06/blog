@@ -1,7 +1,7 @@
 # Kotzilla 接 MCP 讓 AI Agent 修 Android 崩潰、ANR 跟冷啟動實戰筆記
 
 > 原文網址：https://boochlin.com/?p=1680
-> 發布日期：2026-12-15
+> 發布日期：2026-12-05
 > 文章編號：1680
 
 ---

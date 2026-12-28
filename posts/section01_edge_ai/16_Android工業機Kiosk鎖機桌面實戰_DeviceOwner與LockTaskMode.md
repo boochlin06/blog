@@ -1,7 +1,7 @@
 # Android 工業機與門禁機怎麼鎖成 Kiosk 桌面：Device Owner、LockTaskMode 跟工程維護後門
 
 > 原文網址：https://boochlin.com/?p=1750
-> 發布日期：2026-12-27
+> 發布日期：2026-12-25
 > 文章編號：1750
 
 ![LOCKED IN KIOSK — NO ESCAPE](../../assets/images/android_kiosk_lock_task_cover.webp)

@@ -1,7 +1,7 @@
 # Communicate with fragments
 
 > 原文網址：https://boochlin.com/?p=772
-> 發布日期：2025-08-21
+> 發布日期：2022-01-21
 > 文章編號：772
 
 ---

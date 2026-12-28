@@ -1,7 +1,7 @@
 # Kotlin 配 AI Agent 寫案子：編譯器擋一半，剩下還是得自己看
 
 > 原文網址：https://boochlin.com/?p=1725
-> 發布日期：2026-12-27
+> 發布日期：2026-12-15
 > 文章編號：1725
 
 ![Compiler Gate — Kotlin + AI Agents Survey Cover](../../assets/images/kotlin_ai_agent_cover.webp)

@@ -1,7 +1,7 @@
 # 翻開以前寫的 2GB 門禁機專案做體檢：finalize() 裡寫 Thread.join()，每幀還在狂 new 6MB 陣列
 
 > 原文網址：https://boochlin.com/?p=1743
-> 發布日期：2026-12-27
+> 發布日期：2026-12-22
 > 文章編號：1743
 
 ![184 MB/S CHURN — 2GB EDGE AUDIT](../../assets/images/edge_camera_memory_audit_cover.webp)

@@ -1,7 +1,7 @@
 # Jetpack Compose: 何時該用 derivedStateOf？
 
 > 原文網址：https://boochlin.com/?p=713
-> 發布日期：2025-07-17
+> 發布日期：2024-05-25
 > 文章編號：713
 
 ---

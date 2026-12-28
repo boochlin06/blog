@@ -1,7 +1,7 @@
 # viewModelScope vs rememberCoroutineScope 其實沒啥好 versus ，就是 SOC 職責分離
 
 > 原文網址：https://boochlin.com/?p=634
-> 發布日期：2025-07-15
+> 發布日期：2023-12-09
 > 文章編號：634
 
 ---

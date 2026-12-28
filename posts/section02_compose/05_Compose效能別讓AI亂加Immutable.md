@@ -1,7 +1,7 @@
 # Compose 120Hz 只有 8.3ms：別讓 AI 亂灑 @Immutable，先抓 backwards write
 
 > 原文網址：https://boochlin.com/?p=1728
-> 發布日期：2026-12-27
+> 發布日期：2026-12-17
 > 文章編號：1728
 
 ![8.3ms or Jank — Compose Performance Skill Cover](../../assets/images/compose_perf_skill_cover.webp)

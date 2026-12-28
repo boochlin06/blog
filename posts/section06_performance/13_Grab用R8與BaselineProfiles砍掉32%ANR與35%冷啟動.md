@@ -1,7 +1,7 @@
 # proguard-android-optimize.txt 跟 R8 Full Mode 都不開，ANR 跟 APK 體積當然一路長
 
 > 原文網址：https://boochlin.com/?p=1720
-> 發布日期：2026-12-20
+> 發布日期：2026-11-11
 > 文章編號：1720
 
 ![10M Lines, -32% ANRs — R8 Full Mode and Baseline Profiles 封面](../../assets/images/grab_r8_pgo_cover.webp)

@@ -1,7 +1,7 @@
 # Android 18 不再吃 heaptargetutilization：Time-based GC 怎麼算，順便拿自己舊專案掃了一輪
 
 > 原文網址：https://boochlin.com/?p=1736
-> 發布日期：2026-12-27
+> 發布日期：2026-12-21
 > 文章編號：1736
 
 ![TIME-BASED GC — NO MORE HEAP KNOBS](../../assets/images/time_based_gc_cover.webp)
