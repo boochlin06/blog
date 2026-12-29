@@ -146,6 +146,6 @@ ART 會看條件挑 Young GC 或 Full GC，新制的選法我自己蠻喜歡的�
 - [V8 Blog: Idle-Time Garbage-Collection Scheduling](https://v8.dev/blog/free-garbage-collection)
 - [V8 Blog: High-performance garbage collection for C++ (Oilpan)](https://v8.dev/blog/high-performance-cpp-gc)
 - [OpenJDK JEP 546: Adaptive Heap Sizing for ZGC](https://openjdk.org/jeps/546)
-- [OpenJDK G1 Adaptive Heap Sizing (JDK-8359211)](https://bugs.openjdk.org/browse/JDK-8359211)
+- [OpenJDK G1 Automatic Heap Sizing (JDK-8359211)](https://bugs.openjdk.org/browse/JDK-8359211)
 - [Android 18 Time-based GC（中）：App 與 JNI 遷移排雷手冊，從 Compose 隱形配置到 2GB 門禁機 184 MiB/s 體檢](https://boochlin.com/?p=1743)
 - [Android 爛裝置想跑人臉辨識 番外二 – Time-based GC 廢掉四顆舊參數之後，2GB 門禁機要怎麼重調才更耐操](https://boochlin.com/?p=1770)

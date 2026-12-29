@@ -243,7 +243,7 @@ public void release() {
 
 ### 四、另外幾個順手熱點
 
-環境光判斷 `shouldTurnOnLight` 每跑一次就 `new short[ir.length / 2]` 配 `ByteBuffer.wrap(ir)`，`640x480` 16-bit 單次 **`600 KiB`**，30fps 等於 **`17.6 MiB/s`**；原碼明確是 little-endian 無號值，迴圈改 `i += 2`（防奇數長度 `i + 1 < ir.length`）直接 `(ir[i] & 0xff) | ((ir[i + 1] & 0xff) << 8)` 原地算，配置直接歸零（註：這段屬未呼叫遺留碼，線上目前改走 `shouldTurnOnLightMk1()`）。
+環境光判斷 `shouldTurnOnLight` 每跑一次就 `new short[ir.length / 2]` 配 `ByteBuffer.wrap(ir)`，`640x480` 16-bit 單次 **`600 KiB`**，30fps 等於 **`17.6 MiB/s`**；原始碼明確是 little-endian 無號值，迴圈改 `i += 2`（防奇數長度 `i + 1 < ir.length`）直接 `(ir[i] & 0xff) | ((ir[i + 1] & 0xff) << 8)` 原地算，配置直接歸零（註：這段屬未呼叫遺留碼，線上目前改走 `shouldTurnOnLightMk1()`）。
 
 `Nv21Converter.yuvImage2Bitmap()` 把 NV21 壓品質 `100` JPEG 再 `decodeByteArray` 解回 `ARGB_8888`，還殘留一段沒用到的 `inJustDecodeBounds` 死變數（目前也已無內部呼叫端）；有 OpenCV 就直接用預配置 NV21 `Mat`（高度 `height + height / 2`、需偶數高）做 `COLOR_YUV2RGBA_NV21` 省掉整套編解碼。
 
