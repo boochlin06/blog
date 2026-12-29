@@ -39,7 +39,7 @@ dalvik.vm.heaptargetutilization=0.7
 
 切到 time-based GC 之後，上面那六行直接死掉四行。
 
-`heaptargetutilization`、`heapminfree`、`heapmaxfree`、`heapstartsize` 全部失效，只剩 `heapgrowthlimit` 跟 `heapsize` 兩條硬護欄還活著。
+`heaptargetutilization`、`heapminfree`、`heapmaxfree` 全部退場，只剩 `heapgrowthlimit` 跟 `heapsize` 兩條硬護欄還活著（`heapstartsize` 照官方 Android 18 目標也不再需要特例，不過截至 AOSP 17 `r2` 首次 GC 完成前仍會先跑一次 `heapstartsize` 排程，收完第一輪才正式切換）。
 
 其實回頭用舊制公式驗算一下，我也沒什麼好捨不得的。
 
@@ -49,7 +49,7 @@ dalvik.vm.heaptargetutilization=0.7
 
 但這台機在第 2、4 篇開了 `ro.config.low_ram=true`。
 
-AOSP `runtime.cc` 的 `is_low_memory_mode_` 沒另設倍率時會強壓回 `1.0f`，所以 GC 補篇（`#933`）才會印出 `11% free, 21MB/23MB`（`15 + 8`），第 5 篇也只停在 `67MB/75MB` 沒飆破百 MB。
+AOSP `runtime.cc` 的 `is_low_memory_mode_` 沒另設倍率時會強壓回 `1.0f`，不會乘 3 倍。而且 ART 永遠先跑 `GrowForUtilization()` 再呼叫 `LogGC()`，log 的 `A/B` 代表回收後存活 `A` 跟更新後門檻 `B`；所以第 5 篇調參前那行 `67MB/75MB`（`+8MB`），就是原廠 2GB 預設 `heapmaxfree=8m` 乘 `1.0f` 的結果，就算後來拉到 `16m` 也只到 `67MB/83MB`，遠低於 3 倍機子的 `115MB`。
 
 說穿了，我以前調的那顆 `0.7` 大半輩子根本沒上班。
 
@@ -57,7 +57,7 @@ AOSP `runtime.cc` 的 `is_low_memory_mode_` 沒另設倍率時會強壓回 `1.0f
 
 新制門檻面積固定等於 `0.5 × cpu_cost × M`。穩態配置速率 `R` 下走三角形面積，回收間隔 `Δt = √(cpu_cost × M / R)`、容忍垃圾量 `ΔB = √(cpu_cost × M × R)`；但若短爆發（`t_burst ≪ t_idle`）配完 `B` 大小就停手待機，面積改按矩形 `B × t_idle` 平推累積，沒有那個 `0.5` 係數，因此 `t_idle = threshold / B`（若爆發期較長，分子還得先扣掉爆發階段預先累積的面積）。
 
-底下拿系列數字代進去。`M` 用 ART 看得到的整機總量 `1,864.4 MiB`；Full／CC GC 先借第 5 篇 log 的 `400ms`（注意這是 wall-clock，不等於公式要的 `cpu_cost_of_gc`：`ParallelGCThreads` 多核並行時加總 CPU 時間可能高於 wall-clock，`nice +4` 被搶占時又會低於它，這裡只當單一代理值，真校正得看 Perfetto GC 執行緒 CPU 時間）；Young GC 舊機沒實測過，先抓 `40ms`（`0.04s`）對照。
+底下拿系列數字代進去。`M` 用 ART 看得到的整機總量 `1,864.4 MiB`；Full／CC GC 先借第 5 篇 log 的 `400ms`（AOSP 17 `r2` 實作 `CLOCK_THREAD_CPUTIME_ID` 只量單一 GC 執行緒 CPU 時間，物理上恆小於等於 wall-clock，加上 `HeapTaskDaemon` 跑在 `nice +4` 易被搶占通常還更短；這裡先當保守上界代理，實機得看 Perfetto）；Young GC 舊機沒實測過，先抓 `40ms`（`0.04s`）對照。
 
 以下「回收 `ΔB`」與「`Δt`」皆為官方公式推演值：
 
@@ -75,7 +75,7 @@ AOSP `runtime.cc` 的 `is_low_memory_mode_` 沒另設倍率時會強壓回 `1.0f
 
 如果 code 還是每幀狂 new `61.5 MiB/s` 到 `90 MiB/s`，弱 A53 上單次 Full GC 要吃 `400ms`，ART 為了省 cpu 反而會一路把垃圾門檻推到 `214 MiB`～`259 MiB`。
 
-直接撞穿 `128m`／`160m` 的 `heapgrowthlimit` 硬牆，現場卡死或 OOM。
+直接撞上 `128m`／`160m` 的 `heapgrowthlimit` 硬牆（雖說 AOSP 17 `r2` 已有 `ProactiveGcRequested` 跟 `concurrent_start_bytes_` 提前拉併發 GC，但在弱 A53 狂配下還是很容易被超車），先阻塞跑 STW `kGcCauseForAlloc`，清完後 live heap 還塞不下上限才會真的 OOM。
 
 要是 manifest 還掛著 `android:largeHeap="true"`（`256m`），它就真的敢一路吃掉扣除釘死空間後超過三成（`256 / 800 = 32%`）的可周轉 ram，順手把整台機器送給 LMKD。
 
@@ -101,7 +101,7 @@ ART 以為你在開 2GB 小轎車，其實後車廂早就鎖死一噸的相機�
 
 第二個是 native 門檻通知的盲區。
 
-ART 這裡其實看雙進度：`mallinfo()` 抓到的系統 `malloc`/`new` 淨增量，加上 `NativeAllocationRegistry` 或 `VMRuntime.registerNativeAllocation` 顯式註冊的位元組數；而且**只有在收到這類 native 通知時**才會把 native 進度併進門檻檢查。純靠時間流逝、一般 Java 配置，或是 C++ 層繞過 `malloc` 走 `mmap`／ION 卻沒向 ART 註冊的緩衝區，永遠不會觸發 native GC。
+ART 其實維護兩條時間積分進度（Java 與 Native 各自的 `threshold progress`）；其中 Native 位元組總量來自 `mallinfo().uordblks` 加 `native_bytes_registered_`（`NativeAllocationRegistry.createMalloced` 走 `mallinfo` 不重複寫入註冊量）。而且**只有在收到 native 通知時**才會把兩條進度加起來檢查；純時間流逝、一般 Java 配置，或 C++ 繞過 `malloc` 走 `mmap`／ION 沒註冊的緩衝區，永遠不會叫起 native GC。
 
 翻譯成門禁機現場就是：最後一個員工刷完臉走掉，某個 Java wrapper 身上還掛著沒註冊或沒釋放的 C++／ION buffer，就算門口待機十小時，pure time triggering 也不會幫你把這塊 native 垃圾踢出去。
 
@@ -121,7 +121,7 @@ ART 這裡其實看雙進度：`mallinfo()` 抓到的系統 `malloc`/`new` 淨�
 
 所以 kernel 參數不用再越壓越緊。
 
-ZRAM 維持第 3 篇設好的 `256MB LZ4`、`page-cluster=0` 與 `swappiness=60`（視負載往 `40`～`60` 微調即可）；LMKD 也不必再去動本來就是 AOSP `low_ram` 預設值的 `ro.lmk.psi_partial_stall_ms=200`／`psi_complete_stall_ms=700`，第 4 篇實際收緊的 `ro.lmk.low=900`、`ro.lmk.medium=500` 跟 `ro.lmk.kill_heaviest_task=true` 繼續守線就行。
+ZRAM 維持第 3 篇設好的 `256MB LZ4`、`page-cluster=0` 與 `swappiness=60`（視負載往 `40`～`60` 微調即可）。LMKD 這邊要注意一個版本斷層：Android 11～18 啟用 PSI 新策略（`use_new_strategy=true`，且 cgroup v2 `memory` 下舊策略直接不啟用）後，第 4 篇的 `ro.lmk.low=900` 跟 `ro.lmk.medium=500` **其實已經不再生效**；實際繼續守線的是 `ro.lmk.kill_heaviest_task=true` 跟 PSI 新參數（`psi_partial_stall_ms=200`／`psi_complete_stall_ms=700` 本來就是 `low_ram` 預設，另外像 `thrashing_limit`、`swap_free_low_percentage`、`lowmem_min_oom_score`）。
 
 少一次無謂換頁，弱 A53 就多一分喘息。
 
@@ -143,15 +143,13 @@ ZRAM 維持第 3 篇設好的 `256MB LZ4`、`page-cluster=0` 與 `swappiness=60`
 
 第三個如果真有全封閉 AOSP 改碼權限，我會考慮動兩個地方，但都得先踩穩現實邊界。
 
-一是把執行期被 ION／DMA-BUF 釘死、還留在 `MemTotal` 裡的不可周轉空間，從 ART `Heap` 計算基準的 `total_device_memory` 扣掉，讓公式真的對齊那 `~800 MiB` 可周轉水位，直接解掉 `2.33 倍` 失真。不過自 Android 12 起 ART 已包進 Project Mainline APEX（`com.android.art`），只要機器接了 GMS 或線上 Mainline 更新，本地 patch 就會被蓋掉，這招只適合完全封閉、自己簽章出 ROM 的工控機。
+一是處理那 `2.33 倍` 分母失真。自 Android 12 起 ART 已包進 Project Mainline APEX（`com.android.art`），改 C++ 扣掉 ION／DMA-BUF 只要接 GMS 更新就會被蓋掉。有趣的是 AOSP 17 `r2`（`AndroidRuntime.cpp` → `time_based_gc_trigger.cc`）其實留了一顆 `double` 內部屬性 `dalvik.vm.heap-memory-gc-cost-factor`（公式 `total_memory_kb / (2.0 * factor)`），設成 `2.33` 免改 C++ 就等價把分母縮回 `800 MiB`；但它是非公開屬性，不保證 Android 18 還留著，封閉 ROM 還是得靠 `heapgrowthlimit`/`heapsize` 硬護欄保底。
 
-二是配合第 9.1 篇的 4 核綁核（Core 0 給 UI／系統、Core 1 RGB、Core 2 ToF、Core 3 AI），把 GC 執行緒關進 Core 0。但實務有三個坑要先踩住：
+二是配合第 9.1 篇的 4 核綁核（Core 0 給 UI／系統、Core 1 RGB、Core 2 ToF、Core 3 AI），把 `HeapTaskDaemon`（`nice +4`）關進 Core 0。先講清楚：現代 CC 跟 CMC 回收器根本不用舊式 `Heap thread pool`（AOSP 17 `r2` 已拔掉建池，舊版池大小也是取 `max` 非相加），併發協助都落在 mutator 執行緒上（CC read-barrier／CMC userfaultfd）。真正要注意的是兩件事：
 
-只綁 `HeapTaskDaemon`（`nice +4`、prio `124`）會漏掉 ART 的 `Heap thread pool`（4 核預設 `ParallelGCThreads = N - 1 = 3` 條，外加 `ConcGCThreads`），得連池一起綁或降執行緒數。
+Android `libprocessgroup` 在生命週期切換會重置 `cpuset`，而且 cgroup v2 得掛 `threaded`／`cgroup.threads` 才能做執行緒級綁定（原生預設 `cpuset` 常仍掛在 v1）。
 
-Android `libprocessgroup` 會在生命週期切換時重置 `cpuset`，而且 cgroup v2 得掛 `threaded`／`cgroup.threads` 才能像 v1 `/tasks` 做執行緒級綁定。
-
-更別把 Core 0 擠到餓死，否則不只拉高 `cpu_cost_of_gc`，併發回收拖太慢還會被新配置超車，直接撞出 STW `kGcCauseForAlloc`。
+更別把 Core 0 擠到餓死，否則不只拉長 GC 耗時，回收追不上配置還會逼 mutator 一直踩 barrier slow path 甚至撞出 STW `kGcCauseForAlloc`。
 
 順帶一提，很多人看到 Marisa Kirisame 那組跨行程平方根 ROI，會手癢想把 `facegate` 拆成 UI 跟推論兩個行程。
 
@@ -165,7 +163,7 @@ Android `libprocessgroup` 會在生命週期切換時重置 `cpuset`，而且 cg
 
 這系列現場的板子大多還停在 Android 10～15，沒辦法直接吃新制，但我覺得有四件事現在就能抄來用（再次提醒，千萬別靠呼叫 `System.gc()` 偷吃步）。
 
-第一件是別再迷信 `heaptargetutilization=0.7`，舊機真正動得到的是 `heapminfree`、`heapmaxfree` 跟 `foreground-heap-growth-multiplier`；但注意只有 `low_ram=false` 或顯式覆寫該屬性才會乘 3 倍，否則 `ro.config.low_ram=true` 會把它鎖死在 1 倍。
+第一件是別再迷信 `heaptargetutilization=0.7`，舊機真正動得到的是 `heapminfree`、`heapmaxfree` 跟 `foreground-heap-growth-multiplier`（顯式覆寫倍率是 `覆寫值 + 1`，設 `2.0` 才是 3 倍；沒覆寫且開 `ro.config.low_ram=true` 就鎖死 1 倍）。
 
 第二件是在 app 層自己做輕量的「無人待機縮容」：連續 30～60 秒沒臉經過時，釋放非核心的 UI 縮圖、註冊預覽或重試暫存池（核心 3 槽鐵碗繼續留著不動），用應用層狀態機模擬 pure time triggering。
 
@@ -175,7 +173,7 @@ Android `libprocessgroup` 會在生命週期切換時重置 `cpuset`，而且 cg
 
 ## 真上 Android 17／18 板子之後，怎麼驗收才算過關
 
-官方目前只建議拿實體 Pixel 的 Android 17 或 Android 18 Beta 來測（Android 17 模擬器還沒打開這個開關）。等之後有新工控板能上機，我會盯四個指標：
+官方目前建議拿實體 Pixel 的 Android 17（Android 17 模擬器未開），或 Android 18 Beta 的實機或模擬器來測。等之後有新工控板能上機，我會盯四個指標：
 
 先開 Perfetto 勾 `dalvik` tag，確認 `HeapTaskDaemon` 裡的 `threshold check task` 有沒有在無人待機時準點跑起來，以及 `kGcCauseForNativeAlloc` 是不是大多落在 young GC。
 
@@ -188,11 +186,14 @@ Android `libprocessgroup` 會在生命週期切換時重置 `cpuset`，而且 cg
 ## 參考資料
 
 - [How it works: time-based garbage collection triggering (Android Developers Blog)](https://developer.android.com/blog/posts/time-based-garbage-collection-triggering)
+- [Android 爛裝置想跑人臉辨識0 – 到底有多爛？](https://boochlin.com/?p=401)
 - [Android 爛裝置想跑人臉辨識1 – 評估第一](https://boochlin.com/?p=461)
+- [Android 爛裝置想跑人臉辨識2 – 記憶體優化：無用系統服務徹底剔除](https://boochlin.com/?p=416)
 - [Android 爛裝置想跑人臉辨識3 – 系統優化：ZRAM, SWAP, KSM 擴張最大值](https://boochlin.com/?p=418)
 - [Android 爛裝置想跑人臉辨識4 – 記憶體控場師LMKD](https://boochlin.com/?p=431)
 - [Android 爛裝置想跑人臉辨識5 – GC 是唯一會關心你 OOM 的好人](https://boochlin.com/?p=453)
 - [Android 爛裝置想跑人臉辨識6 – 三路高頻影像流零複製：三倍蓋亞，趕快 GC](https://boochlin.com/?p=912)
+- [Android 爛裝置想跑人臉辨識 – GC Thrashing 思路補充](https://boochlin.com/?p=933)
 - [Android 爛裝置想跑人臉辨識 番外篇 – 從 50ms 到 3ms：ARM NEON、FastCV 與記憶體極限榨汁指南](https://boochlin.com/?p=1006)
 - [Android 18 不再吃 heaptargetutilization：Time-based GC 怎麼算，順便拿自己舊專案掃了一輪](https://boochlin.com/?p=1736)
 - [翻開以前寫的 2GB 門禁機專案做體檢：finalize() 裡寫 Thread.join()，每幀還在狂 new 6MB 陣列](https://boochlin.com/?p=1743)
