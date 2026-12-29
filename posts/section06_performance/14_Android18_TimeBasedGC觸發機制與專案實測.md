@@ -1,177 +1,151 @@
-# Android 18 不再吃 heaptargetutilization：Time-based GC 怎麼算，順便拿自己舊專案掃了一輪
+# Android 18 Time-based GC（上）：翻完 AOSP 17 r2 原始碼，把面積公式、Native 盲區跟跨 Runtime 權衡一次看透
 
 > 原文網址：https://boochlin.com/?p=1736
 > 發布日期：2026-12-21
 > 文章編號：1736
 
-![TIME-BASED GC — NO MORE HEAP KNOBS](../../assets/images/time_based_gc_cover.webp)
+![TIME OWNS THE HEAP.](../../assets/images/godfather_timebased_gc_part1_cover.webp)
 
-以前在 2GB ram 的 android 門禁機上跟 OOM 搏鬥時，我最不想碰的其實不是 JNI，是 `dalvik.vm.heap*` 那一排參數。
+> **Android 18 Time-based GC 三部曲**：上篇（原理與 AOSP 17 r2 原始碼）｜[中篇（App／JNI 遷移排雷）](https://boochlin.com/?p=1743)｜[下篇（2GB 爛裝置系統重調）](https://boochlin.com/?p=1770)
 
-改過一次就知道有多痛苦。
+這篇是我把 Android 17／18 新上線的 time-based garbage collection triggering 從官方部落格一路翻進 AOSP `android-17.0.0_r2` 原始碼後的完整筆記。
 
-以前舊制叫做 utilization-based GC triggering，ART 要猜啥時候該收垃圾，得同時看 `heaptargetutilization`、`heapminfree`、`heapmaxfree`、`heapstartsize`、`heapgrowthlimit`、`heapsize`，還要再加一個 `foreground-heap-growth-multiplier`。
+以前寫 2GB 門禁機，我最不想碰的其實不是 JNI，是 `dalvik.vm.heap*` 那一排彼此打架的參數。現在 Google 打算在 Android 18 預設全面換掉舊制，而且不管你的 `targetSdk` 設多少都會套用（Android 17 已經當作 OEM 選配放進 ART，Pixel 實機有開，模擬器還沒開）。
 
-重點是這些旋鈕彼此打架，還很反直覺。
+整組筆記我拆成三篇：這篇專打原理、AOSP 17 `r2` 原始碼跟跨 runtime 視野，不放專案抓 bug；[中篇](https://boochlin.com/?p=1743)寫 App／JNI 遷移手冊跟舊專案體檢修法；[下篇](https://boochlin.com/?p=1770)則拿這組公式代進 2GB 門禁機重算全層參數。
 
-舉個超容易踩坑的例子。
+![Android 17/18 Time-based GC — AOSP 17 r2 Internals](../../assets/images/timebased_gc_part1_aosp17r2_diagram.webp)
 
-大家常以為 `foreground-heap-growth-multiplier` 預設設成 `2`，前景就是乘以兩倍。實際上 ART 的算式是 `delta = delta * (1 + foreground-heap-growth-multiplier)`，設 `2` 是直接乘 `3` 倍。所以如果 `heapmaxfree` 設 `32m`，前景 app 實際容忍的不可達物件上限其實跑到 `96 MB`，原本設 `0.5` 的 `heaptargetutilization` 算下來也比較接近 30% 使用率，根本不是你想的那個一半。
+## 舊制七顆旋鈕的真實算式，跟兩個補不起來的盲點
 
-超容易誤會。
+以前那套叫 utilization-based GC triggering，ART 要猜啥時候收垃圾，得同時看七個參數：`heapsize`、`heapgrowthlimit`、`heapstartsize`、`heaptargetutilization`、`heapminfree`、`heapmaxfree` 跟 `foreground-heap-growth-multiplier`。
 
-更荒謬的是，在 2GB 跟 6GB 裝置的預設值下，`heaptargetutilization` 實際管得到的區間大概只佔 live heap 範圍的 10%，剩下時間幾乎都是 `heapminfree`（預設 2GB 是 512 KB、6GB 是 8 MB）跟 `heapmaxfree` 在硬控場。
+我自己每次打開 `device.mk` 看到這一排都覺得蠻頭痛。
 
-我自己以前調門禁機的時候，也是只能看著 log 慢慢試，沒辦法靠直覺猜到剛剛好。
+每次 GC 完，ART 都在跑這段算式決定下次門檻：
 
-## 舊制還有兩個先天盲點
+```text
+delta = bytes_allocated * (1.0 / heaptargetutilization - 1.0)
+delta = clamp(delta, heapminfree, heapmaxfree)
+if (foreground) delta = delta * (1 + foreground-heap-growth-multiplier)
+target_footprint = min(bytes_allocated + delta, growth_limit)
+```
 
-除了參數難調，舊的 utilization-based 策略還有兩個結構性的問題。
+這裡面藏了幾個很反直覺的坑。
 
-第一個是跨 process 的投資報酬率完全失衡。假設有兩個 app 同時在跑，一個是 live heap 很小、但配置速度超快的 app，它會一直跑 GC 卻只留一點點垃圾；另一個是 live heap 很大、但配置很慢的 app，它幾乎不怎麼 GC，卻長期佔著一大塊還沒收掉的死物件。
+大家常以為 `foreground-heap-growth-multiplier` 設成 `2` 是乘兩倍，其實它是乘 `1 + 2 = 3` 倍。所以 `heapmaxfree` 設 `32m` 的時候，前景實際放行的不可達物件上限跑到 `96 MB`；原本寫 `0.5` 的 `heaptargetutilization` 在 `live = 32 MB` 時使用率掉到 **`25%`**，就算 `live = 41 MB` 也才接近 `30%`。
 
-這就很怪。
+不過別忘了一個例外。
 
-同樣一份裝置記憶體，花一堆 cpu 去壓小其中一個、卻放任另一個佔滿空間，明顯不划算。
+翻 `runtime.cc` 的 `is_low_memory_mode_` 會看到：有開 `ro.config.low_ram=true` 而且沒顯式覆寫倍率的話，ART 會自己把前景倍數壓回 `1.0f`，不會幫你乘三倍。
 
-第二個是閒置 app 不會主動收垃圾。如果一個背景 service 突然處理完一波請求，分配了一堆暫時物件，結果剛好停在 `target_footprint` 下面一點點，舊制只會在下次 allocation 撞線時才啟動檢查，那堆死物件就會一直躺在那邊，直到下次又有請求進來才有機會被清掉。
+而且在 2GB 跟 6GB 預設值（`heapminfree` 分別是 `512 KB` 與 `8 MB`）底下，`heaptargetutilization` 實際管得到的 `live heap` 區間大約只佔 `heapgrowthlimit` 範圍的 10%（2GB 約 11.7%、6GB 約 9.4%），剩下時間幾乎都是 `minfree` 跟 `maxfree` 在硬控場。
 
-(早期不少人都會偷塞 `System.gc()` 想要手動叫醒它，說真的這種寫法幾乎都是幫倒忙。)
+老實說，這組預設表也拖蠻久沒動。AOSP 主線 `frameworks/native/build/` 裡的 `phone-xhdpi-2048-dalvik-heap.mk` 是 2012 年寫的，4GB 跟 6GB 直到 2019 年才補，之後停在 6GB（8GB／12GB／16GB 只有下游 ROM 自己補）。
 
-## Android 17 / 18 的 Time-based GC 怎麼算
+除了旋鈕難調，我自己在實機上最常撞到兩個先天盲點。
 
-![Utilization-Based vs. Time-Based GC (Android 18) comparison diagram](../../assets/images/time_based_gc_mechanism_diagram.webp)
+第一個是跨行程 ROI 完全失衡，小 live heap 但狂配物件的行程一直燒 cpu 卻只省一點點空間，大 live heap 但慢配置的行程反而長期抱著一大塊垃圾不收；第二個是閒置 app 只要停在 `target_footprint` 下方一點點，沒有新配置就永遠不會收垃圾（早期一堆人只好偷塞 `System.gc()` 硬叫醒它，說真的這種做法反而拖垮效能）。
 
-所以 Google 在 ART 裡換了一套思路，叫做 time-based garbage collection triggering。
+## 翻進 AOSP 17 r2 原始碼：面積公式、排程跟版本邊界
 
-這套機制已經在 Android 17 加進 ART 當作 OEM 選配（Pixel 實機的 Android 17 有開，模擬器還沒開），計畫在 Android 18 預設全面開啟，而且不管你的 `targetSdk` 設多少都會套用。Android 17 以下的舊裝置不受影響。
-
-Pixel 跑 Android 17 Beta 的實測結果還蠻有感的：系統花在壓縮非活躍記憶體的 cpu 時間變少了，ram 比較小的裝置 LMK 殺 app 次數跟冷啟動次數也跟著下降，記憶體最吃緊的那批機器 UI 順暢度還有提升。
-
-怎麼做到的？
-
-參數直接砍到只剩 `heapsize` 跟 `heapgrowthlimit` 兩個上限（主要拿來防 memory leak 一路長到炸穿整台機器），剩下的全部交給時間跟配置量自己取得平衡。
-
-核心概念就一條等式：讓「GC 吃掉單顆 cpu 時間的比例」等於「不可達物件佔整機記憶體的比例」。
+所以 Google 把策略換成 time-based triggering，核心目標就一條等式：讓 GC 吃掉單顆 cpu 時間的比例，等於不可達物件佔整機記憶體的比例。
 
 ```text
 cpu_cost_of_gc / time_since_gc = bytes_allocated_since_gc / total_device_memory
 ```
 
-把這條式子想像成記憶體隨時間長高的一塊三角形面積。
-
-底是距離上次 GC 經過的時間 `time_since_gc`，高是這段期間新配置出來的空間 `bytes_allocated_since_gc`，面積就是 `0.5 * time_since_gc * bytes_allocated_since_gc`。只要整理一下上面那條等式，就會算出一個固定的門檻值：
+換個畫面看比較直觀。把兩次 GC 之間新增的不可達記憶體畫成曲線，只要面積撞到固定門檻就開收：
 
 ```text
 threshold = 0.5 * cpu_cost_of_gc * total_device_memory
 ```
 
-拿官方這組數字自己驗算一下最直觀。如果一次 GC 大概吃 `200 ms` cpu、每 `30` 秒跑一次，算下來約佔單顆 cpu 的 `0.67%`；同時如果這台 `8 GB` 裝置的 app live heap 是 `100 MB`、max heap 是 `160 MB`，那多出來的 `60 MB` 死物件就佔了整機記憶體的 `0.73%`。這時 `0.67%` 略小於 `0.73%`，time-based triggering 就會把回收時機稍微往前拉一點，讓兩邊平衡在大約 `0.7%` cpu 跟 `0.7%` 記憶體附近。
+拿官方那組數字驗算一下就懂：一次 GC 吃 `200 ms` cpu、每 `30` 秒跑一次，約佔單顆 cpu 的 `0.67%`；一台 `8 GiB` 裝置 live heap `100 MiB`、max heap `160 MiB`，那 `60 MiB` 死物件佔整機 `0.73%`。
 
-這樣有個很大的好處，它其實吃進了瀏覽器研究（Marisa Kirisame 等人）推導出來的 square-root heap limit 概念。未來手機 cpu 變快、ram 變大，ART 會自己跟著縮放，OEM 不用每隔兩年又重調一組神奇數字，也不需要特別幫冷啟動第一次 GC 寫特例。
+`0.67%` 略小於 `0.73%`。
 
-那如果 app 突然停下來不動了呢？
+新制就會把回收往前拉，平衡在大約 `0.7%` cpu 跟 `0.7%` 記憶體。
 
-這就是 pure time triggering 的場。ART 會在 `HeapTaskDaemon` 裡掛一個 `threshold check task`（在 Perfetto 打開 `dalvik` tag 就能直接看到）。如果一直沒新配置，時間到了門檻線自己往下降，還是會把 GC 叫起來，不會再像以前那樣把一堆垃圾抱到天荒地老。
+我自己翻完 `android-17.0.0_r2` 的 `runtime/gc/time_based_gc_trigger.cc` 跟 `heap.cc`，有五個官方沒寫死、但實戰超容易誤判的細節。
 
-而且為了避免每次 allocation 都搶鎖去重排這個 task，ART 會故意先把檢查點排得比實際時間早一點；等 task 跑起來發現沒啥新配置，再把自己往後推到準確時間就好。
+第一個是**三角跟矩形要分開算**。
 
-很聰明。
+如果 app 以固定速率 `R` 持續配置，面積是三角形 `0.5 * R * t^2`，解出來 `Δt = √(cpu_cost * M / R)`、`ΔB = √(cpu_cost * M * R)`；但如果是短爆發配完 `B` 大小就停手待機，面積改按矩形 `B * t_idle` 平推，沒有那個 `0.5` 係數，純待機等待秒數是 `t_idle = threshold / B`（如果爆發期本身拉很長，分子還得先扣掉爆發階段預先累積的面積）。
 
-## 我最在意的那一塊：Native allocation 也能跑 young GC 了
+第二個是**總記憶體分母怎麼抓**。
 
-以前做 2GB 門禁機專案時，我補寫過一篇聊 GC thrashing 跟 `NativeAllocationRegistry`／`finalize()` 的筆記（文末有連結），那時候最煩的就是 Java wrapper 綁著一堆 C++ native 記憶體，一超標就逼 ART 跳出來做回收。
+`TimeBasedGcTrigger::GetTotalMemoryKb()` 透過 `sysconf(_SC_PHYS_PAGES)` 搭 `_SC_PAGESIZE` 取得總實體記憶體頁數（等價 `sysinfo`／`MemTotal`），只扣除開機 Bootloader／Modem 等靜態保留區，不管執行期被 ION／DMA-BUF 鎖死的頁面。
 
-在舊制裡，只要是因為 native allocation 引起的回收，ART 幾乎是一律給你跑 full GC，掃完整個 java heap。
+在 `time_based_gc_triggering_via_integral` 路徑下，門檻係數寫成 `total_memory_kb / (2.0 * memory_gc_cost_factor)`。我翻 `AndroidRuntime.cpp` 還順便看到 `dalvik.vm.heap-memory-gc-cost-factor` 這顆 `double` 內部屬性（範圍 `0.1`～`100.0`，預設 `1.0`），我在下篇就是靠它對沖 2GB 門禁機的 DMA 分母失真。
 
-換成 time-based triggering 之後，ART（`art/runtime/native_gc_triggering.md`）會分開追蹤 managed heap 跟 native heap 的門檻進度。等到下次有被註冊的 native allocation 進來通知 ART，只要兩邊進度加起來超過門檻就會開始回收（平常純粹配置一般 Java 物件或純時間到達時，不會把 native 進度算進去）。
+第三個是 **`cpu_cost_of_gc` 到底量哪一條執行緒**。
 
-這改動蠻大的。
+`heap.cc` 呼叫 `GetThreadCpuTimeNs()`，底層走 `clock_gettime(CLOCK_THREAD_CPUTIME_ID)`，量的是單一 GC 執行緒的 cpu 時間，物理上恆小於等於 wall-clock。現代 CC 跟 CMC 回收器也已經不用舊式 `Heap thread pool`（AOSP 17 `r2` 的 `runtime.cc` 連建池呼叫都拿掉了），背景回收主體就靠 `HeapTaskDaemon`（`nice +4`），併發協助都落在 mutator 執行緒上。
 
-更棒的是，現在連 native allocation 引起的 GC 都可以挑 throughput 比較高的 young collection 來跑，不用每次都把整個 heap 重掃一遍。只要 young GC 還算快、收得夠乾淨，ART 就會優先選它，壓不住才升級成 full GC。
+第四個是**純時間排程跟 17 r2 的冷啟動過渡**。
 
-## 官方給的三件事，拿自己的舊專案掃了一輪
+為了讓停擺的 app 也能準時回收，ART 在 `HeapTaskDaemon` 裡掛了 `threshold check task`（Perfetto 開 `dalvik` tag 看得到）。怕每次配置都搶鎖重排計時器，它會故意把檢查點排早一點，醒來發現沒啥新配置再往後推。
 
-說到底，不管底層怎麼換算法，開發者要顧的還是那三件事：砍掉無謂的 allocation churn（用 Perfetto 的 ART Allocation Profiling 抓）、別在業務 code 裡亂叫 `System.gc()` 或 `Runtime.gc()`（那會強制跑超貴的 full compacting GC，直接破壞排程平衡）、也別再拿 `Runtime.totalMemory()` 或 `Runtime.freeMemory()` 猜下次 GC 啥時候來。
+這設計我覺得很聰明。
 
-（在 time-based 機制下，`Runtime.totalMemory()` 反映的已經是 growth limit 而不是 target footprint，不過跟 `freeMemory()` 相減用來估目前 live allocated memory 還是可以的。）
+要注意一個版本細節。官方寫 Android 18 目標不再需要冷啟動 `heapstartsize` 特例，不過截至 `android-17.0.0_r2`，process fork 後在首次 GC 完成前仍會先跑 `ReduceTargetFootprintTask` 退回 `heapstartsize`，收完第一輪才正式切換進 time-based；而撞上 `heapgrowthlimit` 前也已有 `ProactiveGcRequested` 跟 `concurrent_start_bytes_` 試圖提早拉併發 GC。
 
-手邊剛好有幾個自己寫過跟維護過的專案，就照這三條直接掃了一次。
+第五個是 **`Runtime.totalMemory()` 跟 `dumpsys meminfo` 語意反轉**。
 
-先看開源的 FunnyVote（Kotlin + Compose）。
+新制把 `ideal_footprint` 設在 `growth_limit`，所以 `totalMemory()`（對應 `Dalvik Heap Size`）改成回報 `growth_limit`，`freeMemory()`（`Heap Free`）變成 `growth_limit - allocated`，官方還明講未來更新可能再改。我之後只會拿兩者差值或 `Heap Alloc` 看已配置量，絕不再拿它們預測下次 GC。
 
-`System.gc()`、`Runtime.gc()`、`totalMemory()`、`freeMemory()` 跟 `largeHeap` 全部 `0` 處，算是有乖。但換個角度找 allocation churn，還是有幾個會默默洗版的地方，像是啟動頁直接寫 `Modifier.alpha(alphaAnim.value)`，還有首頁列表進度條用 `by animateFloatAsState(...)` 拆包再丟給舊版 `LinearProgressIndicator(progress = animatedRatio)`，動畫跑的時候每幀都在逼整個區塊重組、重跑 `String.format`。
+## 分代吞吐量選型跟 Native 雙進度盲區
 
-另外 `HomeViewModel` 的搜尋框輸入也沒做 debounce，每打一個字就取消重建 Room `Flow` 再吐一次新的 List。
+ART 會看條件挑 Young GC 或 Full GC，新制的選法我自己蠻喜歡的：Full GC 跑完第一次預設走 Young；之後就比誰的預期吞吐量 `bytes_reclaimed / time_taken` 比較高。
 
-再來翻以前寫的 2GB 門禁機跟 3D ToF 視覺專案。
+如果這段期間新配置夠多、Young 算下來比 Full 划算，ART 甚至會故意等過 Full 門檻也要選 Young，直到 Young 壓不住 heap 成長才退回 Full。
 
-那邊才是重災區。
+比較關鍵的改動在 Native 這一側。
 
-這兩包倒也沒有手動亂叫 `System.gc()`，但 `android:largeHeap="true"` 還掛在 manifest 上（以後只剩 `heapsize` 跟 `heapgrowthlimit` 能踩煞車，這格真的要看緊）。更麻煩的是高頻影像迴圈裡的兩個壞習慣：一堆舊的相機與模型 wrapper 還在靠 `finalize()` 釋放 native 資源，以及 OpenCV `Mat` 漏呼叫 `release()`。
+舊制只要因為 native allocation 叫起回收，幾乎一律跑昂貴的 Full GC；新制把 managed 跟 native 拆成兩條時間積分進度（`time_based_gc_threshold_progress_` 跟 `time_based_gc_threshold_native_progress_`），套用同一套算式之後，`kGcCauseForNativeAlloc` 終於能挑 throughput 更高的 **Young GC** 了。
 
-像下面這種寫法，在分析每一幀的 code 裡超容易順手寫出來：
+至於 native 位元組總量怎麼來，ART 加總了兩個來源：由 `mallinfo().uordblks`（目前 in-use 總量）算出 `malloc`/`new` 淨增量，加上 `native_bytes_registered_` 顯式註冊的位元組（像 `NativeAllocationRegistry.createMalloced` 走 `mallinfo`，不會重複算進註冊量）。
 
-```java
-// Before: 每次分析都覆蓋欄位或 new 新 Mat，舊的 native 記憶體只能等 GC 走 finalize() 撿屍
-public Bitmap color2bmp(byte[] color, int rotate) {
-    // ...
-    croppedBgra = mRotateMat.submat(startY, endY, startX, endX);
-    Utils.matToBitmap(croppedBgra, mRgbBitmap);
-    return mRgbBitmap;
-}
+但這裡躺著一個很大的盲區。
 
-public boolean isDark(Bitmap bmp) {
-    Mat colorMat = new Mat();
-    Utils.bitmapToMat(bmp, colorMat);
-    greyMat = new Mat();
-    Imgproc.cvtColor(colorMat, greyMat, Imgproc.COLOR_BGR2GRAY);
-    int avgGray = (int) Core.mean(greyMat).val[0];
-    colorMat.release(); // 只放了 colorMat，greyMat 直接漏掉
-    return avgGray < 120;
-}
-```
+**只有當 ART 明確收到 native allocation 通知時，才會把兩條進度加起來檢查。**
 
-同一個檔案的另一個方法我倒是有記得寫 `irMat.release()`，結果這兩個地方就這樣漏在那邊。在 30fps 的影像管線裡，每幀漏一個 `Mat` 就是把回收責任整個甩回給 native GC。
+純靠時間經過、平常配置一般 Java 物件，或是 C++ 層繞過 `malloc` 走 `mmap`／ION 卻沒註冊的緩衝區，完全不會算進 native 條件裡。
 
-改成重用欄位搭 `try / finally`，直接把這個洞補起來：
+講白了，閒置待機的那塊 native buffer，永遠不會靠時間自己被掃掉。
 
-```java
-// After: submat 用完立刻 release，灰階 Mat 與 colorMat 固定欄位重用（元件銷毀時統一 release()，且限單執行緒呼叫）
-public Bitmap color2bmp(byte[] color, int rotate) {
-    // ...
-    Mat cropped = mRotateMat.submat(startY, endY, startX, endX);
-    try {
-        Utils.matToBitmap(cropped, mRgbBitmap);
-    } finally {
-        cropped.release();
-    }
-    return mRgbBitmap;
-}
+## 把鏡頭拉遠：四家 Runtime 怎麼解同一道題
 
-public boolean isDark(Bitmap bmp) {
-    Utils.bitmapToMat(bmp, mColorMat); // 輸出為 RGBA，mColorMat 與 mGreyMat 在 release() 一併釋放
-    Imgproc.cvtColor(mColorMat, mGreyMat, Imgproc.COLOR_RGBA2GRAY); // 原碼誤用 COLOR_BGR2GRAY，順手更正
-    int avgGray = (int) Core.mean(mGreyMat).val[0];
-    return avgGray < 120;
-}
+這個思路其實借自 Marisa Kirisame 等人在 OOPSLA 2022 提的 MemBalancer（平方根規則不用跨行程通訊就能把 ram 從大胖子挪給快配置行程）。
 
-public void release() {
-    mColorMat.release();
-    mGreyMat.release();
-}
-```
+我把其他三家放進同一張表對比，就更容易看懂 Android 的取捨邊界：
 
-同一批掃描也抓到幾個吃爆配置量的熱點。有個判斷環境光的函式每跑一次就 `new short[ir.length / 2]` 配 `ByteBuffer.wrap(ir)`（這個專案的 IR 幀是 640x480，16-bit 轉成 `short[]` 單次就是大約 600 KB）；還有舊版 NV21 轉 Bitmap 工具函式先把整張圖壓成 JPEG 再 `decodeByteArray` 解回 `ARGB_8888`；另外在一個 ToF 範例 Activity 裡，按一次計算同時 new 出多組 `byte[]`、`float[width*height*4]`、`int[]` 跟四張 `Bitmap.createBitmap(...)`，單次瞬時配置就破 12 MB。
+| Runtime / 方案 | 核心平衡機制 | 優點 | 先天盲區 / 代價 |
+| --- | --- | --- | --- |
+| **Android ART 17/18** | 固定 `MemTotal` 平方根＋時間衰減 | 免調 4 顆旋鈕、待機自動縮容 | 不知執行期 ION/DMA 佔用；劇烈相位切換會滯後 |
+| **OpenJDK AHS** | 容器 cgroup 剩餘空間回饋調整 | 動態閃避 off-heap 與 sidecar | 依賴容器遙測，調校複雜度高 |
+| **Go `GOMEMLIMIT`** | 全 runtime 軟上限＋GC Pacer | 優先保活、防容器 OOM | 軟牆壓太緊容易掉進 thrashing（死亡螺旋） |
+| **V8 `MemoryReducer` / Oilpan** | 閒置壓縮＋統一 C++/JS 追蹤 | 根治外部記憶體漏報 | Android JNI 第三方 C++ lib 不可能併進 ART |
 
-這些東西在舊制下只會看到 GC 次數飆高；換到 Android 18 的 time-based GC 之後，如果你還是狂配大物件，ART 為了幫你省 cpu 反而會在高配置期間把 heap 撐大，結果整體記憶體水位更難看，反過來說只要把 churn 砍掉，在 time-based 機制下不只 GC 變少，heap 使用率還會拉高、總 heap 體積也會自動縮下來。
+我覺得蠻有趣的是，同在 Google，後端 JVM 團隊推動 OpenJDK AHS 堅持走即時容器感知回饋，Android 端 ART 卻挑了開迴路固定 `MemTotal`；而 V8 試完外部手動申報後索性把 DOM 併進 Oilpan 統一追蹤，Android 面對一堆閉源 OpenCV／相機／AI SDK 根本做不到這步。
 
-(如果想現在就實測，記得要拿裝 Android 17 的 Pixel 實機，或是直接開 Android 18 Beta，別開 Android 17 模擬器，模擬器裡還沒打開這個功能。)
+所以回到我自己寫 app 跟調系統，剩下的事其實很單純。
 
-反正先把這批舊坑填完再說。
+把生命週期跟配置率拿回自己手上。
+
+至於怎麼改真實專案裡的 `finalize()` 跟 `184.6 MiB/s` 配置炸彈，接著看[中篇](https://boochlin.com/?p=1743)；2GB 工控板怎麼防分母失真，就在[下篇](https://boochlin.com/?p=1770)（下篇直接代入這台機器的實測數字，不重推這篇的公式）。
+
+> **Android 18 Time-based GC 三部曲**：上篇（原理與 AOSP 17 r2 原始碼）｜[中篇（App／JNI 遷移排雷）](https://boochlin.com/?p=1743)｜[下篇（2GB 爛裝置系統重調）](https://boochlin.com/?p=1770)
 
 ## 參考資料
 
 - [How it works: time-based garbage collection triggering (Android Developers Blog)](https://developer.android.com/blog/posts/time-based-garbage-collection-triggering)
-- [Android 爛裝置想跑人臉辨識 – GC Thrashing 思路補充](https://boochlin.com/?p=933)
-- [Android 爛裝置想跑人臉辨識5 – GC 是唯一會關心你 OOM 的好人](https://boochlin.com/?p=453)
+- [Optimal Heap Limits for Reducing Browser Memory Use (MemBalancer, OOPSLA 2022)](https://arxiv.org/abs/2204.10455)
+- [A Guide to the Go Garbage Collector (GOGC & GOMEMLIMIT)](https://go.dev/doc/gc-guide)
+- [V8 Blog: Idle-Time Garbage-Collection Scheduling](https://v8.dev/blog/free-garbage-collection)
+- [V8 Blog: High-performance garbage collection for C++ (Oilpan)](https://v8.dev/blog/high-performance-cpp-gc)
+- [OpenJDK JEP 546: Adaptive Heap Sizing for ZGC](https://openjdk.org/jeps/546)
+- [OpenJDK G1 Adaptive Heap Sizing (JDK-8359211)](https://bugs.openjdk.org/browse/JDK-8359211)
+- [Android 18 Time-based GC（中）：App 與 JNI 遷移排雷手冊，從 Compose 隱形配置到 2GB 門禁機 184 MiB/s 體檢](https://boochlin.com/?p=1743)
+- [Android 爛裝置想跑人臉辨識 番外二 – Time-based GC 廢掉四顆舊參數之後，2GB 門禁機要怎麼重調才更耐操](https://boochlin.com/?p=1770)

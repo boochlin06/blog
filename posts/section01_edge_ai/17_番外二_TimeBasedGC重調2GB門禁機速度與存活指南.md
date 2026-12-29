@@ -6,6 +6,8 @@
 
 ![FOUR KNOBS DEAD. TWO RULES LEFT.](../../assets/images/godfather_timebased_gc_2gb_cover.webp)
 
+> **Android 18 Time-based GC 三部曲**：[上篇（原理與 AOSP 17 r2 原始碼）](https://boochlin.com/?p=1736)｜[中篇（App／JNI 遷移排雷）](https://boochlin.com/?p=1743)｜下篇（2GB 爛裝置系統重調）
+
 前面寫過 Android 18 的 time-based GC 怎麼算，也把舊的 2GB 門禁機專案翻出來修了一輪 `finalize()` 跟高頻配置。
 
 寫完總覺得哪裡沒講透。
@@ -97,7 +99,7 @@ Android 底層從 `MemTotal`（`sysinfo`／`sysconf(_SC_PHYS_PAGES)`）取總量
 
 ART 以為你在開 2GB 小轎車，其實後車廂早就鎖死一噸的相機跟模型了。
 
-還沒改 ART 源碼之前，我會直接把僅存的兩條硬護欄收緊：拔掉 `android:largeHeap="true"`，把 `dalvik.vm.heapgrowthlimit` 壓回 `96m`～`128m`，`dalvik.vm.heapsize` 壓在 `128m`～`160m`。我寧可讓有 bug 的程序早點撞牆曝屍，也不要它默默把整機頁快取吃乾。
+還沒改 ART 原始碼之前，我會直接把僅存的兩條硬護欄收緊：拔掉 `android:largeHeap="true"`，把 `dalvik.vm.heapgrowthlimit` 壓回 `96m`～`128m`，`dalvik.vm.heapsize` 壓在 `128m`～`160m`。我寧可讓有 bug 的程序早點撞牆曝屍，也不要它默默把整機頁快取吃乾。
 
 第二個是 native 門檻通知的盲區。
 
@@ -183,6 +185,8 @@ Android `libprocessgroup` 在生命週期切換會重置 `cpuset`，而且 cgrou
 
 最後一樣是 720 小時不重開機烤機，`TOTAL PSS`、`Native Heap Private Dirty` 跟 `Dalvik Heap Private Dirty` 三條線斜率貼近 `0`，`0` 次 OOM、`0` 次 LMKD 誤殺。沒看到這幾組數字之前，前面推的算式都只能當參考。
 
+> **Android 18 Time-based GC 三部曲**：[上篇（原理與 AOSP 17 r2 原始碼）](https://boochlin.com/?p=1736)｜[中篇（App／JNI 遷移排雷）](https://boochlin.com/?p=1743)｜下篇（2GB 爛裝置系統重調）
+
 ## 參考資料
 
 - [How it works: time-based garbage collection triggering (Android Developers Blog)](https://developer.android.com/blog/posts/time-based-garbage-collection-triggering)
@@ -195,5 +199,5 @@ Android `libprocessgroup` 在生命週期切換會重置 `cpuset`，而且 cgrou
 - [Android 爛裝置想跑人臉辨識6 – 三路高頻影像流零複製：三倍蓋亞，趕快 GC](https://boochlin.com/?p=912)
 - [Android 爛裝置想跑人臉辨識 – GC Thrashing 思路補充](https://boochlin.com/?p=933)
 - [Android 爛裝置想跑人臉辨識 番外篇 – 從 50ms 到 3ms：ARM NEON、FastCV 與記憶體極限榨汁指南](https://boochlin.com/?p=1006)
-- [Android 18 不再吃 heaptargetutilization：Time-based GC 怎麼算，順便拿自己舊專案掃了一輪](https://boochlin.com/?p=1736)
-- [翻開以前寫的 2GB 門禁機專案做體檢：finalize() 裡寫 Thread.join()，每幀還在狂 new 6MB 陣列](https://boochlin.com/?p=1743)
+- [Android 18 Time-based GC（上）：翻完 AOSP 17 r2 原始碼，把面積公式、Native 盲區跟跨 Runtime 權衡一次看透](https://boochlin.com/?p=1736)
+- [Android 18 Time-based GC（中）：App 與 JNI 遷移排雷手冊，從 Compose 隱形配置到 2GB 門禁機 184 MiB/s 體檢](https://boochlin.com/?p=1743)
