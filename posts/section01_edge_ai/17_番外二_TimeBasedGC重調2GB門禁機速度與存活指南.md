@@ -43,17 +43,21 @@ dalvik.vm.heaptargetutilization=0.7
 
 其實回頭用舊制公式驗算一下，我也沒什麼好捨不得的。
 
-舊制算式是 `delta = live × (1 / 0.7 - 1)`，先夾在 `[8m, 16m]` 之間，再乘上前景倍數 `1 + 2 = 3`。算出來 `0.7` 這個數字根本只在 live heap 介於 `18.7 MiB` 到 `37.3 MiB` 之間才真的生效。
+舊制先算 `delta = live × (1 / 0.7 - 1)` 並夾在 `[8m, 16m]` 之間，算出 `0.7` 其實只在 live heap 介於 `18.7 MiB` 到 `37.3 MiB` 時才真有槓桿，跟後面乘幾倍無關。
 
-鐵碗穩態 `live = 15 MiB` 的時候，舊公式被 `heapminfree=8m` 頂死，前景實際放行到 `24 MiB` 的未回收區間（整塊 heap 衝到 `39 MiB`）；而我在第 5 篇 log 看到的 `67MB/75MB` 高水位，又撞到 `heapmaxfree=16m` 的上限，前景直接放到 `48 MiB`。
+至於前景倍數有兩個版本：一般非 `low_ram` 機子預設是 `1 + 2 = 3` 倍，穩態 `15 MiB` 會放行到 `24 MiB` 緩衝（heap 衝 `39 MiB`），撞到 `16m` 上限更放到 `48 MiB`。
+
+但這台機在第 2、4 篇開了 `ro.config.low_ram=true`。
+
+AOSP `runtime.cc` 的 `is_low_memory_mode_` 沒另設倍率時會強壓回 `1.0f`，所以 GC 補篇（`#933`）才會印出 `11% free, 21MB/23MB`（`15 + 8`），第 5 篇也只停在 `67MB/75MB` 沒飆破百 MB。
 
 說穿了，我以前調的那顆 `0.7` 大半輩子根本沒上班。
 
 ## 把系列實測基線塞進官方公式，算給自己看
 
-新制公式很乾脆，門檻面積固定等於 `0.5 × cpu_cost × M`，穩態配置速率 `R` 下，回收間隔 `Δt = √(cpu_cost × M / R)`，容忍垃圾量 `ΔB = √(cpu_cost × M × R)`；如果 app 突然配置完 `B` 大小就進入待機，純時間啟動的等待秒數則是 `t_idle = threshold / B`。
+新制門檻面積固定等於 `0.5 × cpu_cost × M`。穩態配置速率 `R` 下走三角形面積，回收間隔 `Δt = √(cpu_cost × M / R)`、容忍垃圾量 `ΔB = √(cpu_cost × M × R)`；但若短爆發（`t_burst ≪ t_idle`）配完 `B` 大小就停手待機，面積改按矩形 `B × t_idle` 平推累積，沒有那個 `0.5` 係數，因此 `t_idle = threshold / B`（若爆發期較長，分子還得先扣掉爆發階段預先累積的面積）。
 
-底下直接拿系列實測數字代進去。`M` 先用 ART 看得到的整機總量 `1,864.4 MiB`；Full／CC GC 的成本先拿第 5 篇 log 裡 concurrent GC 的 `total ~400ms`（嚴格說是 wall-clock 時間，不等於公式要的 GC thread CPU time，這邊先當保守上界粗估）；Young GC 目前這台板子沒實測過，先抓常見的 `40ms`（`0.04s`）當推演對照。
+底下拿系列數字代進去。`M` 用 ART 看得到的整機總量 `1,864.4 MiB`；Full／CC GC 先借第 5 篇 log 的 `400ms`（注意這是 wall-clock，不等於公式要的 `cpu_cost_of_gc`：`ParallelGCThreads` 多核並行時加總 CPU 時間可能高於 wall-clock，`nice +4` 被搶占時又會低於它，這裡只當單一代理值，真校正得看 Perfetto GC 執行緒 CPU 時間）；Young GC 舊機沒實測過，先抓 `40ms`（`0.04s`）對照。
 
 以下「回收 `ΔB`」與「`Δt`」皆為官方公式推演值：
 
@@ -63,7 +67,9 @@ dalvik.vm.heaptargetutilization=0.7
 | 一般 UI 輕負載 | `1.0 MiB/s` | `27.3 MiB` / `27.3s` | `8.6 MiB` / `8.6s` |
 | 中等配置抖動 | `10.0 MiB/s` | `86.4 MiB` / `8.6s` | `27.3 MiB` / `2.7s` |
 | 舊 ToF 回呼炸裂（`#1743`） | `61.5 MiB/s` | `214.2 MiB` / `3.5s` | `67.7 MiB` / `1.1s` |
-| 未池化雙鏡拷貝（`#912`） | `90.0 MiB/s` | `259.1 MiB` / `2.9s` | `81.9 MiB` / `0.9s` |
+| 未池化雙鏡拷貝（`#912` 近似） | `90.0 MiB/s` | `259.1 MiB` / `2.9s` | `81.9 MiB` / `0.9s` |
+
+(註：`#912` 原始雙鏡串流是 `69.1 MB/s`，未池化拷貝約 `92.16 MB/s` 即 `87.9 MiB/s`，表內取 `90.0 MiB/s` 作代理計算。)
 
 看這張表馬上懂一件事。
 
@@ -71,9 +77,9 @@ dalvik.vm.heaptargetutilization=0.7
 
 直接撞穿 `128m`／`160m` 的 `heapgrowthlimit` 硬牆，現場卡死或 OOM。
 
-要是 manifest 還掛著 `android:largeHeap="true"`（`256m`），它就真的敢一路吃滿快三成可用 ram，順手把整台機器送給 LMKD。
+要是 manifest 還掛著 `android:largeHeap="true"`（`256m`），它就真的敢一路吃掉扣除釘死空間後超過三成（`256 / 800 = 32%`）的可周轉 ram，順手把整台機器送給 LMKD。
 
-反過來說，只要守住鐵碗 `0.1`～`1.0 MiB/s`，Young GC 只要 `2.7`～`8.6 MiB` 就會順順收掉，比舊制前景硬塞 `24 MiB` 還瘦得多。
+反過來說，只要守住鐵碗 `0.1`～`1.0 MiB/s`，Young GC 只要 `2.7`～`8.6 MiB` 就會順順收掉，貼近甚至緊於舊制 `low_ram` 1 倍緩衝（`8 MiB`），更遠瘦於一般 3 倍機子的 `24 MiB`。
 
 ## 工控板實際踩到的兩個盲區：分母算錯跟 Native 不計時
 
@@ -83,7 +89,9 @@ dalvik.vm.heaptargetutilization=0.7
 
 我在第 3 篇提過相機 ION／DMA-BUF 是 kernel 釘死的 Non-LRU 頁面，加上核心跟 AI 權重，這篇拿一個工控常見水位來推演：假設合計鎖死大約 `1,064 MiB`，實際能讓系統跟 app 彈性周轉的空間只剩約 `800 MiB`。
 
-偏偏 ART 公式看的是 `total_device_memory`，它以為手上有 `1,864 MiB`。
+偏偏 ART 公式看的 `total_device_memory` 沒把這層算進去。
+
+Android 底層從 `MemTotal`（`sysinfo`／`sysconf(_SC_PHYS_PAGES)`）取總量時，只扣掉 Bootloader 跟 Modem 等開機靜態保留區（`1,909,104 KB` = `1,864.4 MiB`），完全不管執行期被 ION／DMA-BUF 釘死的頁面跟模型佔用。
 
 拿 `1,864.4 / 800` 算一下，門檻面積直接被高估 **`2.33 倍`**（Full GC 從 `160.0` 膨脹到 `372.9 MiB·s`）。套進平方根之後，容忍的未回收記憶體被放大 **`1.53 倍`**，待機時間也慢了 **`2.33 倍`**。
 
@@ -93,9 +101,9 @@ ART 以為你在開 2GB 小轎車，其實後車廂早就鎖死一噸的相機�
 
 第二個是 native 門檻通知的盲區。
 
-官方文件講得很白：native 門檻進度只有在 ART 收到 native allocation 通知時才會併入計算，純粹靠時間流逝或是平常配置一般 Java 物件，**完全不會把 native 進度算進去**。
+ART 這裡其實看雙進度：`mallinfo()` 抓到的系統 `malloc`/`new` 淨增量，加上 `NativeAllocationRegistry` 或 `VMRuntime.registerNativeAllocation` 顯式註冊的位元組數；而且**只有在收到這類 native 通知時**才會把 native 進度併進門檻檢查。純靠時間流逝、一般 Java 配置，或是 C++ 層繞過 `malloc` 走 `mmap`／ION 卻沒向 ART 註冊的緩衝區，永遠不會觸發 native GC。
 
-翻譯成門禁機的現場畫面就是：最後一個員工刷完臉走掉，大門口進入待機，如果某個 Java wrapper 身上還綁著一塊大 native buffer 沒釋放，就算你等十個小時，pure time triggering 也不會幫你把這塊 native 垃圾踢出去。
+翻譯成門禁機現場就是：最後一個員工刷完臉走掉，某個 Java wrapper 身上還掛著沒註冊或沒釋放的 C++／ION buffer，就算門口待機十小時，pure time triggering 也不會幫你把這塊 native 垃圾踢出去。
 
 (老實說這點蠻容易漏掉的。)
 
@@ -111,43 +119,59 @@ ART 以為你在開 2GB 小轎車，其實後車廂早就鎖死一噸的相機�
 
 用官方公式推演，Young GC（`40ms`，`threshold = 37.3 MiB·s`）下，背景或待機殘留 `4 MiB` 垃圾大概 **`9.3 秒`** 就會自動被收掉；殘留 `10 MiB` 只要 **`3.7 秒`**（就算升級成 Full GC，也是 **`37.3 秒`** 內掃乾淨）。這等於把原本要丟進 ZRAM 壓縮的死資料，在進 ZRAM 之前就提前清空了。
 
-所以對應的 kernel 參數不用再像以前那樣緊張。`swappiness` 維持在第 3 篇克制的 `40`～`60` 就好，LMKD 也不用把 `ro.lmk.psi_partial_stall_ms=200`／`complete=700` 或 `low=900`／`medium=500` 壓得更兇；先讓 ART 待機自動吐空間出來，少一次無謂的 ZRAM 換頁，就多一分 A53 的呼吸空間。
+所以 kernel 參數不用再越壓越緊。
+
+ZRAM 維持第 3 篇設好的 `256MB LZ4`、`page-cluster=0` 與 `swappiness=60`（視負載往 `40`～`60` 微調即可）；LMKD 也不必再去動本來就是 AOSP `low_ram` 預設值的 `ro.lmk.psi_partial_stall_ms=200`／`psi_complete_stall_ms=700`，第 4 篇實際收緊的 `ro.lmk.low=900`、`ro.lmk.medium=500` 跟 `ro.lmk.kill_heaviest_task=true` 繼續守線就行。
+
+少一次無謂換頁，弱 A53 就多一分喘息。
 
 ## 怎麼反過來利用它：280ms 刷臉窗、Native Young GC 與 AOSP 魔改
 
 看懂門檻曲線之後，其實可以把新制拿來替自己打工。
 
-第一個是速度。第 9.1 篇把端到端辨識壓到 **`280ms`**，如果這短短 `0.28 秒` 裡 UI 跟辨識結果暫時配出 `4 MiB` 物件，新增面積也才 `0.5 × 0.28 × 4 = 0.56 MiB·s`，連 Young GC 門檻 `37.3 MiB·s` 的六十分之一都不到。
+第一個是速度。第 9.1 篇把端到端辨識壓到 **`280ms`**，如果進辨識前剛收過一輪，這 `0.28 秒` 就算暫配 `4 MiB`，新增面積也才 `0.5 × 0.28 × 4 = 0.56 MiB·s`，連 Young GC 門檻 `37.3 MiB·s` 的六十分之一都不到，幾乎 **0 GC 停頓** 跑完。
 
-也就是說，只要進爆發前剛收過一輪、累積面積還沒貼近門檻，刷臉那 `280ms` 幾乎可以當作 **0 GC 停頓** 跑完；等人走開回到 90% 的空門待機，幾秒後時間衰減才默默把這些小垃圾清乾淨。爆發期搶時間，待機期還債，這節奏完全對到門禁機的脾氣。
+但邊界就在這。
+
+要是門口之前早留著 `4 MiB` 殘留發呆了 `8.5～9.2 秒`（累積 `34～36.8 MiB·s`），這時有人靠過來刷臉再多配出 `4 MiB`，這 `0.28 秒` 新增的 `~1.68 MiB·s`（既有矩形加新三角）就會逼近甚至在辨識正中央跨過 `37.3 MiB·s` 門檻。
+
+所以才要同時靠 3 槽鐵碗把待機跟辨識配置壓近於 0，並靠下一條守住數十 ms 的 Young GC 退路，才不會被 `400ms` Full GC 撞翻。
 
 第二個是第 5 篇最痛的 `NativeAlloc concurrent copying GC`，當時一條 log 就吃掉 `396ms`。
 
-新制讓 native allocation 也能挑 throughput 更高的 young GC 來跑，不用每次把整個 heap 重掃一遍。要吃滿這個紅利，app 層要做的是把開機載入的 5,000 人特徵索引等常駐資料一次穩穩放進老年代，別讓短命的影像 wrapper 漏進靜態欄位；只要年輕代乾淨、回收率高，ART 就會乖乖待在數十 ms 的 young GC 軌道裡。
+新制讓 native allocation 也能跑 Young GC，不用每次全盤重掃。ART 挑選 Young 還是 Full 比的是預期吞吐量（`bytes_reclaimed / time_taken`）：Full 完第一次預設跑 Young，之後只要新配置累積夠多可回收垃圾、讓 Young 吞吐反超 Full，ART 甚至會故意等過 Full 門檻也要換更快的 Young；直到 Young 壓不住 heap 成長才退回 Full。App 層要做的就是把 5,000 人特徵索引等常駐資料穩穩放進老年代，別讓短命影像 wrapper 漏進靜態欄位拉低 Young 回收率。
 
 第三個如果真有全封閉 AOSP 改碼權限，我會考慮動兩個地方，但都得先踩穩現實邊界。
 
-一是把 CMA／ION 這塊固定釘死的記憶體量從 ART `Heap` 計算基準的 `total_device_memory` 扣掉，讓公式真的對齊那 `~800 MiB` 可周轉空間，直接解掉 `2.33 倍` 失真。不過要提醒自己，現代 Android 的 ART 已經包進 Project Mainline APEX（`com.android.art`），如果機器有接 GMS 或線上 Mainline 更新，本地 patch 會直接被蓋掉，這招只適合完全封閉、自己簽章出 ROM 的工控機。
+一是把執行期被 ION／DMA-BUF 釘死、還留在 `MemTotal` 裡的不可周轉空間，從 ART `Heap` 計算基準的 `total_device_memory` 扣掉，讓公式真的對齊那 `~800 MiB` 可周轉水位，直接解掉 `2.33 倍` 失真。不過自 Android 12 起 ART 已包進 Project Mainline APEX（`com.android.art`），只要機器接了 GMS 或線上 Mainline 更新，本地 patch 就會被蓋掉，這招只適合完全封閉、自己簽章出 ROM 的工控機。
 
-二是配合第 9.1 篇的 4 核綁核（Core 0 給 UI／系統、Core 1 RGB、Core 2 ToF、Core 3 AI），透過 `cpuset` 把 `HeapTaskDaemon` 限制在 Core 0。這樣背景 GC 再怎麼跑都不會搶走 Core 1～3 的影像跟推論時間片；但千萬別把 Core 0 排到餓死，萬一 `cpu_cost_of_gc` 被拖長，公式反而會倒過來幫你把門檻墊高。
+二是配合第 9.1 篇的 4 核綁核（Core 0 給 UI／系統、Core 1 RGB、Core 2 ToF、Core 3 AI），把 GC 執行緒關進 Core 0。但實務有三個坑要先踩住：
+
+只綁 `HeapTaskDaemon`（`nice +4`、prio `124`）會漏掉 ART 的 `Heap thread pool`（4 核預設 `ParallelGCThreads = N - 1 = 3` 條，外加 `ConcGCThreads`），得連池一起綁或降執行緒數。
+
+Android `libprocessgroup` 會在生命週期切換時重置 `cpuset`，而且 cgroup v2 得掛 `threaded`／`cgroup.threads` 才能像 v1 `/tasks` 做執行緒級綁定。
+
+更別把 Core 0 擠到餓死，否則不只拉高 `cpu_cost_of_gc`，併發回收拖太慢還會被新配置超車，直接撞出 STW `kGcCauseForAlloc`。
 
 順帶一提，很多人看到 Marisa Kirisame 那組跨行程平方根 ROI，會手癢想把 `facegate` 拆成 UI 跟推論兩個行程。
 
 在 2GB 板子上我勸你別拆。
 
-多開一個 Android 行程光 Zygote、ART 跟 Binder 基礎開銷就先多吃掉 `25`～`45 MB`，為了省那幾 MB GC 緩衝去吐 `40 MB` 固定 PSS 是倒貼；實際賺到跨行程紅利的是原本就常駐的 `system_server` 跟系統服務。
+從第 2 篇實測拔掉 `Launcher3`（`45 MB`）跟 `LatinIME`（`30 MB`）就知道，每多開一個獨立 Android 行程都得先扛數十 MB 的 ART／Zygote 與 Binder 基礎開銷；況且把配置率 `R` 拆成 `R1 + R2`，數學上 `√R1 + √R2` 反而大於等於 `√(R1 + R2)`，還得多付 30fps 影像跨行程 IPC 成本。
+
+白白吃到跨行程紅利的，是本來就常駐的 `system_server` 跟系統服務。
 
 ## 還沒升 Android 17／18 的舊板子，能先偷學啥
 
 這系列現場的板子大多還停在 Android 10～15，沒辦法直接吃新制，但我覺得有四件事現在就能抄來用（再次提醒，千萬別靠呼叫 `System.gc()` 偷吃步）。
 
-第一件是別再迷信 `heaptargetutilization=0.7`，舊機實際有槓桿作用的是 `heapminfree`、`heapmaxfree` 跟 `foreground-heap-growth-multiplier`，調完記得把前景三倍乘算進去。
+第一件是別再迷信 `heaptargetutilization=0.7`，舊機真正動得到的是 `heapminfree`、`heapmaxfree` 跟 `foreground-heap-growth-multiplier`；但注意只有 `low_ram=false` 或顯式覆寫該屬性才會乘 3 倍，否則 `ro.config.low_ram=true` 會把它鎖死在 1 倍。
 
 第二件是在 app 層自己做輕量的「無人待機縮容」：連續 30～60 秒沒臉經過時，釋放非核心的 UI 縮圖、註冊預覽或重試暫存池（核心 3 槽鐵碗繼續留著不動），用應用層狀態機模擬 pure time triggering。
 
 第三件是把 OTA、人臉註冊、工程設定這類偶發型功能做成獨立短命工作或跑完即收行程，別讓它處理完一波大物件後永遠癱在背景佔 ZRAM。
 
-第四件是提前把監控腳本戒掉 `dumpsys meminfo` 的 `Dalvik Heap Size` 跟 `Heap Free`。新制底下這兩欄回報的是 `Runtime.totalMemory()`（也就是 `growth_limit`），不是以前的 `target_footprint`，繼續拿它們畫警報線只會瘋狂誤報；直接改盯 `Java Heap Private Dirty`、`Native Heap Private Dirty`、`TOTAL PSS` 跟 `Heap Alloc` 就穩了。
+第四件是提前把監控腳本戒掉 `dumpsys meminfo` 的 `Dalvik Heap Size` 跟 `Heap Free`。新制底下 `Dalvik Heap Size` 回報的是 `Runtime.totalMemory()`（即 `growth_limit`，已經不是 `target_footprint`），`Heap Free` 也跟著變成 `Runtime.freeMemory()`（`growth_limit - allocated`，官方還加註未來更新仍可能改動），繼續拿它們畫警報線只會瘋狂誤報；直接改盯 `Dalvik Heap Private Dirty`、`Native Heap Private Dirty`、`TOTAL PSS` 跟 `Heap Alloc` 就穩了。
 
 ## 真上 Android 17／18 板子之後，怎麼驗收才算過關
 
@@ -155,11 +179,11 @@ ART 以為你在開 2GB 小轎車，其實後車廂早就鎖死一噸的相機�
 
 先開 Perfetto 勾 `dalvik` tag，確認 `HeapTaskDaemon` 裡的 `threshold check task` 有沒有在無人待機時準點跑起來，以及 `kGcCauseForNativeAlloc` 是不是大多落在 young GC。
 
-接著拉 `/sys/block/zram0/mm_stat` 跟 `/proc/pressure/memory`，比對升級前後的 ZRAM 壓縮總量與 PSI stall 次數是不是真的往下掉。
+接著拉 `/sys/block/zram0/mm_stat`（對照 `orig_data_size`、`compr_data_size` 跟實際吃掉實體 ram 的 `mem_used_total`）與 `/proc/pressure/memory`（它沒有 stall 次數，要看的是 `some`／`full` 的 `avg10`／`avg60`／`avg300` 佔比與單位時間 `total` 微秒 `us` 斜率），確認壓縮負擔跟停頓真的往下掉。
 
 再跑一次連續 280ms 刷臉壓力測試，確認 P99 推論延遲裡沒有被 Full GC 插針。
 
-最後一樣是 720 小時不重開機烤機，`TOTAL PSS`、`Native Heap Private Dirty` 跟 `Java Heap Private Dirty` 三條線斜率貼近 `0`，`0` 次 OOM、`0` 次 LMKD 誤殺。沒看到這幾組數字之前，前面推的算式都只能當參考。
+最後一樣是 720 小時不重開機烤機，`TOTAL PSS`、`Native Heap Private Dirty` 跟 `Dalvik Heap Private Dirty` 三條線斜率貼近 `0`，`0` 次 OOM、`0` 次 LMKD 誤殺。沒看到這幾組數字之前，前面推的算式都只能當參考。
 
 ## 參考資料
 
