@@ -344,6 +344,2225 @@ heap 上的物件實際擁有某塊 native 配置的所有權（必須等該物�
 >
 > 該 `release()` 跟 `close()` 的還是得自己管，擦屁股這種事交給它早晚炸掉。
 
+## 互動模擬實驗室：鋸齒波、CPU 與 Memory PSI 即時推演
+
+為了把原文裡的面積平衡公式、`growth_limit` 撞牆行為與系統代價一次拉出來對照，下面這組互動實驗室共分為四個分頁：依序提供「舊制 vs 新制鋸齒波」、「跨行程 ROI 搬家模擬」與「分代交叉點＋Native 盲區探針」推演。切到第四分頁還可依記憶體、DMA 保留區、配置率與核心數，即時試算 60 秒內的實際波形、CPU% 與 Linux Memory PSI（`some`／`full`）變化。
+
+<!-- booch-gc-sim:start -->
+<div class="booch-gc-sim" data-booch-gc-sim="1">
+<style>
+.booch-gc-sim {
+  --gc-bg: #141817;
+  --gc-card: #191E1C;
+  --gc-card-2: #101413;
+  --gc-fg: #E7EAE5;
+  --gc-muted: #969E98;
+  --gc-border: rgba(231, 234, 229, 0.16);
+  --gc-primary: #D6856A;
+  --gc-primary-fg: #141817;
+  --gc-code-fg: #E5C8B8;
+  --gc-link: #D6856A;
+  --gc-c1: #D6856A;
+  --gc-c2: #8FB395;
+  --gc-c3: #EAB308;
+  --gc-c4: #60A5FA;
+  --gc-c5: #C084FC;
+  --gc-success: #8FB395;
+  --gc-warning: #F59E0B;
+  --gc-error: #F87171;
+  container-type: inline-size;
+  container-name: gc-sim;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--gc-border);
+  background: var(--gc-bg);
+  color: var(--gc-fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+.booch-gc-sim *, .booch-gc-sim *::before, .booch-gc-sim *::after {
+  box-sizing: border-box;
+}
+@media (prefers-color-scheme: light) {
+  body:not(.booch-preview-b):not(.booch-preview-c) .booch-gc-sim:not([data-gc-theme]) {
+    --gc-bg: #fafaf9;
+    --gc-card: #ffffff;
+    --gc-card-2: #f6f2ec;
+    --gc-fg: #1c1917;
+    --gc-muted: #57534e;
+    --gc-border: #e7e5e4;
+    --gc-primary: #b45309;
+    --gc-primary-fg: #ffffff;
+    --gc-code-fg: #92400e;
+    --gc-link: #b45309;
+    --gc-c1: #b45309;
+    --gc-c2: #047857;
+    --gc-c3: #d97706;
+    --gc-c4: #2563eb;
+    --gc-c5: #7c3aed;
+    --gc-success: #15803d;
+    --gc-warning: #b45309;
+    --gc-error: #dc2626;
+  }
+}
+.booch-gc-sim[data-gc-theme="dark"] {
+  --gc-bg: #141817;
+  --gc-card: #191E1C;
+  --gc-card-2: #101413;
+  --gc-fg: #E7EAE5;
+  --gc-muted: #969E98;
+  --gc-border: rgba(231, 234, 229, 0.16);
+  --gc-primary: #D6856A;
+  --gc-primary-fg: #141817;
+  --gc-code-fg: #E5C8B8;
+  --gc-link: #D6856A;
+  --gc-c1: #D6856A;
+  --gc-c2: #8FB395;
+  --gc-c3: #EAB308;
+  --gc-c4: #60A5FA;
+  --gc-c5: #C084FC;
+  --gc-success: #8FB395;
+  --gc-warning: #F59E0B;
+  --gc-error: #F87171;
+}
+.booch-gc-sim[data-gc-theme="light"] {
+  --gc-bg: #fafaf9;
+  --gc-card: #ffffff;
+  --gc-card-2: #f6f2ec;
+  --gc-fg: #1c1917;
+  --gc-muted: #57534e;
+  --gc-border: #e7e5e4;
+  --gc-primary: #b45309;
+  --gc-primary-fg: #ffffff;
+  --gc-code-fg: #92400e;
+  --gc-link: #b45309;
+  --gc-c1: #b45309;
+  --gc-c2: #047857;
+  --gc-c3: #d97706;
+  --gc-c4: #2563eb;
+  --gc-c5: #7c3aed;
+  --gc-success: #15803d;
+  --gc-warning: #b45309;
+  --gc-error: #dc2626;
+}
+html.booch-b-root .booch-gc-sim,
+body.booch-preview-b .booch-gc-sim {
+  --gc-bg: #141817;
+  --gc-card: #191E1C;
+  --gc-card-2: #101413;
+  --gc-fg: #E7EAE5;
+  --gc-muted: #969E98;
+  --gc-border: rgba(231, 234, 229, 0.16);
+  --gc-primary: #D6856A;
+  --gc-primary-fg: #141817;
+  --gc-code-fg: #E5C8B8;
+  --gc-link: #D6856A;
+  --gc-c1: #D6856A;
+  --gc-c2: #8FB395;
+  --gc-c3: #EAB308;
+  --gc-c4: #60A5FA;
+  --gc-c5: #C084FC;
+  --gc-success: #8FB395;
+  --gc-warning: #F59E0B;
+  --gc-error: #F87171;
+}
+html.booch-c-root .booch-gc-sim,
+body.booch-preview-c .booch-gc-sim {
+  --gc-bg: #fafaf9;
+  --gc-card: #ffffff;
+  --gc-card-2: #f6f2ec;
+  --gc-fg: #1c1917;
+  --gc-muted: #57534e;
+  --gc-border: #e7e5e4;
+  --gc-primary: #b45309;
+  --gc-primary-fg: #ffffff;
+  --gc-code-fg: #92400e;
+  --gc-link: #b45309;
+  --gc-c1: #b45309;
+  --gc-c2: #047857;
+  --gc-c3: #d97706;
+  --gc-c4: #2563eb;
+  --gc-c5: #7c3aed;
+  --gc-success: #15803d;
+  --gc-warning: #b45309;
+  --gc-error: #dc2626;
+}
+.booch-gc-sim .gc-stack { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.booch-gc-sim .gc-stack-sm { display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; }
+.booch-gc-sim .gc-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--gc-border);
+}
+@container gc-sim (min-width: 680px) {
+  .booch-gc-sim .gc-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+.booch-gc-sim .gc-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gc-muted);
+}
+.booch-gc-sim .gc-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 12.5px;
+  color: var(--gc-muted);
+  line-height: 1.55;
+}
+.booch-gc-sim .gc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+.booch-gc-sim .gc-ext-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--gc-border);
+  background: var(--gc-card);
+  color: var(--gc-link);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.booch-gc-sim .gc-ext-link:hover {
+  border-color: var(--gc-primary);
+  text-decoration: underline;
+}
+.booch-gc-sim code.gc-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: var(--gc-card-2);
+  border: 1px solid var(--gc-border);
+  color: var(--gc-code-fg);
+}
+.booch-gc-sim .gc-tablist {
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  border-bottom: 1px solid var(--gc-border);
+  gap: 0.15rem;
+}
+.booch-gc-sim .gc-tab {
+  position: relative;
+  flex: none;
+  padding: 0.65rem 0.9rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gc-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.15s ease;
+  font-family: inherit;
+}
+.booch-gc-sim .gc-tab:hover { color: var(--gc-fg); }
+.booch-gc-sim .gc-tab[aria-selected="true"] { color: var(--gc-primary); }
+.booch-gc-sim .gc-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 3px solid var(--gc-primary);
+}
+.booch-gc-sim .gc-tab:focus-visible,
+.booch-gc-sim .gc-preset-btn:focus-visible,
+.booch-gc-sim .gc-action-btn:focus-visible,
+.booch-gc-sim .gc-core-btn:focus-visible {
+  outline: 2px solid var(--gc-primary);
+  outline-offset: 2px;
+}
+.booch-gc-sim .gc-panel { padding-top: 0.9rem; min-width: 0; }
+.booch-gc-sim .gc-panel[hidden] { display: none; }
+.booch-gc-sim .gc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.booch-gc-sim .gc-presets-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gc-muted);
+  margin-right: 0.15rem;
+}
+.booch-gc-sim .gc-preset-btn,
+.booch-gc-sim .gc-action-btn,
+.booch-gc-sim .gc-core-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  padding: 0.42rem 0.72rem;
+  border-radius: 7px;
+  border: 1px solid var(--gc-border);
+  background: var(--gc-card);
+  color: var(--gc-fg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  line-height: 1.35;
+}
+.booch-gc-sim .gc-preset-btn:hover,
+.booch-gc-sim .gc-action-btn:hover,
+.booch-gc-sim .gc-core-btn:hover {
+  border-color: var(--gc-primary);
+}
+.booch-gc-sim .gc-preset-btn[data-active="true"],
+.booch-gc-sim .gc-core-btn[data-active="true"] {
+  border-color: var(--gc-primary);
+  background: color-mix(in srgb, var(--gc-primary) 15%, var(--gc-card));
+  color: var(--gc-fg);
+  font-weight: 600;
+}
+.booch-gc-sim .gc-btn-primary {
+  background: var(--gc-primary);
+  color: var(--gc-primary-fg);
+  border-color: var(--gc-primary);
+  font-weight: 600;
+}
+.booch-gc-sim .gc-btn-danger {
+  border-color: var(--gc-error);
+  color: var(--gc-error);
+}
+.booch-gc-sim .gc-grid-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.booch-gc-sim .gc-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+.booch-gc-sim .gc-grid-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.booch-gc-sim .gc-kpi-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+}
+@container gc-sim (min-width: 560px) {
+  .booch-gc-sim .gc-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .booch-gc-sim .gc-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container gc-sim (min-width: 680px) {
+  .booch-gc-sim .gc-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container gc-sim (min-width: 860px) {
+  .booch-gc-sim .gc-grid-main { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .booch-gc-sim .gc-kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.booch-gc-sim .gc-card {
+  background: var(--gc-card);
+  border: 1px solid var(--gc-border);
+  border-radius: 12px;
+  padding: 0.9rem;
+  min-width: 0;
+}
+.booch-gc-sim .gc-card-sub {
+  background: var(--gc-card-2);
+  border: 1px solid var(--gc-border);
+  border-radius: 9px;
+  padding: 0.72rem;
+  min-width: 0;
+}
+.booch-gc-sim .gc-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--gc-border);
+  margin-bottom: 0.65rem;
+}
+.booch-gc-sim .gc-heading-2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-heading-3 {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.booch-gc-sim .gc-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--gc-border);
+  background: var(--gc-card-2);
+  color: var(--gc-fg);
+  white-space: nowrap;
+}
+.booch-gc-sim .gc-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.booch-gc-sim .gc-legend {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gc-muted);
+  margin-bottom: 0.35rem;
+}
+.booch-gc-sim .gc-row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.95rem;
+  align-items: center;
+}
+.booch-gc-sim .gc-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 12px;
+}
+.booch-gc-sim .gc-slider-label { color: var(--gc-muted); }
+.booch-gc-sim .gc-slider-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--gc-fg);
+  white-space: nowrap;
+}
+.booch-gc-sim input[type="range"].gc-slider {
+  --slider-track-size: 0.42rem;
+  --slider-thumb-size: 1.15rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: var(--gc-border);
+  --slider-fill-color: var(--gc-primary);
+  --slider-thumb-color: var(--gc-primary);
+  --attr-min: 0;
+  --attr-max: 100;
+  --control-value: 50;
+  --slider-progress: calc((var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%);
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 2.2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.booch-gc-sim input[type="range"].gc-slider::-webkit-slider-runnable-track {
+  height: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+}
+.booch-gc-sim input[type="range"].gc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  margin-top: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 0;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+}
+.booch-gc-sim input[type="range"].gc-slider::-moz-range-track {
+  height: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+.booch-gc-sim input[type="range"].gc-slider::-moz-range-progress {
+  height: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+.booch-gc-sim input[type="range"].gc-slider::-moz-range-thumb {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  border: 0;
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+}
+.booch-gc-sim input[type="range"].gc-slider:focus-visible {
+  outline: 2px solid var(--gc-primary);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.booch-gc-sim input[type="checkbox"].gc-check,
+.booch-gc-sim input[type="radio"].gc-radio {
+  accent-color: var(--gc-primary);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+}
+.booch-gc-sim .gc-canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+.booch-gc-sim .gc-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  font-size: 11.5px;
+  color: var(--gc-muted);
+}
+.booch-gc-sim .gc-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.booch-gc-sim .gc-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+.booch-gc-sim .gc-swatch-dash {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed currentColor;
+}
+.booch-gc-sim .gc-dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.75rem;
+  margin: 0;
+  font-size: 12px;
+}
+.booch-gc-sim .gc-dl dt { color: var(--gc-muted); margin: 0; font-size: 11.5px; }
+.booch-gc-sim .gc-dl dd {
+  margin: 0.1rem 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--gc-muted);
+}
+.booch-gc-sim .gc-note-sep {
+  border-top: 1px solid var(--gc-border);
+  padding-top: 0.55rem;
+  margin-top: 0.55rem;
+}
+.booch-gc-sim .gc-insight {
+  background: var(--gc-card);
+  border: 1px solid var(--gc-border);
+  border-left: 3px solid var(--gc-primary);
+  border-radius: 10px;
+  padding: 0.72rem 0.9rem;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-table-wrap { overflow-x: auto; max-width: 100%; }
+.booch-gc-sim .gc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+.booch-gc-sim .gc-table th {
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid var(--gc-border);
+  color: var(--gc-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.booch-gc-sim .gc-table td {
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid var(--gc-border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.booch-gc-sim .gc-table tr:last-child td { border-bottom: 0; }
+.booch-gc-sim .gc-prog-track {
+  height: 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--gc-border);
+}
+.booch-gc-sim .gc-prog-bar {
+  height: 100%;
+  width: 0%;
+  transition: width 0.2s ease;
+}
+.booch-gc-sim .gc-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 11.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-kpi-mini {
+  background: var(--gc-card);
+  border: 1px solid var(--gc-border);
+  border-radius: 10px;
+  padding: 0.68rem 0.78rem;
+  min-width: 0;
+}
+.booch-gc-sim .gc-kpi-mini-label {
+  font-size: 11.5px;
+  color: var(--gc-muted);
+  margin-bottom: 0.2rem;
+}
+.booch-gc-sim .gc-kpi-mini-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-kpi-mini-sub {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--gc-muted);
+  margin-top: 0.15rem;
+}
+.booch-gc-sim .gc-footer {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--gc-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  font-size: 11.5px;
+  color: var(--gc-muted);
+}
+.booch-gc-sim .gc-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+</style>
+  <header class="gc-header">
+    <div style="min-width:0;flex:1 1 auto;">
+      <p class="gc-eyebrow">AOSP android-17.0.0_r2 · Interactive Mental Model &amp; Telemetry Lab</p>
+      <div class="gc-title" role="heading" aria-level="2">Android 18 Time-based GC 互動模擬實驗室</div>
+      <p class="gc-subtitle">直接拖動 RAM、DMA 保留區、配置率 R 與 GC 耗時，同框對比舊制與新制積分（<code class="gc-code">threshold = 0.5 × cpu_cost × MemTotal / cost_factor</code>）並即時推演實際波形、CPU% 與 Linux Memory PSI。</p>
+    </div>
+    <div class="gc-links">
+      <a href="https://boochlin.com/?p=1786" target="_blank" rel="noopener noreferrer" class="gc-ext-link">譯註 #1786</a>
+      <a href="https://boochlin.com/?p=1736" target="_blank" rel="noopener noreferrer" class="gc-ext-link">上篇 #1736</a>
+      <a href="https://boochlin.com/?p=1743" target="_blank" rel="noopener noreferrer" class="gc-ext-link">中篇 #1743</a>
+      <a href="https://boochlin.com/?p=1770" target="_blank" rel="noopener noreferrer" class="gc-ext-link">下篇 #1770</a>
+    </div>
+  </header>
+  <div class="gc-stack" style="margin-top:0.85rem;">
+    <div class="gc-tablist" role="tablist" aria-label="Time-based GC 模擬分頁">
+      <button type="button" role="tab" class="gc-tab" data-gc-tab="sawtooth" aria-selected="true">1. 舊制 vs 新制鋸齒波</button>
+      <button type="button" role="tab" class="gc-tab" data-gc-tab="roi" aria-selected="false">2. 跨行程 ROI 搬家模擬</button>
+      <button type="button" role="tab" class="gc-tab" data-gc-tab="gen-native" aria-selected="false">3. 分代交叉點＋Native 盲區</button>
+      <button type="button" role="tab" class="gc-tab" data-gc-tab="telemetry" aria-selected="false">4. 實際波形＋CPU＋Memory PSI</button>
+    </div>
+    <!-- TAB 1 -->
+    <section role="tabpanel" class="gc-panel" data-gc-panel="sawtooth" tabindex="0">
+      <div class="gc-stack">
+        <div class="gc-presets">
+          <span class="gc-presets-label">實機預設：</span>
+          <button type="button" class="gc-preset-btn" data-gc-preset="official_8g" data-active="true">官方 8GB 穩態（0.70% 平衡）</button>
+          <button type="button" class="gc-preset-btn" data-gc-preset="gate_2g_raw">2GB 門禁機（未修 184.6 MiB/s）</button>
+          <button type="button" class="gc-preset-btn" data-gc-preset="gate_2g_fixed">2GB 門禁機（修完＋cost_factor 2.0）</button>
+          <button type="button" class="gc-preset-btn" data-gc-preset="burst_idle">背景爆發 2s 後純待機（三角→矩形）</button>
+        </div>
+        <div class="gc-grid-main">
+          <div class="gc-card gc-stack-sm">
+            <div class="gc-card-head">
+              <div class="gc-heading-2" role="heading" aria-level="3">參數控制台</div>
+              <span class="gc-badge" data-gc="s1-threshold-badge" style="color:var(--gc-primary)">threshold: 819.2 MiB·s</span>
+            </div>
+            <fieldset class="gc-fieldset">
+              <legend class="gc-legend">配置模式</legend>
+              <div class="gc-row-wrap">
+                <label class="gc-check-label"><input type="radio" data-gc-bind="mode" value="steady" class="gc-radio" checked /><span>穩態持續配置（三角形）</span></label>
+                <label class="gc-check-label"><input type="radio" data-gc-bind="mode" value="burst_idle" class="gc-radio" /><span>爆發 2s 後純待機（梯形→矩形）</span></label>
+              </div>
+            </fieldset>
+            <div class="gc-stack-sm">
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-mem">總實體記憶體 MemTotal</label><span class="gc-slider-val" data-gc-val="mem">8192 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="s1-mem" data-gc-bind="mem" min="1024" max="16384" step="512" value="8192" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-dma">ION / DMA-BUF 鎖死（ART 看不到）</label><span class="gc-slider-val" data-gc-val="dma">0 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="s1-dma" data-gc-bind="dma" min="0" max="1200" step="50" value="0" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-live">存活 Heap（live）</label><span class="gc-slider-val" data-gc-val="live">100 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="s1-live" data-gc-bind="live" min="8" max="180" step="2" value="100" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-rate">配置速率 R</label><span class="gc-slider-val" data-gc-val="rate">2.0 MiB/s</span></div>
+                <input type="range" class="gc-slider" data-gc-input="s1-rate" data-gc-bind="rate" min="0.5" max="200" step="0.5" value="2.0" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-gccpu">單次 GC CPU 耗時</label><span class="gc-slider-val" data-gc-val="gccpuMs">200 ms</span></div>
+                <input type="range" class="gc-slider" data-gc-input="s1-gccpu" data-gc-bind="gccpuMs" min="10" max="400" step="5" value="200" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-cf">cost_factor（AOSP 內部屬性）</label><span class="gc-slider-val" data-gc-val="cf">1.0×</span></div>
+                <input type="range" class="gc-slider" data-gc-input="s1-cf" data-gc-bind="cf" min="0.5" max="4.0" step="0.1" value="1.0" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-gl">growth_limit（天花板）</label><span class="gc-slider-val" data-gc-val="gl">256 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="s1-gl" data-gc-bind="gl" min="64" max="512" step="16" value="256" />
+              </div>
+            </div>
+            <div class="gc-row-wrap gc-note-sep">
+              <label class="gc-check-label"><input type="checkbox" class="gc-check" data-gc-bind="fg" checked /><span>前景 App（foreground）</span></label>
+              <label class="gc-check-label"><input type="checkbox" class="gc-check" data-gc-bind="lowram" /><span>ro.config.low_ram=true</span></label>
+            </div>
+            <p class="gc-note" data-gc="s1-legacy-note"></p>
+          </div>
+          <div class="gc-stack">
+            <div class="gc-card gc-stack-sm">
+              <div class="gc-card-head" style="margin-bottom:0.2rem;">
+                <div>
+                  <div class="gc-heading-2" role="heading" aria-level="3">60 秒 Heap 鋸齒波形：新制 Time-based vs 舊制 Utilization</div>
+                  <p class="gc-note">藍/橘區為首週期積分面積（撞滿門檻即開收）；虛線為隨時間衰減的 target footprint；菱形點為純待機 <code class="gc-code">TimebasedGcThresholdCheck</code> 漸進喚醒。</p>
+                </div>
+              </div>
+              <div class="gc-legend-row">
+                <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c1)"></span>Time-based 實測</span>
+                <span class="gc-legend-item"><span class="gc-swatch-dash" style="color:var(--gc-c2)"></span>衰減門檻</span>
+                <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c4)"></span>Utilization 舊制</span>
+              </div>
+              <canvas class="gc-canvas" data-gc="canvas-sawtooth" style="height:290px;" aria-label="60 秒新舊制 GC 鋸齒波對比圖"></canvas>
+            </div>
+            <div class="gc-grid-2">
+              <div class="gc-card">
+                <div class="gc-card-head">
+                  <div class="gc-heading-3" role="heading" aria-level="4" style="color:var(--gc-c1)">新制 Time-based（Android 18 預設）</div>
+                  <span class="gc-badge" data-gc="kpi-tb-badge"></span>
+                </div>
+                <dl class="gc-dl">
+                  <div><dt>60s GC 次數</dt><dd data-gc="kpi-tb-count">-</dd></div>
+                  <div><dt>理論間隔 Δt</dt><dd data-gc="kpi-tb-interval">-</dd></div>
+                  <div><dt>死物件峰值 ΔB</dt><dd data-gc="kpi-tb-peak">-</dd></div>
+                  <div><dt>CPU% / ART 視角 RAM%</dt><dd data-gc="kpi-tb-ratio" style="font-size:0.84rem;">-</dd></div>
+                </dl>
+                <p class="gc-note gc-note-sep" data-gc="kpi-tb-dma"></p>
+              </div>
+              <div class="gc-card">
+                <div class="gc-card-head">
+                  <div class="gc-heading-3" role="heading" aria-level="4" style="color:var(--gc-c4)">舊制 Utilization-based</div>
+                  <span class="gc-badge" data-gc="kpi-ut-regime"></span>
+                </div>
+                <dl class="gc-dl">
+                  <div><dt>60s GC 次數</dt><dd data-gc="kpi-ut-count">-</dd></div>
+                  <div><dt>平均間隔 Δt</dt><dd data-gc="kpi-ut-interval">-</dd></div>
+                  <div><dt>固定 delta / 門檻</dt><dd data-gc="kpi-ut-peak">-</dd></div>
+                  <div><dt>CPU% / 60s 末殘留垃圾</dt><dd data-gc="kpi-ut-ratio" style="font-size:0.84rem;">-</dd></div>
+                </dl>
+                <p class="gc-note gc-note-sep" data-gc="kpi-ut-note"></p>
+              </div>
+            </div>
+            <div class="gc-insight" data-gc="s1-insight"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- TAB 2 -->
+    <section role="tabpanel" class="gc-panel" data-gc-panel="roi" hidden>
+      <div class="gc-stack">
+        <div class="gc-card gc-stack-sm">
+          <div class="gc-card-head">
+            <div>
+              <div class="gc-heading-2" role="heading" aria-level="3">4 個 App 同跑 60 秒：把 GC 預算從低 ROI 行程搬到高 ROI 行程</div>
+              <p class="gc-note">對照 #1786 圖 3 與圖 4：舊制只看 live heap，會狂掃「小 heap 快配置」卻放著「大 heap 慢配置」堆垃圾；新制依平方根法則自動重平衡。</p>
+            </div>
+            <button type="button" class="gc-action-btn" data-gc="btn-roi-reset">還原論文情境</button>
+          </div>
+          <div class="gc-grid-3">
+            <div>
+              <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="r-mem">裝置總記憶體 MemTotal</label><span class="gc-slider-val" data-gc="rv-mem">6144 MiB</span></div>
+              <input type="range" class="gc-slider" data-gc-input="r-mem" data-gc="r-mem" min="2048" max="12288" step="1024" value="6144" />
+            </div>
+            <div>
+              <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="r-a-rate">App A（小 16MiB）配置率</label><span class="gc-slider-val" data-gc="rv-a-rate">28 MiB/s</span></div>
+              <input type="range" class="gc-slider" data-gc-input="r-a-rate" data-gc="r-a-rate" min="4" max="60" step="2" value="28" />
+            </div>
+            <div>
+              <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="r-d-rate">App D（大 96MiB）配置率</label><span class="gc-slider-val" data-gc="rv-d-rate">1.5 MiB/s</span></div>
+              <input type="range" class="gc-slider" data-gc-input="r-d-rate" data-gc="r-d-rate" min="0.5" max="10" step="0.5" value="1.5" />
+            </div>
+          </div>
+        </div>
+        <div class="gc-grid-2">
+          <div class="gc-card gc-stack-sm">
+            <div class="gc-card-head">
+              <div class="gc-heading-2" role="heading" aria-level="3">舊制：Utilization-based</div>
+              <div class="gc-mono" style="font-size:11.5px;color:var(--gc-muted);">
+                <span data-gc="roi-ut-mem">平均死物件 - MiB</span> | <span data-gc="roi-ut-cpu">CPU - cores</span>
+              </div>
+            </div>
+            <canvas class="gc-canvas" data-gc="canvas-roi-ut" style="height:245px;" aria-label="舊制四行程未回收記憶體曲線"></canvas>
+          </div>
+          <div class="gc-card gc-stack-sm">
+            <div class="gc-card-head">
+              <div class="gc-heading-2" role="heading" aria-level="3">新制：Time-based 自動重平衡</div>
+              <div class="gc-mono" style="font-size:11.5px;color:var(--gc-muted);">
+                <span data-gc="roi-tb-mem">平均死物件 - MiB</span> | <span data-gc="roi-tb-cpu">CPU - cores</span>
+              </div>
+            </div>
+            <canvas class="gc-canvas" data-gc="canvas-roi-tb" style="height:245px;" aria-label="新制四行程未回收記憶體曲線"></canvas>
+          </div>
+        </div>
+        <div class="gc-card gc-stack-sm">
+          <div style="font-size:13px;font-weight:600;" data-gc="roi-summary"></div>
+          <div class="gc-legend-row">
+            <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c1)"></span>App A：小 live 16 MiB / 高配置率</span>
+            <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c3)"></span>App B：小 live 16 MiB / 低配置率 2 MiB/s</span>
+            <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c5)"></span>App C：大 live 96 MiB / 高配置率 24 MiB/s</span>
+            <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c4)"></span>App D：大 live 96 MiB / 低配置率</span>
+          </div>
+          <div class="gc-table-wrap">
+            <table class="gc-table">
+              <thead><tr><th>行程</th><th>live / R</th><th>舊制 60s GC 次數</th><th>新制 60s GC 次數</th><th>舊制平均死物件</th><th>新制平均死物件</th></tr></thead>
+              <tbody data-gc="roi-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- TAB 3 -->
+    <section role="tabpanel" class="gc-panel" data-gc-panel="gen-native" hidden>
+      <div class="gc-stack">
+        <div class="gc-card gc-stack-sm">
+          <div class="gc-card-head">
+            <div>
+              <div class="gc-heading-2" role="heading" aria-level="3">分代回收選型：為什麼 Full 面積超標了，ART 還可能硬拖著等 Young？</div>
+              <p class="gc-note">對照 #1786 圖 10：誰的預期吞吐量 <code class="gc-code">bytes_reclaimed / time</code> 高，ART 就選誰。交叉點右側即使 Full 進度爆表，也會切換改看 Young 門檻。</p>
+            </div>
+          </div>
+          <div class="gc-grid-main">
+            <div class="gc-stack-sm">
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="g-ty">Young GC 耗時</label><span class="gc-slider-val" data-gc="gv-ty">35 ms</span></div>
+                <input type="range" class="gc-slider" data-gc-input="g-ty" data-gc="g-ty" min="10" max="80" step="5" value="35" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="g-tf">Full GC 耗時</label><span class="gc-slider-val" data-gc="gv-tf">180 ms</span></div>
+                <input type="range" class="gc-slider" data-gc-input="g-tf" data-gc="g-tf" min="80" max="400" step="10" value="180" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="g-prior">前次 Full→前次 GC 累積量</label><span class="gc-slider-val" data-gc="gv-prior">60 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="g-prior" data-gc="g-prior" min="10" max="120" step="5" value="60" />
+              </div>
+              <div class="gc-card-sub gc-stack-sm" style="gap:0.3rem;">
+                <div class="gc-note">精確交叉點公式：<code class="gc-code">B_cross = B_prior × t_y / (t_f − t_y)</code></div>
+                <div class="gc-mono" style="font-weight:700;color:var(--gc-primary);" data-gc="g-cross-readout">-</div>
+                <div class="gc-note" data-gc="g-cross-desc"></div>
+              </div>
+            </div>
+            <div>
+              <div class="gc-legend-row" style="margin-bottom:0.45rem;">
+                <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c1)"></span>Young Throughput (MiB/s)</span>
+                <span class="gc-legend-item"><span class="gc-swatch-dash" style="color:var(--gc-c4)"></span>Full Throughput (MiB/s)</span>
+              </div>
+              <canvas class="gc-canvas" data-gc="canvas-gen" style="height:245px;" aria-label="Young 與 Full GC 吞吐量交叉點曲線"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="gc-card gc-stack-sm">
+          <div class="gc-card-head">
+            <div>
+              <div class="gc-heading-2" role="heading" aria-level="3">Native 雙進度盲區互動探針（以 2GB 門禁機門檻 41.0 MiB·s 為例）</div>
+              <p class="gc-note">動手點看看：為何 <code class="gc-code">mmap</code> / ION / OpenCV Mat 在純待機 10 分鐘後依然不會被 Time-based GC 掃掉？</p>
+            </div>
+            <span class="gc-badge">門檻：41.0 MiB·s ｜ LMKD 警戒：512 MiB</span>
+          </div>
+          <div class="gc-presets">
+            <button type="button" class="gc-action-btn" data-gc="btn-n-java">+16 MiB Java 物件配置</button>
+            <button type="button" class="gc-action-btn" data-gc="btn-n-reg">+16 MiB NativeAllocationRegistry 通知</button>
+            <button type="button" class="gc-action-btn gc-btn-danger" data-gc="btn-n-unreg">+32 MiB 未註冊 C++ mmap / ION / Mat</button>
+            <button type="button" class="gc-action-btn gc-btn-primary" data-gc="btn-n-time">⏩ 推進時間 +1.0 秒（純待機）</button>
+            <button type="button" class="gc-action-btn" data-gc="btn-n-reset" style="color:var(--gc-muted);">🔄 重置</button>
+          </div>
+          <div class="gc-grid-3">
+            <div class="gc-card-sub gc-stack-sm" style="gap:0.45rem;">
+              <div class="gc-slider-row"><span style="font-weight:600;">Managed 積分進度</span><span class="gc-mono" data-gc="nv-m-val">0.0 / 41.0</span></div>
+              <div class="gc-prog-track"><div class="gc-prog-bar" data-gc="nb-m" style="background:var(--gc-c1)"></div></div>
+              <div class="gc-note gc-mono" data-gc="nv-m-bytes">死物件：0 MiB（純時間與 Java 檢查）</div>
+            </div>
+            <div class="gc-card-sub gc-stack-sm" style="gap:0.45rem;">
+              <div class="gc-slider-row"><span style="font-weight:600;">已註冊 Native 積分進度</span><span class="gc-mono" data-gc="nv-nr-val">0.0 / 41.0</span></div>
+              <div class="gc-prog-track"><div class="gc-prog-bar" data-gc="nb-nr" style="background:var(--gc-c3)"></div></div>
+              <div class="gc-note gc-mono" data-gc="nv-nr-bytes">Native：0 MiB（僅通知時加總）</div>
+            </div>
+            <div class="gc-card-sub gc-stack-sm" style="gap:0.45rem;">
+              <div class="gc-slider-row"><span style="font-weight:600;color:var(--gc-error);">隱形 Unregistered / ION</span><span class="gc-mono" data-gc="nv-nu-val">0 / 512 MiB</span></div>
+              <div class="gc-prog-track"><div class="gc-prog-bar" data-gc="nb-nu" style="background:var(--gc-error)"></div></div>
+              <div class="gc-note gc-mono" data-gc="nv-nu-bytes">ART 感知值：永遠 0 MiB</div>
+            </div>
+          </div>
+          <div class="gc-card-sub gc-stack-sm" style="gap:0.4rem;">
+            <div class="gc-slider-row"><span class="gc-slider-label" style="font-weight:600;">ART 觸發判決紀錄</span><span class="gc-mono" data-gc="n-clock">t = 0.0 s</span></div>
+            <ul class="gc-log" data-gc="n-log"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- TAB 4: Waveform + CPU% + Memory PSI -->
+    <section role="tabpanel" class="gc-panel" data-gc-panel="telemetry" hidden>
+      <div class="gc-stack">
+        <div class="gc-presets">
+          <span class="gc-presets-label">實機預設：</span>
+          <button type="button" class="gc-preset-btn" data-gc-preset="official_8g" data-active="true">官方 8GB 穩態（8 核）</button>
+          <button type="button" class="gc-preset-btn" data-gc-preset="gate_2g_raw">2GB 門禁機（未修 184.6 MiB/s · 4 核）</button>
+          <button type="button" class="gc-preset-btn" data-gc-preset="gate_2g_fixed">2GB 門禁機（修完＋cost_factor 2.0 · 4 核）</button>
+          <button type="button" class="gc-preset-btn" data-gc-preset="burst_idle">背景爆發 2s 後純待機（8 核）</button>
+        </div>
+        <div class="gc-kpi-strip">
+          <div class="gc-kpi-mini">
+            <div class="gc-kpi-mini-label">平均 / 峰值 CPU%</div>
+            <div class="gc-kpi-mini-val" data-gc="t4-kpi-cpu">-</div>
+            <div class="gc-kpi-mini-sub" data-gc="t4-kpi-cpu-sub">-</div>
+          </div>
+          <div class="gc-kpi-mini">
+            <div class="gc-kpi-mini-label">PSI some（峰值 / 60s avg10）</div>
+            <div class="gc-kpi-mini-val" data-gc="t4-kpi-some">-</div>
+            <div class="gc-kpi-mini-sub" data-gc="t4-kpi-some-sub">-</div>
+          </div>
+          <div class="gc-kpi-mini">
+            <div class="gc-kpi-mini-label">PSI full（峰值 / 60s avg10）</div>
+            <div class="gc-kpi-mini-val" data-gc="t4-kpi-full">-</div>
+            <div class="gc-kpi-mini-sub" data-gc="t4-kpi-full-sub">-</div>
+          </div>
+          <div class="gc-kpi-mini">
+            <div class="gc-kpi-mini-label">實際可用餘裕 &amp; LMKD 狀態</div>
+            <div class="gc-kpi-mini-val" data-gc="t4-kpi-avail">-</div>
+            <div class="gc-kpi-mini-sub" data-gc="t4-kpi-lmkd">-</div>
+          </div>
+        </div>
+        <div class="gc-grid-main">
+          <div class="gc-card gc-stack-sm">
+            <div class="gc-card-head">
+              <div class="gc-heading-2" role="heading" aria-level="3">系統與 GC 參數（與 Tab 1 雙向同步）</div>
+              <span class="gc-badge" data-gc="t4-lmkd-badge">-</span>
+            </div>
+            <div class="gc-stack-sm">
+              <div>
+                <div class="gc-legend">CPU 核心數（影響 mutator / GC / kswapd 佔比）</div>
+                <div class="gc-presets">
+                  <button type="button" class="gc-core-btn" data-gc-cores="4">4 cores</button>
+                  <button type="button" class="gc-core-btn" data-gc-cores="6">6 cores</button>
+                  <button type="button" class="gc-core-btn" data-gc-cores="8" data-active="true">8 cores</button>
+                </div>
+              </div>
+              <div class="gc-row-wrap">
+                <label class="gc-check-label"><input type="checkbox" class="gc-check" data-gc="t4-compare" checked /><span>雙制對比（Time-based vs Utilization）</span></label>
+                <label class="gc-check-label"><input type="checkbox" class="gc-check" data-gc="t4-fullscale" /><span>PSI 固定 0–100%（顯示 LMKD 20%/70%）</span></label>
+              </div>
+            </div>
+            <fieldset class="gc-fieldset gc-note-sep">
+              <legend class="gc-legend">配置模式</legend>
+              <div class="gc-row-wrap">
+                <label class="gc-check-label"><input type="radio" data-gc-bind="mode" value="steady" class="gc-radio" checked /><span>穩態持續（三角形）</span></label>
+                <label class="gc-check-label"><input type="radio" data-gc-bind="mode" value="burst_idle" class="gc-radio" /><span>爆發 2s 後待機（矩形）</span></label>
+              </div>
+            </fieldset>
+            <div class="gc-stack-sm">
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="t4-mem">MemTotal</label><span class="gc-slider-val" data-gc-val="mem">8192 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="t4-mem" data-gc-bind="mem" min="1024" max="16384" step="512" value="8192" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="t4-dma">ION / DMA-BUF 鎖死</label><span class="gc-slider-val" data-gc-val="dma">0 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="t4-dma" data-gc-bind="dma" min="0" max="1200" step="50" value="0" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="t4-live">存活 Heap（live）</label><span class="gc-slider-val" data-gc-val="live">100 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="t4-live" data-gc-bind="live" min="8" max="180" step="2" value="100" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="t4-rate">配置速率 R</label><span class="gc-slider-val" data-gc-val="rate">2.0 MiB/s</span></div>
+                <input type="range" class="gc-slider" data-gc-input="t4-rate" data-gc-bind="rate" min="0.5" max="200" step="0.5" value="2.0" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="t4-gccpu">單次 GC CPU 耗時</label><span class="gc-slider-val" data-gc-val="gccpuMs">200 ms</span></div>
+                <input type="range" class="gc-slider" data-gc-input="t4-gccpu" data-gc-bind="gccpuMs" min="10" max="400" step="5" value="200" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="t4-cf">cost_factor</label><span class="gc-slider-val" data-gc-val="cf">1.0×</span></div>
+                <input type="range" class="gc-slider" data-gc-input="t4-cf" data-gc-bind="cf" min="0.5" max="4.0" step="0.1" value="1.0" />
+              </div>
+              <div>
+                <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="t4-gl">growth_limit</label><span class="gc-slider-val" data-gc-val="gl">256 MiB</span></div>
+                <input type="range" class="gc-slider" data-gc-input="t4-gl" data-gc-bind="gl" min="64" max="512" step="16" value="256" />
+              </div>
+            </div>
+            <div class="gc-row-wrap gc-note-sep">
+              <label class="gc-check-label"><input type="checkbox" class="gc-check" data-gc-bind="fg" checked /><span>前景 App</span></label>
+              <label class="gc-check-label"><input type="checkbox" class="gc-check" data-gc-bind="lowram" /><span>low_ram=true</span></label>
+            </div>
+            <p class="gc-note" data-gc="t4-insight"></p>
+          </div>
+          <div class="gc-stack">
+            <div class="gc-card gc-stack-sm">
+              <div class="gc-card-head" style="margin-bottom:0.2rem;">
+                <div>
+                  <div class="gc-heading-2" role="heading" aria-level="3">Chart A — 實際 Heap 波形與 STW 撞牆點（MiB）</div>
+                  <p class="gc-note">呈現 60 秒內 <code class="gc-code">live + dead</code> 變化；紅色菱形標記撞上 <code class="gc-code">growth_limit</code> 觸發的 STW Alloc-Block。</p>
+                </div>
+              </div>
+              <div class="gc-legend-row">
+                <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c1)"></span>Time-based Heap</span>
+                <span class="gc-legend-item"><span class="gc-swatch-dash" style="color:var(--gc-c4)"></span>Utilization Heap</span>
+                <span class="gc-legend-item"><span class="gc-swatch-dash" style="color:var(--gc-error)"></span>growth_limit / STW</span>
+              </div>
+              <canvas class="gc-canvas" data-gc="canvas-t4-wave" style="height:200px;" aria-label="60 秒實際 Heap 波形與 STW 標記圖"></canvas>
+            </div>
+            <div class="gc-card gc-stack-sm">
+              <div class="gc-card-head" style="margin-bottom:0.2rem;">
+                <div>
+                  <div class="gc-heading-2" role="heading" aria-level="3">Chart B — 即時系統與 GC CPU 使用率（% · 0.5s EMA）</div>
+                  <p class="gc-note">拆解 App Mutator 配置開銷、GC 執行緒（<code class="gc-code">nice +4</code> + barrier/CMC）與 <code class="gc-code">kswapd</code>/ZRAM 壓縮負擔。</p>
+                </div>
+              </div>
+              <div class="gc-legend-row">
+                <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c1)"></span>Time-based Total CPU%</span>
+                <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c3)"></span>Time-based GC + kswapd 開銷%</span>
+                <span class="gc-legend-item"><span class="gc-swatch-dash" style="color:var(--gc-c4)"></span>Utilization Total CPU%</span>
+              </div>
+              <canvas class="gc-canvas" data-gc="canvas-t4-cpu" style="height:195px;" aria-label="60 秒即時系統與 GC CPU 使用率圖"></canvas>
+            </div>
+            <div class="gc-card gc-stack-sm">
+              <div class="gc-card-head" style="margin-bottom:0.2rem;">
+                <div>
+                  <div class="gc-heading-2" role="heading" aria-level="3">Chart C — Linux /proc/pressure/memory PSI（some / full · 10s avg10）</div>
+                  <p class="gc-note">依實際可用記憶體水位飽和度、ZRAM 配置抖動與 STW 阻塞推算 <code class="gc-code">some</code>（單任務卡頓）與 <code class="gc-code">full</code>（全系統停擺）10 秒指數移動平均。</p>
+                </div>
+              </div>
+              <div class="gc-legend-row">
+                <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-c1)"></span>TB PSI some avg10</span>
+                <span class="gc-legend-item"><span class="gc-swatch" style="background:var(--gc-error)"></span>TB PSI full avg10</span>
+                <span class="gc-legend-item"><span class="gc-swatch-dash" style="color:var(--gc-c4)"></span>UT PSI some avg10</span>
+              </div>
+              <canvas class="gc-canvas" data-gc="canvas-t4-psi" style="height:210px;" aria-label="Linux Memory PSI some 與 full avg10 變化圖"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="gc-footer">
+    <span>模型依據：AOSP <code class="gc-code">android-17.0.0_r2</code>（<code class="gc-code">time_based_gc_trigger.cc</code>、<code class="gc-code">runtime.cc</code>）與 Linux <code class="gc-code">kernel/sched/psi.c</code>（dt = 0.02s）。</span>
+    <span>注意：實機另受 <code class="gc-code">ProactiveGcRequested</code>、CMC/CC 協助執行緒與系統背景行程數影響。</span>
+  </footer>
+<script>
+(function () {
+  'use strict';
+  const PRESETS = {
+    official_8g: { mem: 8192, dma: 0, live: 100, rate: 2.0, gccpuMs: 200, cf: 1.0, gl: 256, mode: 'steady', fg: true, lowram: false, cores: 8 },
+    gate_2g_raw: { mem: 2048, dma: 650, live: 32, rate: 184.6, gccpuMs: 40, cf: 1.0, gl: 192, mode: 'steady', fg: true, lowram: true, cores: 4 },
+    gate_2g_fixed: { mem: 2048, dma: 650, live: 32, rate: 5.0, gccpuMs: 40, cf: 2.0, gl: 192, mode: 'steady', fg: true, lowram: true, cores: 4 },
+    burst_idle: { mem: 8192, dma: 0, live: 60, rate: 30.0, gccpuMs: 200, cf: 1.0, gl: 256, mode: 'burst_idle', fg: false, lowram: false, cores: 8 },
+  };
+  function clamp(lo, hi, v) {
+    return Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo));
+  }
+  function computeLegacyConfig(p) {
+    const isLowTier = p.mem <= 2048 || p.lowram;
+    const minFree = isLowTier ? 0.5 : 8;
+    const maxFree = isLowTier ? 8 : 32;
+    const util = 0.5;
+    const fgMult = p.fg ? (p.lowram ? 2 : 3) : 1;
+    const rawDelta = p.live * (1.0 / util - 1.0);
+    let regime = 'heaptargetutilization';
+    let clamped = rawDelta;
+    if (rawDelta < minFree) { clamped = minFree; regime = 'heapminfree'; }
+    else if (rawDelta > maxFree) { clamped = maxFree; regime = 'heapmaxfree'; }
+    const delta = clamped * fgMult;
+    let target = p.live + delta;
+    if (target > p.gl) { target = p.gl; regime = 'heapgrowthlimit'; }
+    return { minFree, maxFree, util, fgMult, delta, target, regime };
+  }
+  function runFullSimulation(rawP) {
+    const p = {
+      mem: Math.max(512, Number(rawP.mem) || 8192),
+      dma: rawP.dma !== undefined ? Math.max(0, Number(rawP.dma)) : 0,
+      live: Math.max(4, Number(rawP.live) || 100),
+      rate: Math.max(0.1, Number(rawP.rate) || 2.0),
+      gccpuMs: Math.max(5, Number(rawP.gccpuMs) || 200),
+      cf: Math.max(0.1, Number(rawP.cf) || 1.0),
+      gl: Math.max(32, Number(rawP.gl) || 256),
+      mode: rawP.mode === 'burst_idle' ? 'burst_idle' : 'steady',
+      fg: Boolean(rawP.fg),
+      lowram: Boolean(rawP.lowram),
+      cores: [4, 6, 8].includes(Number(rawP.cores)) ? Number(rawP.cores) : (rawP.lowram || Number(rawP.mem) <= 2048 ? 4 : 8),
+    };
+    const T = 60.0;
+    const dt = 0.02;
+    const steps = Math.round(T / dt);
+    const effMem = p.mem / p.cf;
+    const gcCpuS = p.gccpuMs / 1000;
+    const threshold = 0.5 * gcCpuS * effMem;
+    const legacy = computeLegacyConfig(p);
+    const effectiveLive = Math.min(p.live, p.gl - 4);
+    const burstEnd = 2.0;
+    // Telemetry system capacity constants
+    const realAvail = Math.max(256, p.mem - p.dma);
+    const sysFloor = Math.min(realAvail * 0.55, 220 + 0.08 * p.mem);
+    const headroom = Math.max(64, realAvail - sysFloor);
+    const nCores = p.cores;
+    const gcWallS = Math.max(dt, gcCpuS * (p.lowram ? 1.35 : 1.1));
+    const gcCores = Math.min(1.3, (gcCpuS / gcWallS) * 1.15);
+    const lowRamAmp = p.lowram ? 2.2 : 1.0;
+    const allocCostPerMiB = p.lowram ? 0.0085 : 0.0035;
+    const alphaCpu = 1 - Math.exp(-dt / 0.5);
+    const alpha10 = 1 - Math.exp(-dt / 10.0);
+    const tbTrace = [];
+    const utTrace = [];
+    const targetCurve = [];
+    const tbCheckDots = [];
+    const tbStwMarkers = [];
+    const utStwMarkers = [];
+    const telemetryTrace = [];
+    let tbDead = 0, tbProg = 0, tbLastGcT = 0, tbGcCount = 0, tbPeakDead = 0, tbCapHits = 0, tbFirstGcIdx = -1;
+    let nextCheckT = null;
+    let utDead = 0, utGcCount = 0, utPeakDead = 0, utCapHits = 0;
+    let tbGcRemainingS = 0, tbStwRemainingS = 0;
+    let utGcRemainingS = 0, utStwRemainingS = 0;
+    let tbCpuSmooth = 0, tbOverheadSmooth = 0;
+    let utCpuSmooth = 0, utOverheadSmooth = 0;
+    let tbSomeAvg10 = 0, tbFullAvg10 = 0;
+    let utSomeAvg10 = 0, utFullAvg10 = 0;
+    let tbCpuSum = 0, tbPeakCpu = 0, tbOverheadSum = 0, tbPeakOverhead = 0;
+    let utCpuSum = 0, utPeakCpu = 0;
+    let tbPsiSomeMax = 0, tbPsiFullMax = 0;
+    let utPsiSomeMax = 0, utPsiFullMax = 0;
+    // Initial point t = 0
+    tbTrace.push({ t: 0, heap: effectiveLive, dead: 0 });
+    utTrace.push({ t: 0, heap: effectiveLive, dead: 0 });
+    telemetryTrace.push({
+      t: 0,
+      tbHeap: effectiveLive, utHeap: effectiveLive,
+      tbCpu: 0, tbOverhead: 0, utCpu: 0, utOverhead: 0,
+      tbSome: 0, tbFull: 0, utSome: 0, utFull: 0,
+      tbSInst: 0, tbFInst: 0, utSInst: 0, utFInst: 0,
+    });
+    for (let i = 0; i < steps; i++) {
+      const t = i * dt;
+      const tNext = (i + 1) * dt;
+      const rNow = (p.mode === 'burst_idle' && t > burstEnd) ? 0 : p.rate;
+      if (tbGcCount === 0 && t > 0.04) {
+        const elapsed = t - tbLastGcT;
+        const estDead = (p.mode === 'burst_idle' && t > burstEnd)
+          ? Math.max(0, (threshold - 0.5 * (p.rate * burstEnd) * burstEnd) / Math.max(elapsed - burstEnd, 0.05))
+          : threshold / (0.5 * elapsed);
+        targetCurve.push({ t, target: Math.min(p.gl + 20, effectiveLive + estDead) });
+      }
+      const prevTbDead = tbDead;
+      tbDead += rNow * dt;
+      utDead += rNow * dt;
+      if (tbDead > tbPeakDead) tbPeakDead = tbDead;
+      if (utDead > utPeakDead) utPeakDead = utDead;
+      tbProg += 0.5 * (prevTbDead + tbDead) * dt;
+      if (p.mode === 'burst_idle' && t > burstEnd && tbGcCount === 0 && tbDead > 0.5) {
+        if (nextCheckT === null) nextCheckT = burstEnd + Math.min(1.5, Math.max(0.6, (threshold - tbProg) / tbDead * 0.45));
+        if (t >= nextCheckT) {
+          tbCheckDots.push({ t, heap: effectiveLive + tbDead });
+          const remT = Math.max(0.25, (threshold - tbProg) / tbDead);
+          nextCheckT = t + Math.max(0.45, remT * 0.45);
+        }
+      }
+      // Compute memory pressure & latch ceiling hit BEFORE GC resets dead=0
+      const tbAppMem = effectiveLive + tbDead;
+      const tbSat = Math.max(0, tbAppMem / headroom);
+      const tbW = Math.max(0, tbSat - 0.14);
+      const tbReclaimP = 2.8 * Math.pow(tbW, 1.45);
+      const tbChurnP = (rNow / Math.max(64, headroom)) * lowRamAmp * 1.15;
+      const tbIsCapHit = tbAppMem >= p.gl;
+      const utAppMem = effectiveLive + utDead;
+      const utSat = Math.max(0, utAppMem / headroom);
+      const utW = Math.max(0, utSat - 0.14);
+      const utReclaimP = 2.8 * Math.pow(utW, 1.45);
+      const utChurnP = (rNow / Math.max(64, headroom)) * lowRamAmp * 1.15;
+      const utIsCapHit = rNow > 0 && utAppMem >= p.gl;
+      // Record heap trace BEFORE reset so sawtooth peaks are sharp and align with GC start
+      tbTrace.push({ t: tNext, heap: tbAppMem, dead: tbDead });
+      utTrace.push({ t: tNext, heap: utAppMem, dead: utDead });
+      const tbHeapSnap = tbAppMem;
+      const utHeapSnap = utAppMem;
+      if (tbProg >= threshold || tbIsCapHit) {
+        if (tbIsCapHit) {
+          tbCapHits++;
+          tbStwRemainingS = Math.max(tbStwRemainingS, gcWallS);
+          tbStwMarkers.push({ t: tNext, heap: Math.min(p.gl, tbAppMem) });
+        }
+        if (tbFirstGcIdx === -1) tbFirstGcIdx = tbTrace.length - 1;
+        tbGcCount++;
+        tbGcRemainingS = Math.max(tbGcRemainingS, gcWallS);
+        tbDead = 0;
+        tbProg = 0;
+        tbLastGcT = tNext;
+        nextCheckT = null;
+        tbTrace.push({ t: tNext, heap: effectiveLive, dead: 0 });
+      }
+      if (rNow > 0 && utAppMem >= legacy.target) {
+        if (utIsCapHit) {
+          utCapHits++;
+          utStwRemainingS = Math.max(utStwRemainingS, gcWallS);
+          utStwMarkers.push({ t: tNext, heap: Math.min(p.gl, utAppMem) });
+        }
+        utGcCount++;
+        utGcRemainingS = Math.max(utGcRemainingS, gcWallS);
+        utDead = 0;
+        utTrace.push({ t: tNext, heap: effectiveLive, dead: 0 });
+      }
+      // Time-based CPU & PSI
+      const tbActiveFrac = clamp(0, 1, tbGcRemainingS / dt);
+      const tbStwFrac = clamp(0, 1, tbStwRemainingS / dt);
+      const tbGcCpuInst = tbActiveFrac * (gcCores / nCores) * 100;
+      const tbAppCpuInst = 100 * Math.min(0.85, (rNow * allocCostPerMiB) / nCores);
+      const tbKswapdCpuInst = 100 * Math.min(0.60, (0.32 * tbReclaimP + 0.18 * tbChurnP) / Math.sqrt(nCores / 4));
+      const tbCpuRaw = clamp(0, 100, tbAppCpuInst + tbGcCpuInst + tbKswapdCpuInst);
+      const tbOverheadRaw = clamp(0, tbCpuRaw, tbGcCpuInst + tbKswapdCpuInst);
+      tbCpuSmooth = clamp(0, 100, tbCpuSmooth * (1 - alphaCpu) + tbCpuRaw * alphaCpu);
+      tbOverheadSmooth = clamp(0, tbCpuSmooth, tbOverheadSmooth * (1 - alphaCpu) + tbOverheadRaw * alphaCpu);
+      const tbGcStall = tbStwFrac > 0 ? 0.42 * tbStwFrac : (tbActiveFrac > 0 ? 0.04 * tbActiveFrac * (p.gccpuMs / 200) : 0);
+      const tbDrive = 0.65 * tbReclaimP + 0.95 * tbChurnP + tbGcStall;
+      const tbSInst = clamp(0, 100, 100 * (1 - Math.exp(-tbDrive)));
+      const tbThrash = clamp(0, 1, 0.45 * Math.min(1, tbSat / 0.65) + 0.45 * Math.min(1, tbChurnP / 0.40) + 0.35 * tbStwFrac);
+      const tbFullRatio = clamp(0, 0.85, 0.05 + 0.65 * tbThrash);
+      const tbFInst = clamp(0, tbSInst, tbSInst * tbFullRatio);
+      tbSomeAvg10 = clamp(0, 100, tbSomeAvg10 * (1 - alpha10) + tbSInst * alpha10);
+      tbFullAvg10 = clamp(0, tbSomeAvg10, tbFullAvg10 * (1 - alpha10) + tbFInst * alpha10);
+      tbGcRemainingS = Math.max(0, tbGcRemainingS - dt);
+      tbStwRemainingS = Math.max(0, tbStwRemainingS - dt);
+      // Utilization-based CPU & PSI
+      const utActiveFrac = clamp(0, 1, utGcRemainingS / dt);
+      const utStwFrac = clamp(0, 1, utStwRemainingS / dt);
+      const utGcCpuInst = utActiveFrac * (gcCores / nCores) * 100;
+      const utAppCpuInst = 100 * Math.min(0.85, (rNow * allocCostPerMiB) / nCores);
+      const utKswapdCpuInst = 100 * Math.min(0.60, (0.32 * utReclaimP + 0.18 * utChurnP) / Math.sqrt(nCores / 4));
+      const utCpuRaw = clamp(0, 100, utAppCpuInst + utGcCpuInst + utKswapdCpuInst);
+      const utOverheadRaw = clamp(0, utCpuRaw, utGcCpuInst + utKswapdCpuInst);
+      utCpuSmooth = clamp(0, 100, utCpuSmooth * (1 - alphaCpu) + utCpuRaw * alphaCpu);
+      utOverheadSmooth = clamp(0, utCpuSmooth, utOverheadSmooth * (1 - alphaCpu) + utOverheadRaw * alphaCpu);
+      const utGcStall = utStwFrac > 0 ? 0.42 * utStwFrac : (utActiveFrac > 0 ? 0.04 * utActiveFrac * (p.gccpuMs / 200) : 0);
+      const utDrive = 0.65 * utReclaimP + 0.95 * utChurnP + utGcStall;
+      const utSInst = clamp(0, 100, 100 * (1 - Math.exp(-utDrive)));
+      const utThrash = clamp(0, 1, 0.45 * Math.min(1, utSat / 0.65) + 0.45 * Math.min(1, utChurnP / 0.40) + 0.35 * utStwFrac);
+      const utFullRatio = clamp(0, 0.85, 0.05 + 0.65 * utThrash);
+      const utFInst = clamp(0, utSInst, utSInst * utFullRatio);
+      utSomeAvg10 = clamp(0, 100, utSomeAvg10 * (1 - alpha10) + utSInst * alpha10);
+      utFullAvg10 = clamp(0, utSomeAvg10, utFullAvg10 * (1 - alpha10) + utFInst * alpha10);
+      utGcRemainingS = Math.max(0, utGcRemainingS - dt);
+      utStwRemainingS = Math.max(0, utStwRemainingS - dt);
+      // Accumulate KPIs
+      tbCpuSum += tbCpuRaw;
+      if (tbCpuSmooth > tbPeakCpu) tbPeakCpu = tbCpuSmooth;
+      tbOverheadSum += tbOverheadRaw;
+      if (tbOverheadSmooth > tbPeakOverhead) tbPeakOverhead = tbOverheadSmooth;
+      utCpuSum += utCpuRaw;
+      if (utCpuSmooth > utPeakCpu) utPeakCpu = utCpuSmooth;
+      if (tbSomeAvg10 > tbPsiSomeMax) tbPsiSomeMax = tbSomeAvg10;
+      if (tbFullAvg10 > tbPsiFullMax) tbPsiFullMax = tbFullAvg10;
+      if (utSomeAvg10 > utPsiSomeMax) utPsiSomeMax = utSomeAvg10;
+      if (utFullAvg10 > utPsiFullMax) utPsiFullMax = utFullAvg10;
+      // Sample every 0.1s (5 steps) for crisp Chart A/B/C rendering and testing
+      if ((i + 1) % 5 === 0) {
+        telemetryTrace.push({
+          t: tNext,
+          tbHeap: tbHeapSnap,
+          utHeap: utHeapSnap,
+          tbCpu: tbCpuSmooth,
+          tbOverhead: tbOverheadSmooth,
+          utCpu: utCpuSmooth,
+          utOverhead: utOverheadSmooth,
+          tbSome: tbSomeAvg10,
+          tbFull: tbFullAvg10,
+          utSome: utSomeAvg10,
+          utFull: utFullAvg10,
+          tbSInst,
+          tbFInst,
+          utSInst,
+          utFInst,
+        });
+      }
+    }
+    const tGcTheo = Math.sqrt((gcCpuS * effMem) / p.rate);
+    const peakTheo = p.rate * tGcTheo;
+    const cpuPctTb = p.mode === 'steady'
+      ? (tbGcCount > 0 ? (tbGcCount * gcCpuS / T) * 100 : (gcCpuS / tGcTheo) * 100)
+      : (tbGcCount * gcCpuS / T) * 100;
+    const cpuPctUt = (utGcCount * gcCpuS / T) * 100;
+    const firstCycleEndT = tbFirstGcIdx !== -1 ? tbTrace[tbFirstGcIdx].t : T;
+    return {
+      T, params: p, effMem, realAvail, headroom, gcCpuS, threshold, legacy, effectiveLive, burstEnd,
+      tbTrace, utTrace, targetCurve, tbCheckDots, tbStwMarkers, utStwMarkers, telemetryTrace,
+      tbGcCount, utGcCount, tbPeakDead, utPeakDead, utEndDead: utDead,
+      tGcTheo, peakTheo, cpuPctTb, cpuPctUt, tbCapHits, utCapHits, firstCycleEndT,
+      tbAvgCpu: tbCpuSum / steps, tbPeakCpu, tbAvgOverhead: tbOverheadSum / steps, tbPeakOverhead,
+      utAvgCpu: utCpuSum / steps, utPeakCpu,
+      tbPsiSomeMax, tbPsiSomeEnd: tbSomeAvg10, tbPsiFullMax, tbPsiFullEnd: tbFullAvg10,
+      utPsiSomeMax, utPsiSomeEnd: utSomeAvg10, utPsiFullMax, utPsiFullEnd: utFullAvg10,
+    };
+  }
+  window.__boochGcSimMath = { PRESETS, computeLegacyConfig, runFullSimulation };
+  function initSimulator(root) {
+    if (!root || root.dataset.gcInitialized === '1') return;
+    root.dataset.gcInitialized = '1';
+    const instId = Math.random().toString(36).slice(2, 7);
+    const q = (sel) => root.querySelector(sel);
+    const qa = (sel) => Array.from(root.querySelectorAll(sel));
+    // Assign unique IDs for label/input accessibility
+    qa('[data-gc-input]').forEach((inp) => {
+      const key = inp.dataset.gcInput;
+      const uid = 'gc-' + instId + '-' + key;
+      inp.id = uid;
+      const lbl = q('[data-gc-label="' + key + '"]');
+      if (lbl) lbl.setAttribute('for', uid);
+    });
+    // State synced between Tab 1 & Tab 4
+    const state = { ...PRESETS.official_8g, activePreset: 'official_8g' };
+    function getPalette() {
+      const cs = getComputedStyle(root);
+      const pick = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+      return {
+        fg: pick('--gc-fg', '#E7EAE5'),
+        muted: pick('--gc-muted', '#969E98'),
+        border: pick('--gc-border', 'rgba(231,234,229,0.16)'),
+        card: pick('--gc-card', '#191E1C'),
+        bg: pick('--gc-bg', '#141817'),
+        primary: pick('--gc-primary', '#D6856A'),
+        c1: pick('--gc-c1', '#D6856A'),
+        c2: pick('--gc-c2', '#8FB395'),
+        c3: pick('--gc-c3', '#EAB308'),
+        c4: pick('--gc-c4', '#60A5FA'),
+        c5: pick('--gc-c5', '#C084FC'),
+        success: pick('--gc-success', '#8FB395'),
+        warning: pick('--gc-warning', '#F59E0B'),
+        error: pick('--gc-error', '#F87171'),
+      };
+    }
+    function syncSlider(el) {
+      el.style.setProperty('--attr-min', el.min || '0');
+      el.style.setProperty('--attr-max', el.max || '100');
+      el.style.setProperty('--control-value', el.value);
+    }
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(240, Math.floor(rect.width || canvas.parentElement?.clientWidth || 300));
+      const h = Math.max(150, Math.floor(rect.height || parseInt(canvas.style.height, 10) || 240));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+    // Tabs
+    const tabs = qa('[role="tab"]');
+    const panels = qa('[role="tabpanel"]');
+    function selectTab(selected, shouldFocus) {
+      tabs.forEach((tab, idx) => {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        const panel = panels[idx];
+        if (active) {
+          panel.removeAttribute('hidden');
+          panel.setAttribute('tabindex', '0');
+        } else {
+          panel.hidden = true;
+          panel.removeAttribute('tabindex');
+        }
+      });
+      if (shouldFocus) {
+        selected.focus();
+        selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+      requestAnimationFrame(renderAll);
+    }
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectTab(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx !== -1) {
+          e.preventDefault();
+          selectTab(tabs[nextIdx], true);
+        }
+      });
+    });
+    function syncControlsFromState() {
+      const formatters = {
+        mem: (v) => v + ' MiB',
+        dma: (v) => v + ' MiB',
+        live: (v) => v + ' MiB',
+        rate: (v) => Number(v).toFixed(1) + ' MiB/s',
+        gccpuMs: (v) => v + ' ms',
+        cf: (v) => Number(v).toFixed(1) + '×',
+        gl: (v) => v + ' MiB',
+      };
+      qa('[data-gc-bind]').forEach((el) => {
+        const key = el.dataset.gcBind;
+        if (el.type === 'radio') {
+          el.checked = state[key] === el.value;
+        } else if (el.type === 'checkbox') {
+          el.checked = Boolean(state[key]);
+        } else {
+          el.value = String(state[key]);
+          syncSlider(el);
+          if (formatters[key]) el.setAttribute('aria-valuetext', formatters[key](state[key]));
+        }
+      });
+      Object.entries(formatters).forEach(([key, fmt]) => {
+        qa('[data-gc-val="' + key + '"]').forEach((span) => {
+          span.textContent = fmt(state[key]);
+        });
+      });
+      qa('[data-gc-preset]').forEach((btn) => {
+        btn.dataset.active = btn.dataset.gcPreset === state.activePreset ? 'true' : 'false';
+      });
+      qa('[data-gc-cores]').forEach((btn) => {
+        btn.dataset.active = Number(btn.dataset.gcCores) === state.cores ? 'true' : 'false';
+      });
+    }
+    function applyPreset(name) {
+      const pre = PRESETS[name];
+      if (!pre) return;
+      Object.assign(state, pre, { activePreset: name });
+      renderS1AndT4();
+    }
+    qa('[data-gc-bind]').forEach((el) => {
+      const evt = el.type === 'range' ? 'input' : 'change';
+      el.addEventListener(evt, () => {
+        const key = el.dataset.gcBind;
+        if (el.type === 'radio') {
+          if (el.checked) state[key] = el.value;
+        } else if (el.type === 'checkbox') {
+          state[key] = el.checked;
+        } else {
+          state[key] = Number(el.value);
+        }
+        state.activePreset = '';
+        renderS1AndT4();
+      });
+    });
+    qa('[data-gc-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.gcPreset));
+    });
+    qa('[data-gc-cores]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cores = Number(btn.dataset.gcCores);
+        renderS1AndT4();
+      });
+    });
+    const t4CompareEl = q('[data-gc="t4-compare"]');
+    const t4FullScaleEl = q('[data-gc="t4-fullscale"]');
+    if (t4CompareEl) t4CompareEl.addEventListener('change', () => renderS1AndT4());
+    if (t4FullScaleEl) t4FullScaleEl.addEventListener('change', () => renderS1AndT4());
+    function drawSawtooth(sim) {
+      const canvas = q('[data-gc="canvas-sawtooth"]');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const pal = getPalette();
+      const p = sim.params;
+      ctx.clearRect(0, 0, w, h);
+      const pad = { l: 48, r: 14, t: 16, b: 28 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const maxY = Math.max(p.gl * 1.08, sim.legacy.target * 1.12, sim.effectiveLive + sim.tbPeakDead * 1.15, 100);
+      const xOf = (t) => pad.l + (t / sim.T) * pw;
+      const yOf = (mb) => pad.t + ph - (clamp(0, maxY, mb) / maxY) * ph;
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = pal.muted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxY / 4) * i;
+        const y = yOf(val);
+        ctx.beginPath();
+        ctx.globalAlpha = 0.55;
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(pad.l + pw, y);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillText(String(Math.round(val)), pad.l - 6, y);
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let t = 0; t <= 60; t += 10) ctx.fillText(t + 's', xOf(t), pad.t + ph + 7);
+      ctx.save();
+      ctx.strokeStyle = pal.error;
+      ctx.globalAlpha = 0.65;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yOf(p.gl));
+      ctx.lineTo(pad.l + pw, yOf(p.gl));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.error;
+      ctx.globalAlpha = 0.9;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('growth_limit ' + p.gl + ' MiB', pad.l + pw - 4, yOf(p.gl) - 3);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = pal.muted;
+      ctx.globalAlpha = 0.5;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yOf(sim.effectiveLive));
+      ctx.lineTo(pad.l + pw, yOf(sim.effectiveLive));
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = pal.c1;
+      ctx.globalAlpha = 0.16;
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yOf(sim.effectiveLive));
+      for (const pt of sim.tbTrace) {
+        if (pt.t > sim.firstCycleEndT) break;
+        ctx.lineTo(xOf(pt.t), yOf(pt.heap));
+      }
+      ctx.lineTo(xOf(sim.firstCycleEndT), yOf(sim.effectiveLive));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      if (sim.targetCurve.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = pal.c2;
+        ctx.lineWidth = 1.75;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (const pt of sim.targetCurve) {
+          if (pt.target > maxY * 0.99) continue;
+          const x = xOf(pt.t), y = yOf(pt.target);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.strokeStyle = pal.c4;
+      ctx.lineWidth = 1.65;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      sim.utTrace.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.heap));
+        else ctx.lineTo(xOf(pt.t), yOf(pt.heap));
+      });
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = pal.c1;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      sim.tbTrace.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.heap));
+        else ctx.lineTo(xOf(pt.t), yOf(pt.heap));
+      });
+      ctx.stroke();
+      ctx.restore();
+      if (sim.tbCheckDots.length > 0) {
+        ctx.save();
+        ctx.fillStyle = pal.c3;
+        for (const pt of sim.tbCheckDots) {
+          const x = xOf(pt.t), y = yOf(pt.heap);
+          ctx.beginPath();
+          ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.fillStyle = pal.muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('MiB', 4, 4);
+    }
+    function drawT4Charts(sim) {
+      const compare = t4CompareEl ? t4CompareEl.checked : true;
+      const fullPsiScale = t4FullScaleEl ? t4FullScaleEl.checked : false;
+      const pal = getPalette();
+      const p = sim.params;
+      const tr = sim.telemetryTrace;
+      // Chart A: Waveform + STW markers
+      const cWave = q('[data-gc="canvas-t4-wave"]');
+      if (cWave && cWave.offsetParent !== null) {
+        const { ctx, w, h } = setupCanvas(cWave);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 48, r: 14, t: 16, b: 24 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+        const maxY = Math.max(p.gl * 1.1, sim.effectiveLive + sim.tbPeakDead * 1.15, compare ? sim.effectiveLive + sim.utPeakDead * 1.15 : 0, 80);
+        const xOf = (t) => pad.l + (t / sim.T) * pw;
+        const yOf = (v) => pad.t + ph - (clamp(0, maxY, v) / maxY) * ph;
+        ctx.strokeStyle = pal.border;
+        ctx.fillStyle = pal.muted;
+        ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const v = (maxY / 4) * i;
+          const y = yOf(v);
+          ctx.beginPath(); ctx.globalAlpha = 0.55; ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.fillText(String(Math.round(v)), pad.l - 6, y);
+        }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let t = 0; t <= 60; t += 10) ctx.fillText(t + 's', xOf(t), pad.t + ph + 5);
+        ctx.save();
+        ctx.strokeStyle = pal.error; ctx.globalAlpha = 0.65; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(p.gl)); ctx.lineTo(pad.l + pw, yOf(p.gl)); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = pal.error; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText('growth_limit ' + p.gl + ' MiB', pad.l + pw - 4, yOf(p.gl) - 2);
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = pal.muted; ctx.globalAlpha = 0.45; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(sim.effectiveLive)); ctx.lineTo(pad.l + pw, yOf(sim.effectiveLive)); ctx.stroke();
+        ctx.restore();
+        if (compare) {
+          ctx.save();
+          ctx.strokeStyle = pal.c4; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.8; ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          sim.utTrace.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.heap)); else ctx.lineTo(xOf(pt.t), yOf(pt.heap));
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.strokeStyle = pal.c1; ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        sim.tbTrace.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.heap)); else ctx.lineTo(xOf(pt.t), yOf(pt.heap));
+        });
+        ctx.stroke();
+        ctx.restore();
+        if (sim.tbStwMarkers.length > 0) {
+          ctx.save();
+          ctx.fillStyle = pal.error;
+          for (const mk of sim.tbStwMarkers) {
+            const x = xOf(mk.t), y = yOf(mk.heap);
+            ctx.beginPath();
+            ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+        if (compare && sim.utStwMarkers.length > 0) {
+          ctx.save();
+          ctx.strokeStyle = pal.warning;
+          ctx.lineWidth = 1.5;
+          for (const mk of sim.utStwMarkers) {
+            const x = xOf(mk.t), y = yOf(mk.heap);
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        ctx.fillStyle = pal.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('MiB', 4, 4);
+      }
+      // Chart B: CPU%
+      const cCpu = q('[data-gc="canvas-t4-cpu"]');
+      if (cCpu && cCpu.offsetParent !== null) {
+        const { ctx, w, h } = setupCanvas(cCpu);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 48, r: 14, t: 16, b: 24 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+        const rawMaxCpu = Math.max(10, sim.tbPeakCpu, compare ? sim.utPeakCpu : 0);
+        const maxY = Math.min(100, Math.ceil((rawMaxCpu * 1.18) / 10) * 10);
+        const xOf = (t) => pad.l + (t / sim.T) * pw;
+        const yOf = (v) => pad.t + ph - (clamp(0, maxY, v) / maxY) * ph;
+        ctx.strokeStyle = pal.border;
+        ctx.fillStyle = pal.muted;
+        ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const v = (maxY / 4) * i;
+          const y = yOf(v);
+          ctx.beginPath(); ctx.globalAlpha = 0.55; ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.fillText(Math.round(v) + '%', pad.l - 6, y);
+        }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let t = 0; t <= 60; t += 10) ctx.fillText(t + 's', xOf(t), pad.t + ph + 5);
+        // Filled GC + kswapd overhead area
+        ctx.save();
+        ctx.fillStyle = pal.c3;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), yOf(0));
+        tr.forEach((pt) => ctx.lineTo(xOf(pt.t), yOf(pt.tbOverhead)));
+        ctx.lineTo(xOf(sim.T), yOf(0));
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = pal.c3;
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        tr.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.tbOverhead)); else ctx.lineTo(xOf(pt.t), yOf(pt.tbOverhead));
+        });
+        ctx.stroke();
+        ctx.restore();
+        if (compare) {
+          ctx.save();
+          ctx.strokeStyle = pal.c4; ctx.lineWidth = 1.65; ctx.globalAlpha = 0.85; ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          tr.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.utCpu)); else ctx.lineTo(xOf(pt.t), yOf(pt.utCpu));
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.strokeStyle = pal.c1; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        tr.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.tbCpu)); else ctx.lineTo(xOf(pt.t), yOf(pt.tbCpu));
+        });
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = pal.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('CPU%', 4, 4);
+      }
+      // Chart C: Memory PSI some & full
+      const cPsi = q('[data-gc="canvas-t4-psi"]');
+      if (cPsi && cPsi.offsetParent !== null) {
+        const { ctx, w, h } = setupCanvas(cPsi);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 48, r: 14, t: 16, b: 24 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+        const rawMaxPsi = Math.max(5, sim.tbPsiSomeMax, compare ? sim.utPsiSomeMax : 0);
+        const maxY = fullPsiScale ? 100 : Math.min(100, Math.ceil((rawMaxPsi * 1.2) / 5) * 5);
+        const xOf = (t) => pad.l + (t / sim.T) * pw;
+        const yOf = (v) => pad.t + ph - (clamp(0, maxY, v) / maxY) * ph;
+        ctx.strokeStyle = pal.border;
+        ctx.fillStyle = pal.muted;
+        ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= 4; i++) {
+          const v = (maxY / 4) * i;
+          const y = yOf(v);
+          ctx.beginPath(); ctx.globalAlpha = 0.55; ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.fillText(Math.round(v) + '%', pad.l - 6, y);
+        }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let t = 0; t <= 60; t += 10) ctx.fillText(t + 's', xOf(t), pad.t + ph + 5);
+        if (maxY >= 20) {
+          ctx.save();
+          ctx.strokeStyle = pal.warning; ctx.globalAlpha = 0.75; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(20)); ctx.lineTo(pad.l + pw, yOf(20)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = pal.warning; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+          ctx.fillText('LMKD partial stall 20%', pad.l + pw - 4, yOf(20) - 2);
+          ctx.restore();
+        }
+        if (maxY >= 70) {
+          ctx.save();
+          ctx.strokeStyle = pal.error; ctx.globalAlpha = 0.8; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(70)); ctx.lineTo(pad.l + pw, yOf(70)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = pal.error; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+          ctx.fillText('LMKD complete stall 70%', pad.l + pw - 4, yOf(70) - 2);
+          ctx.restore();
+        }
+        // Fill under TB full avg10
+        ctx.save();
+        ctx.fillStyle = pal.error;
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), yOf(0));
+        tr.forEach((pt) => ctx.lineTo(xOf(pt.t), yOf(pt.tbFull)));
+        ctx.lineTo(xOf(sim.T), yOf(0));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        if (compare) {
+          ctx.save();
+          ctx.strokeStyle = pal.c4; ctx.lineWidth = 1.65; ctx.globalAlpha = 0.85; ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          tr.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.utSome)); else ctx.lineTo(xOf(pt.t), yOf(pt.utSome));
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.strokeStyle = pal.c1; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        tr.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.tbSome)); else ctx.lineTo(xOf(pt.t), yOf(pt.tbSome));
+        });
+        ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = pal.error; ctx.lineWidth = 1.85;
+        ctx.beginPath();
+        tr.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(xOf(pt.t), yOf(pt.tbFull)); else ctx.lineTo(xOf(pt.t), yOf(pt.tbFull));
+        });
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = pal.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('PSI%', 4, 4);
+      }
+    }
+    function renderS1AndT4() {
+      syncControlsFromState();
+      const sim = runFullSimulation(state);
+      const p = sim.params;
+      const leg = sim.legacy;
+      q('[data-gc="s1-threshold-badge"]').textContent = 'threshold: ' + sim.threshold.toFixed(1) + ' MiB·s';
+      q('[data-gc="s1-legacy-note"]').textContent =
+        '舊制換算：minfree=' + leg.minFree + ' / maxfree=' + leg.maxFree + ' MiB × 前景倍率 ' + leg.fgMult + 'x' +
+        (p.fg && p.lowram ? '（low_ram=true 已將預設壓回 2x）' : '') +
+        ' → target=' + leg.target.toFixed(1) + ' MiB（' + leg.regime + '）。';
+      const realAvail = sim.realAvail;
+      const effPeak = p.mode === 'steady' ? sim.peakTheo : sim.tbPeakDead;
+      const artRamPct = (effPeak / p.mem) * 100;
+      const realRamPct = (effPeak / realAvail) * 100;
+      const distRatio = p.mem / realAvail;
+      q('[data-gc="kpi-tb-count"]').textContent = sim.tbGcCount + ' 次';
+      q('[data-gc="kpi-tb-interval"]').textContent = p.mode === 'steady' ? sim.tGcTheo.toFixed(2) + ' s' : sim.firstCycleEndT.toFixed(2) + ' s (首次)';
+      q('[data-gc="kpi-tb-peak"]').textContent = sim.tbPeakDead.toFixed(1) + ' MiB';
+      q('[data-gc="kpi-tb-ratio"]').textContent = p.mode === 'steady'
+        ? (sim.gcCpuS / sim.tGcTheo * 100).toFixed(2) + '% / ' + (Math.min(sim.peakTheo, p.gl - sim.effectiveLive) / sim.effMem * 100).toFixed(2) + '%'
+        : sim.cpuPctTb.toFixed(2) + '% / ' + (effPeak / sim.effMem * 100).toFixed(2) + '%';
+      const tbBadge = q('[data-gc="kpi-tb-badge"]');
+      if (sim.tbCapHits > 0) {
+        tbBadge.textContent = '撞上限 ×' + sim.tbCapHits;
+        tbBadge.style.color = 'var(--gc-error)';
+      } else if (p.mode === 'burst_idle') {
+        tbBadge.textContent = '待機自動回收 ✓';
+        tbBadge.style.color = 'var(--gc-success)';
+      } else {
+        tbBadge.textContent = '自動平衡';
+        tbBadge.style.color = 'var(--gc-primary)';
+      }
+      q('[data-gc="kpi-tb-dma"]').innerHTML = p.dma > 0
+        ? 'DMA 吃掉 <strong>' + p.dma + ' MiB</strong>：真實可用剩 <strong>' + realAvail + ' MiB</strong>，ART 少算了 <strong>' + distRatio.toFixed(2) + '×</strong>（真實死物件佔比 <strong>' + realRamPct.toFixed(2) + '%</strong> vs 未扣 DMA 的 ' + artRamPct.toFixed(2) + '%）。'
+        : '未設定 ION/DMA-BUF 保留區：ART 看到的 MemTotal 等於真實可用 RAM（' + p.mem + ' MiB）。';
+      q('[data-gc="kpi-ut-regime"]').textContent = leg.regime;
+      q('[data-gc="kpi-ut-count"]').textContent = sim.utGcCount + ' 次';
+      q('[data-gc="kpi-ut-interval"]').textContent = sim.utGcCount > 0 ? (sim.T / sim.utGcCount).toFixed(2) + ' s' : '永不觸發';
+      q('[data-gc="kpi-ut-peak"]').textContent = leg.delta.toFixed(1) + ' MiB';
+      q('[data-gc="kpi-ut-ratio"]').textContent = sim.cpuPctUt.toFixed(2) + '% / ' + sim.utEndDead.toFixed(1) + ' MiB';
+      q('[data-gc="kpi-ut-note"]').textContent = p.mode === 'burst_idle'
+        ? (sim.utEndDead > 1 ? '停止配置後 heap 停在 target 下方，' + sim.utEndDead.toFixed(1) + ' MiB 死物件一路卡到 60s 都清不掉。' : '剛好收乾淨。')
+        : '舊制 delta 固定只看 live heap，配置率 R 暴增時 CPU% 會線性炸開。';
+      const ins = q('[data-gc="s1-insight"]');
+      if (p.mode === 'burst_idle') {
+        ins.innerHTML = '<strong>關鍵體悟（三角→矩形）：</strong>爆發期 2 秒先累積了 <code class="gc-code">' + (0.5 * p.rate * 4).toFixed(0) + ' MiB·s</code> 面積，停手後改以矩形平推，在 <strong>t = ' + sim.firstCycleEndT.toFixed(2) + ' s</strong> 由 <code class="gc-code">TimebasedGcThresholdCheck</code> 自動觸發回收；舊制則卡死 ' + sim.utEndDead.toFixed(1) + ' MiB 垃圾直到下次配物件。';
+      } else if (sim.tbCapHits > 0) {
+        ins.innerHTML = '<strong>警告（撞上 growth_limit）：</strong>配置率 R = ' + p.rate.toFixed(1) + ' MiB/s 讓理論死物件峰值來到 ' + sim.peakTheo.toFixed(1) + ' MiB，頂破 <code class="gc-code">growth_limit = ' + p.gl + ' MiB</code>，觸發 STW 回收。建議優先砍 R，而不是盲目放大上限。';
+      } else if (p.dma >= 400 && p.cf === 1.0) {
+        ins.innerHTML = '<strong>2GB 裝置警訊（分母失真）：</strong>ART 讀到 MemTotal=' + p.mem + ' MiB，不知 DMA 已佔 ' + p.dma + ' MiB（失真 <strong>' + distRatio.toFixed(2) + '×</strong>）。試著把 <code class="gc-code">cost_factor</code> 調到 <strong>' + distRatio.toFixed(1) + '×</strong> 左右，看峰值如何降回安全區。';
+      } else {
+        ins.innerHTML = '<strong>平方根法則正在發揮作用：</strong>穩態下 GC 間隔 <code class="gc-code">Δt = √(c·M/R) = ' + sim.tGcTheo.toFixed(2) + ' s</code>，死物件峰值 <code class="gc-code">ΔB = √(c·M·R) = ' + sim.peakTheo.toFixed(1) + ' MiB</code>。把 R 砍成 1/4，GC 次數與峰值會同時減半。';
+      }
+      // Tab 4 KPI Strip & Badge
+      q('[data-gc="t4-kpi-cpu"]').textContent = sim.tbAvgCpu.toFixed(1) + '% / ' + sim.tbPeakCpu.toFixed(1) + '%';
+      q('[data-gc="t4-kpi-cpu-sub"]').textContent = '舊制 ' + sim.utAvgCpu.toFixed(1) + '% / 峰值 ' + sim.utPeakCpu.toFixed(1) + '%（' + p.cores + ' 核）';
+      q('[data-gc="t4-kpi-some"]').textContent = sim.tbPsiSomeMax.toFixed(1) + '% / ' + sim.tbPsiSomeEnd.toFixed(1) + '%';
+      q('[data-gc="t4-kpi-some-sub"]').textContent = '舊制峰值 ' + sim.utPsiSomeMax.toFixed(1) + '% / 60s 末 ' + sim.utPsiSomeEnd.toFixed(1) + '%';
+      q('[data-gc="t4-kpi-full"]').textContent = sim.tbPsiFullMax.toFixed(1) + '% / ' + sim.tbPsiFullEnd.toFixed(1) + '%';
+      q('[data-gc="t4-kpi-full-sub"]').textContent = '舊制峰值 ' + sim.utPsiFullMax.toFixed(1) + '% / 60s 末 ' + sim.utPsiFullEnd.toFixed(1) + '%';
+      q('[data-gc="t4-kpi-avail"]').textContent = sim.realAvail + ' MiB · STW ×' + sim.tbCapHits;
+      let lmkdText = '安全（<20%）';
+      let lmkdColor = 'var(--gc-success)';
+      if (sim.tbPsiFullMax >= 70 || sim.tbPsiSomeMax >= 70) {
+        lmkdText = 'Critical（>=70%）';
+        lmkdColor = 'var(--gc-error)';
+      } else if (sim.tbPsiSomeMax >= 20) {
+        lmkdText = 'Partial Stall（>=20%）';
+        lmkdColor = 'var(--gc-warning)';
+      }
+      const lmkdSub = q('[data-gc="t4-kpi-lmkd"]');
+      lmkdSub.textContent = 'LMKD 狀態：' + lmkdText;
+      lmkdSub.style.color = lmkdColor;
+      const t4Badge = q('[data-gc="t4-lmkd-badge"]');
+      t4Badge.textContent = lmkdText;
+      t4Badge.style.color = lmkdColor;
+      const t4Ins = q('[data-gc="t4-insight"]');
+      if (sim.tbPsiSomeMax >= 20) {
+        t4Ins.innerHTML = '<strong>系統壓力警示：</strong>在 <code class="gc-code">' + p.cores + '</code> 核與真實可用 <code class="gc-code">' + sim.realAvail + ' MiB</code> 下，配置抖動推高 Memory PSI <code class="gc-code">some</code> 至 <strong>' + sim.tbPsiSomeMax.toFixed(1) + '%</strong>（跨越 LMKD 20% 警戒線），<code class="gc-code">kswapd</code>/ZRAM 與 GC CPU 搶佔將造成 UI/辨識明顯卡頓。';
+      } else if (sim.tbCapHits > 0) {
+        t4Ins.innerHTML = '<strong>撞牆 STW 發生（×' + sim.tbCapHits + '）：</strong>雖然平均 CPU 不高，但每次頂破 <code class="gc-code">growth_limit=' + p.gl + ' MiB</code> 都會觸發 <code class="gc-code">kGcCauseForAlloc</code> STW 阻塞，拉出瞬間 PSI 尖峰。';
+      } else {
+        t4Ins.innerHTML = '<strong>系統餘裕充裕：</strong>CPU 峰值 <strong>' + sim.tbPeakCpu.toFixed(1) + '%</strong>、Memory PSI <code class="gc-code">some</code> 峰值僅 <strong>' + sim.tbPsiSomeMax.toFixed(2) + '%</strong>，遠低於 LMKD 20% 警戒門檻，無顯著記憶體回收卡頓。';
+      }
+      drawSawtooth(sim);
+      drawT4Charts(sim);
+    }
+    // ---------- TAB 2: Multi-Process ROI ----------
+    const rEls = {
+      mem: q('[data-gc="r-mem"]'),
+      aRate: q('[data-gc="r-a-rate"]'),
+      dRate: q('[data-gc="r-d-rate"]'),
+    };
+    function drawRoiChart(sel, seriesList, apps, maxY, T) {
+      const canvas = q(sel);
+      if (!canvas || canvas.offsetParent === null) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const pal = getPalette();
+      ctx.clearRect(0, 0, w, h);
+      const pad = { l: 42, r: 10, t: 12, b: 24 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const xOf = (t) => pad.l + (t / T) * pw;
+      const yOf = (y) => pad.t + ph - (y / maxY) * ph;
+      ctx.strokeStyle = pal.border;
+      ctx.fillStyle = pal.muted;
+      ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxY / 4) * i;
+        const y = yOf(v);
+        ctx.beginPath(); ctx.globalAlpha = 0.5; ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillText(String(Math.round(v)), pad.l - 5, y);
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let t = 0; t <= 60; t += 15) ctx.fillText(t + 's', xOf(t), pad.t + ph + 5);
+      seriesList.forEach((arr, idx) => {
+        ctx.save();
+        ctx.strokeStyle = pal[apps[idx].colorKey];
+        ctx.lineWidth = idx === 0 || idx === 3 ? 2.1 : 1.45;
+        ctx.globalAlpha = idx === 0 || idx === 3 ? 1 : 0.72;
+        if (idx === 3) ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        arr.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(xOf(pt.t), yOf(pt.y)); else ctx.lineTo(xOf(pt.t), yOf(pt.y));
+        });
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+    function simMultiProcess() {
+      const mem = Number(rEls.mem.value);
+      const aRate = Number(rEls.aRate.value);
+      const dRate = Number(rEls.dRate.value);
+      syncSlider(rEls.mem); syncSlider(rEls.aRate); syncSlider(rEls.dRate);
+      q('[data-gc="rv-mem"]').textContent = mem + ' MiB';
+      q('[data-gc="rv-a-rate"]').textContent = aRate + ' MiB/s';
+      q('[data-gc="rv-d-rate"]').textContent = dRate.toFixed(1) + ' MiB/s';
+      const apps = [
+        { name: 'App A', live: 16, rate: aRate, colorKey: 'c1', cssVar: '--gc-c1', gcCpu: 0.08 },
+        { name: 'App B', live: 16, rate: 2.0, colorKey: 'c3', cssVar: '--gc-c3', gcCpu: 0.08 },
+        { name: 'App C', live: 96, rate: 24.0, colorKey: 'c5', cssVar: '--gc-c5', gcCpu: 0.14 },
+        { name: 'App D', live: 96, rate: dRate, colorKey: 'c4', cssVar: '--gc-c4', gcCpu: 0.14 },
+      ];
+      const T = 60.0, dt = 0.1, steps = Math.round(T / dt);
+      const utSeries = apps.map(() => []);
+      const tbSeries = apps.map(() => []);
+      const stats = apps.map((a) => ({ name: a.name, live: a.live, rate: a.rate, utGc: 0, tbGc: 0, utSum: 0, tbSum: 0 }));
+      let utCpuTotal = 0, tbCpuTotal = 0;
+      apps.forEach((a, idx) => {
+        const utDelta = Math.min(32, Math.max(8, a.live));
+        const tbThresh = 0.5 * a.gcCpu * mem;
+        let ud = 0, td = 0, tp = 0;
+        for (let i = 0; i <= steps; i++) {
+          const t = i * dt;
+          utSeries[idx].push({ t, y: ud });
+          tbSeries[idx].push({ t, y: td });
+          stats[idx].utSum += ud;
+          stats[idx].tbSum += td;
+          if (i === steps) break;
+          ud += a.rate * dt;
+          const prevTd = td;
+          td += a.rate * dt;
+          tp += 0.5 * (prevTd + td) * dt;
+          if (ud >= utDelta) { stats[idx].utGc++; utCpuTotal += a.gcCpu; utSeries[idx].push({ t: t + dt, y: ud }); ud = 0; }
+          if (tp >= tbThresh) { stats[idx].tbGc++; tbCpuTotal += a.gcCpu; tbSeries[idx].push({ t: t + dt, y: td }); td = 0; tp = 0; }
+        }
+        stats[idx].utAvg = stats[idx].utSum / (steps + 1);
+        stats[idx].tbAvg = stats[idx].tbSum / (steps + 1);
+      });
+      const utTotalMem = stats.reduce((s, x) => s + x.utAvg, 0);
+      const tbTotalMem = stats.reduce((s, x) => s + x.tbAvg, 0);
+      const utCores = utCpuTotal / T, tbCores = tbCpuTotal / T;
+      q('[data-gc="roi-ut-mem"]').textContent = '死物件 ' + utTotalMem.toFixed(1) + ' MiB';
+      q('[data-gc="roi-ut-cpu"]').textContent = 'CPU ' + utCores.toFixed(4) + ' cores';
+      q('[data-gc="roi-tb-mem"]').textContent = '死物件 ' + tbTotalMem.toFixed(1) + ' MiB';
+      q('[data-gc="roi-tb-cpu"]').textContent = 'CPU ' + tbCores.toFixed(4) + ' cores';
+      const memDiffPct = ((utTotalMem - tbTotalMem) / Math.max(1, utTotalMem)) * 100;
+      const cpuDiffPct = ((utCores - tbCores) / Math.max(0.0001, utCores)) * 100;
+      const memWord = memDiffPct >= 0 ? '省 ' + memDiffPct.toFixed(1) + '%' : '多 ' + (-memDiffPct).toFixed(1) + '%';
+      const cpuWord = cpuDiffPct >= 0 ? '省 ' + cpuDiffPct.toFixed(1) + '%' : '多 ' + (-cpuDiffPct).toFixed(1) + '%';
+      q('[data-gc="roi-summary"]').innerHTML =
+        '總體比較（新制 vs 舊制）：未回收記憶體 <strong style="color:' + (memDiffPct >= 0 ? 'var(--gc-success)' : 'var(--gc-warning)') + '">' + memWord + '</strong>' +
+        '（' + utTotalMem.toFixed(1) + ' → ' + tbTotalMem.toFixed(1) + ' MiB）｜GC CPU <strong style="color:' + (cpuDiffPct >= 0 ? 'var(--gc-success)' : 'var(--gc-warning)') + '">' + cpuWord + '</strong>' +
+        '（' + utCores.toFixed(4) + ' → ' + tbCores.toFixed(4) + ' cores）';
+      q('[data-gc="roi-table-body"]').innerHTML = stats.map((st, idx) =>
+        '<tr><td style="font-weight:700;color:var(' + apps[idx].cssVar + ')">' + st.name + '</td>' +
+        '<td style="color:var(--gc-muted)">' + st.live + ' MiB / ' + st.rate + ' MiB/s</td>' +
+        '<td>' + st.utGc + ' 次</td><td style="font-weight:700;">' + st.tbGc + ' 次</td>' +
+        '<td>' + st.utAvg.toFixed(1) + ' MiB</td><td style="font-weight:700;">' + st.tbAvg.toFixed(1) + ' MiB</td></tr>'
+      ).join('');
+      let maxY = 40;
+      [...utSeries, ...tbSeries].forEach((arr) => arr.forEach((pt) => { if (pt.y > maxY) maxY = pt.y; }));
+      maxY *= 1.1;
+      drawRoiChart('[data-gc="canvas-roi-ut"]', utSeries, apps, maxY, T);
+      drawRoiChart('[data-gc="canvas-roi-tb"]', tbSeries, apps, maxY, T);
+    }
+    Object.values(rEls).forEach((el) => el.addEventListener('input', simMultiProcess));
+    q('[data-gc="btn-roi-reset"]').addEventListener('click', () => {
+      rEls.mem.value = '6144'; rEls.aRate.value = '28'; rEls.dRate.value = '1.5';
+      simMultiProcess();
+    });
+    // ---------- TAB 3A: Generational Crossover ----------
+    const gEls = {
+      ty: q('[data-gc="g-ty"]'),
+      tf: q('[data-gc="g-tf"]'),
+      prior: q('[data-gc="g-prior"]'),
+    };
+    function renderGen() {
+      let tyMs = Number(gEls.ty.value);
+      let tfMs = Number(gEls.tf.value);
+      if (tfMs <= tyMs + 10) { tfMs = tyMs + 10; gEls.tf.value = String(tfMs); }
+      const prior = Number(gEls.prior.value);
+      Object.values(gEls).forEach(syncSlider);
+      q('[data-gc="gv-ty"]').textContent = tyMs + ' ms';
+      q('[data-gc="gv-tf"]').textContent = tfMs + ' ms';
+      q('[data-gc="gv-prior"]').textContent = prior + ' MiB';
+      const ty = tyMs / 1000, tf = tfMs / 1000;
+      const bCross = prior * (ty / (tf - ty));
+      q('[data-gc="g-cross-readout"]').textContent = '交叉點 B_cross = ' + bCross.toFixed(1) + ' MiB';
+      q('[data-gc="g-cross-desc"]').textContent =
+        '自上次 GC 起累積 < ' + bCross.toFixed(1) + ' MiB 時跑 Full 吞吐量更高；超過 ' + bCross.toFixed(1) + ' MiB 後 Young 反超，就算 Full 面積超標 ART 也會切換等 Young。';
+      const canvas = q('[data-gc="canvas-gen"]');
+      if (!canvas || canvas.offsetParent === null) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const pal = getPalette();
+      ctx.clearRect(0, 0, w, h);
+      const maxX = Math.max(60, Math.ceil((bCross * 2.1) / 10) * 10);
+      const tpYoungAt = (b) => b / ty;
+      const tpFullAt = (b) => (prior + b) / tf;
+      const maxY = Math.max(tpYoungAt(maxX), tpFullAt(maxX)) * 1.1;
+      const pad = { l: 50, r: 14, t: 16, b: 28 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const xOf = (b) => pad.l + (b / maxX) * pw;
+      const yOf = (y) => pad.t + ph - (y / maxY) * ph;
+      const cx = xOf(bCross);
+      ctx.save();
+      ctx.fillStyle = pal.c4; ctx.globalAlpha = 0.08;
+      ctx.fillRect(pad.l, pad.t, Math.max(0, cx - pad.l), ph);
+      ctx.fillStyle = pal.c1;
+      ctx.fillRect(cx, pad.t, Math.max(0, pad.l + pw - cx), ph);
+      ctx.restore();
+      ctx.strokeStyle = pal.border;
+      ctx.fillStyle = pal.muted;
+      ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxY / 4) * i;
+        const y = yOf(v);
+        ctx.beginPath(); ctx.globalAlpha = 0.5; ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillText(String(Math.round(v)), pad.l - 6, y);
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      const stepX = Math.max(10, Math.round(maxX / 5 / 10) * 10);
+      for (let b = 0; b <= maxX; b += stepX) ctx.fillText(String(b), xOf(b), pad.t + ph + 6);
+      ctx.save();
+      ctx.strokeStyle = pal.c1; ctx.lineWidth = 2.3;
+      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(tpYoungAt(0))); ctx.lineTo(xOf(maxX), yOf(tpYoungAt(maxX))); ctx.stroke();
+      ctx.strokeStyle = pal.c4; ctx.lineWidth = 2.1; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(xOf(0), yOf(tpFullAt(0))); ctx.lineTo(xOf(maxX), yOf(tpFullAt(maxX))); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = pal.muted; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = pal.primary;
+      ctx.beginPath(); ctx.arc(cx, yOf(tpYoungAt(bCross)), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '11.5px sans-serif';
+      ctx.fillStyle = pal.c4; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      if (cx - pad.l > 64) ctx.fillText('偏好 Full', pad.l + 8, pad.t + 6);
+      ctx.fillStyle = pal.c1; ctx.textAlign = 'right';
+      if (pad.l + pw - cx > 76) ctx.fillText('偏好 Young', pad.l + pw - 8, pad.t + 6);
+      ctx.restore();
+    }
+    Object.values(gEls).forEach((el) => el.addEventListener('input', renderGen));
+    // ---------- TAB 3B: Native Blind Spot Probe ----------
+    const N_THRESH = 41.0;
+    const N_LMKD_LIMIT = 512;
+    const nState = { t: 0, mBytes: 0, mProg: 0, nrBytes: 0, nrProg: 0, nuBytes: 0, killed: false, log: [] };
+    function pushLog(msg) {
+      nState.log.unshift('[t=' + nState.t.toFixed(1) + 's] ' + msg);
+      if (nState.log.length > 6) nState.log.pop();
+    }
+    function renderNative() {
+      q('[data-gc="n-clock"]').textContent = 't = ' + nState.t.toFixed(1) + ' s';
+      q('[data-gc="nv-m-val"]').textContent = nState.mProg.toFixed(1) + ' / ' + N_THRESH.toFixed(1);
+      q('[data-gc="nb-m"]').style.width = Math.min(100, (nState.mProg / N_THRESH) * 100) + '%';
+      q('[data-gc="nv-m-bytes"]').textContent = '死物件：' + nState.mBytes + ' MiB（純時間與 Java 檢查）';
+      q('[data-gc="nv-nr-val"]').textContent = nState.nrProg.toFixed(1) + ' / ' + N_THRESH.toFixed(1);
+      q('[data-gc="nb-nr"]').style.width = Math.min(100, (nState.nrProg / N_THRESH) * 100) + '%';
+      q('[data-gc="nv-nr-bytes"]').textContent = 'Native：' + nState.nrBytes + ' MiB（僅通知時加總）';
+      q('[data-gc="nv-nu-val"]').textContent = nState.nuBytes + ' / ' + N_LMKD_LIMIT + ' MiB';
+      q('[data-gc="nb-nu"]').style.width = Math.min(100, (nState.nuBytes / N_LMKD_LIMIT) * 100) + '%';
+      q('[data-gc="nv-nu-bytes"]').textContent = nState.killed ? '⚠️ 超過 512 MiB：已遭 LMKD kill' : 'ART 感知值：永遠 0 MiB';
+      q('[data-gc="n-log"]').innerHTML = nState.log.map((l) => '<li>' + l + '</li>').join('');
+    }
+    function resetNative() {
+      nState.t = 0; nState.mBytes = 0; nState.mProg = 0; nState.nrBytes = 0; nState.nrProg = 0; nState.nuBytes = 0;
+      nState.killed = false; nState.log = [];
+      pushLog('就緒。試著先加未註冊 mmap/ION 再連續推進時間，觀察 ART 反應。');
+      renderNative();
+    }
+    q('[data-gc="btn-n-java"]').addEventListener('click', () => {
+      if (nState.killed) return;
+      nState.mBytes += 16;
+      if (nState.mProg >= N_THRESH) {
+        pushLog('Java 配置觸發：Managed 達標 → 執行 GC，僅清 Java；已註冊 Native 仍未被一起計入。');
+        nState.mBytes = 0; nState.mProg = 0;
+      } else {
+        pushLog('+16 MiB Java（僅檢查 Managed=' + nState.mProg.toFixed(1) + '，忽略 Native 進度 ' + nState.nrProg.toFixed(1) + '）');
+      }
+      renderNative();
+    });
+    q('[data-gc="btn-n-reg"]').addEventListener('click', () => {
+      if (nState.killed) return;
+      nState.nrBytes += 16;
+      const sum = nState.mProg + nState.nrProg;
+      if (sum >= N_THRESH) {
+        pushLog('kGcCauseForNativeAlloc 觸發！Managed(' + nState.mProg.toFixed(1) + ') + Native(' + nState.nrProg.toFixed(1) + ') = ' + sum.toFixed(1) + ' ≥ ' + N_THRESH + ' → 執行回收。');
+        nState.mBytes = 0; nState.mProg = 0; nState.nrBytes = 0; nState.nrProg = 0;
+      } else {
+        pushLog('+16 MiB 已註冊 Native 通知（雙進度加總=' + sum.toFixed(1) + ' / ' + N_THRESH.toFixed(1) + '，尚未達標）。');
+      }
+      renderNative();
+    });
+    q('[data-gc="btn-n-unreg"]').addEventListener('click', () => {
+      if (nState.killed) return;
+      nState.nuBytes += 32;
+      if (nState.nuBytes >= N_LMKD_LIMIT) {
+        nState.killed = true;
+        pushLog('💥 LMKD 直接殺行程！未註冊 mmap/ION 達到 512 MiB，過程中 ART 完全沒觸發過 GC。');
+      } else {
+        pushLog('+32 MiB 未註冊 C++ mmap/ION（共 ' + nState.nuBytes + ' MiB）。ART 無通知，進度維持不變。');
+      }
+      renderNative();
+    });
+    q('[data-gc="btn-n-time"]').addEventListener('click', () => {
+      if (nState.killed) return;
+      nState.t += 1.0;
+      nState.mProg += nState.mBytes;
+      nState.nrProg += nState.nrBytes;
+      if (nState.mProg >= N_THRESH) {
+        pushLog('純時間觸發：Managed 面積達 ' + nState.mProg.toFixed(1) + ' ≥ ' + N_THRESH + ' → 喚醒回收並清掉 Java 物件。');
+        nState.mBytes = 0; nState.mProg = 0;
+      } else if (nState.nrBytes > 0 || nState.nuBytes > 0) {
+        pushLog('推進 +1.0s（純待機）：Managed=' + nState.mProg.toFixed(1) + ' 未達標 → ART 不會掃描 Native(' + nState.nrBytes + ' MiB) 或 ION(' + nState.nuBytes + ' MiB)！');
+      } else {
+        pushLog('推進 +1.0s：目前全空閒，無 GC 動作。');
+      }
+      renderNative();
+    });
+    q('[data-gc="btn-n-reset"]').addEventListener('click', resetNative);
+    function renderAll() {
+      renderS1AndT4();
+      simMultiProcess();
+      renderGen();
+      renderNative();
+    }
+    root.__boochGcSim = { renderAll, runFullSimulation, getState: () => ({ ...state }) };
+    window.addEventListener('themechange', () => requestAnimationFrame(renderAll));
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => requestAnimationFrame(renderAll));
+      ro.observe(root);
+    }
+    if (typeof MutationObserver !== 'undefined') {
+      const mo = new MutationObserver(() => requestAnimationFrame(renderAll));
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-gc-theme'] });
+      if (document.body) mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      mo.observe(root, { attributes: true, attributeFilter: ['data-gc-theme'] });
+    }
+    resetNative();
+    renderAll();
+  }
+  function bootAll() {
+    document.querySelectorAll('.booch-gc-sim').forEach(initSimulator);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootAll);
+  } else {
+    bootAll();
+  }
+})();
+</script>
+</div>
+<!-- booch-gc-sim:end -->
+
 ## 結語
 
 時間導向垃圾回收觸發機制透過把「時間」納入下次回收決策，協助解決了使用率導向策略存在已久的種種難題。這項轉換簡化了裝置製造商的調校工作，讓 Android 生態系朝向跨裝置行為更一致的方向前進，也能靠著減少對容易過時旋鈕的依賴，讓裝置隨時間推移依然維持穩定效能。
