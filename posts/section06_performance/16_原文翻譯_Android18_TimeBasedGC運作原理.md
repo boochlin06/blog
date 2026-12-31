@@ -995,6 +995,143 @@ body.booch-preview-c .booch-gc-sim {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
+.booch-gc-sim .gc-causal-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+@container gc-sim (min-width: 720px) {
+  .booch-gc-sim .gc-causal-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.booch-gc-sim .gc-causal-step {
+  background: var(--gc-card);
+  border: 1px solid var(--gc-border);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.booch-gc-sim .gc-causal-step-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gc-primary);
+  margin-bottom: 0.2rem;
+}
+.booch-gc-sim .gc-causal-step-title {
+  font-weight: 700;
+  color: var(--gc-fg);
+  margin-bottom: 0.15rem;
+}
+.booch-gc-sim .gc-causal-step-desc {
+  color: var(--gc-muted);
+  margin: 0;
+}
+.booch-gc-sim .gc-glossary {
+  background: var(--gc-card);
+  border: 1px solid var(--gc-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+  margin-top: 0.6rem;
+  font-size: 12px;
+}
+.booch-gc-sim .gc-glossary summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--gc-fg);
+  list-style-position: inside;
+  user-select: none;
+}
+.booch-gc-sim .gc-glossary summary:focus-visible {
+  outline: 2px solid var(--gc-primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.booch-gc-sim .gc-glossary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem 0.9rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--gc-border);
+}
+@container gc-sim (min-width: 680px) {
+  .booch-gc-sim .gc-glossary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.booch-gc-sim .gc-glossary-item {
+  line-height: 1.5;
+  color: var(--gc-muted);
+}
+.booch-gc-sim .gc-glossary-item strong {
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-guide-bar {
+  background: color-mix(in srgb, var(--gc-primary) 9%, var(--gc-card));
+  border: 1px solid color-mix(in srgb, var(--gc-primary) 30%, var(--gc-border));
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-guide-bar strong {
+  color: var(--gc-primary);
+}
+.booch-gc-sim .gc-slider-hint {
+  margin: -0.15rem 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--gc-muted);
+}
+.booch-gc-sim .gc-causal-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+.booch-gc-sim .gc-causal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.booch-gc-sim .gc-causal-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 0.32rem;
+  margin-top: 0.1rem;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--gc-border);
+  background: var(--gc-card-2);
+  color: var(--gc-fg);
+}
+.booch-gc-sim .gc-causal-tag--cause {
+  border-color: color-mix(in srgb, var(--gc-c4) 55%, var(--gc-border));
+  color: var(--gc-c4);
+}
+.booch-gc-sim .gc-causal-tag--mech {
+  border-color: color-mix(in srgb, var(--gc-primary) 55%, var(--gc-border));
+  color: var(--gc-primary);
+}
+.booch-gc-sim .gc-causal-tag--effect {
+  border-color: color-mix(in srgb, var(--gc-c2) 55%, var(--gc-border));
+  color: var(--gc-c2);
+}
+.booch-gc-sim .gc-causal-tag--warn {
+  border-color: color-mix(in srgb, var(--gc-error) 60%, var(--gc-border));
+  color: var(--gc-error);
+}
 </style>
   <header class="gc-header">
     <div style="min-width:0;flex:1 1 auto;">
@@ -1009,6 +1146,36 @@ body.booch-preview-c .booch-gc-sim {
       <a href="https://boochlin.com/?p=1770" target="_blank" rel="noopener noreferrer" class="gc-ext-link">下篇 #1770</a>
     </div>
   </header>
+  <div class="gc-causal-strip" aria-label="三步看懂 GC 因果鏈">
+    <div class="gc-causal-step">
+      <span class="gc-causal-step-kicker">① 因 · 你改動了什麼</span>
+      <div class="gc-causal-step-title">硬體 RAM、DMA 與產垃圾速度 R</div>
+      <p class="gc-causal-step-desc">相機吃掉多少記憶體、每秒 new 多少物件、跑在 2GB 還是 8GB 裝置，都在決定壓力源頭。</p>
+    </div>
+    <div class="gc-causal-step">
+      <span class="gc-causal-step-kicker">② 過 · 記憶體現場發生什麼</span>
+      <div class="gc-causal-step-title">GC 垃圾車幾秒出動一次</div>
+      <p class="gc-causal-step-desc">舊制只看桶子裝幾成，新制看「垃圾量 × 擺放時間」面積。面積撞滿就掃，停手待機也會自動清。</p>
+    </div>
+    <div class="gc-causal-step">
+      <span class="gc-causal-step-kicker">③ 果 · 使用者實際體感</span>
+      <div class="gc-causal-step-title">掉幀、耗電與被 LMKD 殺 App</div>
+      <p class="gc-causal-step-desc">掃太勤會吃 CPU 掉幀；拖太久撞天花板會強制暫停畫面（STW），把系統逼到狂壓 ZRAM 或殺 App。</p>
+    </div>
+  </div>
+  <details class="gc-glossary">
+    <summary>📖 白話名詞小抄（看不懂 live / PSI / LMKD 點這裡展開，共 8 詞）</summary>
+    <div class="gc-glossary-grid">
+      <div class="gc-glossary-item"><strong>存活 / 死物件（live / dead）</strong>：還留著要用的資料 vs 已經沒用、等垃圾車載走的物件。</div>
+      <div class="gc-glossary-item"><strong>配置速率 R（MiB/s）</strong>：App 每秒製造多少新物件。數字越大代表產垃圾越快，最容易把 GC 逼爆。</div>
+      <div class="gc-glossary-item"><strong>target footprint 門檻</strong>：GC 願意容忍垃圾堆到哪一條線，超過這條線就必須開掃。</div>
+      <div class="gc-glossary-item"><strong>ION / DMA-BUF</strong>：相機與 AI 模型直接鎖死的硬體記憶體。ART 看不到，但會把真 RAM 擠乾。</div>
+      <div class="gc-glossary-item"><strong>cost_factor</strong>：AOSP 內部係數。調大（如 2.0×）等於提醒 ART「這台 RAM 很珍貴，早點收垃圾」。</div>
+      <div class="gc-glossary-item"><strong>STW 撞牆（growth_limit）</strong>：單 App 撞到記憶體天花板時，被迫凍結畫面等回收，是最有感的掉幀元兇。</div>
+      <div class="gc-glossary-item"><strong>Memory PSI（some / full）</strong>：Linux 回報「有多常為了搶記憶體而卡住」。some＝部分任務卡；full＝整台幾乎停擺。</div>
+      <div class="gc-glossary-item"><strong>LMKD（20% / 70%）</strong>：Android 低記憶體殺手。PSI 衝破 20% 開始警覺砍背景，衝破 70% 隨時會殺前景。</div>
+    </div>
+  </details>
   <div class="gc-stack" style="margin-top:0.85rem;">
     <div class="gc-tablist" role="tablist" aria-label="Time-based GC 模擬分頁">
       <button type="button" role="tab" class="gc-tab" data-gc-tab="sawtooth" aria-selected="true">1. 舊制 vs 新制鋸齒波</button>
@@ -1019,6 +1186,7 @@ body.booch-preview-c .booch-gc-sim {
     <!-- TAB 1 -->
     <section role="tabpanel" class="gc-panel" data-gc-panel="sawtooth" tabindex="0">
       <div class="gc-stack">
+        <div class="gc-guide-bar"><strong>這個分頁看什麼：</strong>把「舊制看垃圾桶裝幾成」跟「新制看垃圾量 × 時間面積」疊在同一張圖。<strong>建議先玩：</strong>按一下「背景爆發 2s 後純待機」，親眼看新制在 14 秒多自動掃光垃圾，舊制卻一路卡死到最後。</div>
         <div class="gc-presets">
           <span class="gc-presets-label">實機預設：</span>
           <button type="button" class="gc-preset-btn" data-gc-preset="official_8g" data-active="true">官方 8GB 穩態（0.70% 平衡）</button>
@@ -1043,30 +1211,37 @@ body.booch-preview-c .booch-gc-sim {
               <div>
                 <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-mem">總實體記憶體 MemTotal</label><span class="gc-slider-val" data-gc-val="mem">8192 MiB</span></div>
                 <input type="range" class="gc-slider" data-gc-input="s1-mem" data-gc-bind="mem" min="1024" max="16384" step="512" value="8192" />
+                <p class="gc-slider-hint">RAM 越小，新制越勤勞收垃圾（換取空間不爆）。</p>
               </div>
               <div>
                 <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-dma">ION / DMA-BUF 鎖死（ART 看不到）</label><span class="gc-slider-val" data-gc-val="dma">0 MiB</span></div>
                 <input type="range" class="gc-slider" data-gc-input="s1-dma" data-gc-bind="dma" min="0" max="1200" step="50" value="0" />
+                <p class="gc-slider-hint">拉高＝相機／AI 吃掉更多真 RAM，但 ART 不知情仍放鬆回收。</p>
               </div>
               <div>
                 <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-live">存活 Heap（live）</label><span class="gc-slider-val" data-gc-val="live">100 MiB</span></div>
                 <input type="range" class="gc-slider" data-gc-input="s1-live" data-gc-bind="live" min="8" max="180" step="2" value="100" />
+                <p class="gc-slider-hint">還在使用的常駐資料量；只推高舊制門檻，不改變新制三角形。</p>
               </div>
               <div>
                 <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-rate">配置速率 R</label><span class="gc-slider-val" data-gc-val="rate">2.0 MiB/s</span></div>
                 <input type="range" class="gc-slider" data-gc-input="s1-rate" data-gc-bind="rate" min="0.5" max="200" step="0.5" value="2.0" />
+                <p class="gc-slider-hint">最關鍵的因！R 變 4 倍 → 新制次數跟峰值各 2 倍；舊制 CPU 飆 4 倍。</p>
               </div>
               <div>
                 <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-gccpu">單次 GC CPU 耗時</label><span class="gc-slider-val" data-gc-val="gccpuMs">200 ms</span></div>
                 <input type="range" class="gc-slider" data-gc-input="s1-gccpu" data-gc-bind="gccpuMs" min="10" max="400" step="5" value="200" />
+                <p class="gc-slider-hint">清一次越久，新制就越不敢頻繁開掃（會拉高單次容忍垃圾）。</p>
               </div>
               <div>
                 <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-cf">cost_factor（AOSP 內部屬性）</label><span class="gc-slider-val" data-gc-val="cf">1.0×</span></div>
                 <input type="range" class="gc-slider" data-gc-input="s1-cf" data-gc-bind="cf" min="0.5" max="4.0" step="0.1" value="1.0" />
+                <p class="gc-slider-hint">調大＝幫 ART 修正「真 RAM 其實沒那麼多」，提前出動壓低峰值。</p>
               </div>
               <div>
                 <div class="gc-slider-row"><label class="gc-slider-label" data-gc-label="s1-gl">growth_limit（天花板）</label><span class="gc-slider-val" data-gc-val="gl">256 MiB</span></div>
                 <input type="range" class="gc-slider" data-gc-input="s1-gl" data-gc-bind="gl" min="64" max="512" step="16" value="256" />
+                <p class="gc-slider-hint">單 App 硬上限；撞上去會直接觸發卡畫面的 STW 回收。</p>
               </div>
             </div>
             <div class="gc-row-wrap gc-note-sep">
@@ -1126,6 +1301,7 @@ body.booch-preview-c .booch-gc-sim {
     <!-- TAB 2 -->
     <section role="tabpanel" class="gc-panel" data-gc-panel="roi" hidden>
       <div class="gc-stack">
+        <div class="gc-guide-bar"><strong>這個分頁看什麼：</strong>4 個 App 共搶同一顆 CPU 跟記憶體。舊制對「小 App 產垃圾快」瘋狂猛掃，卻放任「大 App」長期抱著一堆垃圾；新制把力氣搬過去。<strong>建議先玩：</strong>把 App A 配置率往右拉高，看右側新制怎麼同時省 CPU 又省 RAM。</div>
         <div class="gc-card gc-stack-sm">
           <div class="gc-card-head">
             <div>
@@ -1189,6 +1365,7 @@ body.booch-preview-c .booch-gc-sim {
     <!-- TAB 3 -->
     <section role="tabpanel" class="gc-panel" data-gc-panel="gen-native" hidden>
       <div class="gc-stack">
+        <div class="gc-guide-bar"><strong>這個分頁看什麼：</strong>上半部看「小掃（Young）vs 大掃（Full）」誰每毫秒清掉更多垃圾；下半部看「Native 盲區」。<strong>建議先玩：</strong>狂點紅色「未註冊 mmap/ION」再猛按「推進時間 +1.0s」，親眼看 ART 進度條一動也不動就被 LMKD 殺行程。</div>
         <div class="gc-card gc-stack-sm">
           <div class="gc-card-head">
             <div>
@@ -1267,6 +1444,7 @@ body.booch-preview-c .booch-gc-sim {
     <!-- TAB 4: Waveform + CPU% + Memory PSI -->
     <section role="tabpanel" class="gc-panel" data-gc-panel="telemetry" hidden>
       <div class="gc-stack">
+        <div class="gc-guide-bar"><strong>這個分頁看什麼：</strong>把記憶體波形翻譯成真正有感的「CPU 搶佔」跟「Linux Memory PSI 卡頓指標」。<strong>建議先玩：</strong>點「2GB 門禁機（未修）」看 PSI 衝破 20% 紅線，再切「修完＋cost_factor 2.0」看整條壓回貼地安全區。</div>
         <div class="gc-presets">
           <span class="gc-presets-label">實機預設：</span>
           <button type="button" class="gc-preset-btn" data-gc-preset="official_8g" data-active="true">官方 8GB 穩態（8 核）</button>
@@ -1357,7 +1535,7 @@ body.booch-preview-c .booch-gc-sim {
               <label class="gc-check-label"><input type="checkbox" class="gc-check" data-gc-bind="fg" checked /><span>前景 App</span></label>
               <label class="gc-check-label"><input type="checkbox" class="gc-check" data-gc-bind="lowram" /><span>low_ram=true</span></label>
             </div>
-            <p class="gc-note" data-gc="t4-insight"></p>
+            <div class="gc-causal-box" data-gc="t4-insight"></div>
           </div>
           <div class="gc-stack">
             <div class="gc-card gc-stack-sm">
@@ -2220,13 +2398,34 @@ body.booch-preview-c .booch-gc-sim {
         : '舊制 delta 固定只看 live heap，配置率 R 暴增時 CPU% 會線性炸開。';
       const ins = q('[data-gc="s1-insight"]');
       if (p.mode === 'burst_idle') {
-        ins.innerHTML = '<strong>關鍵體悟（三角→矩形）：</strong>爆發期 2 秒先累積了 <code class="gc-code">' + (0.5 * p.rate * 4).toFixed(0) + ' MiB·s</code> 面積，停手後改以矩形平推，在 <strong>t = ' + sim.firstCycleEndT.toFixed(2) + ' s</strong> 由 <code class="gc-code">TimebasedGcThresholdCheck</code> 自動觸發回收；舊制則卡死 ' + sim.utEndDead.toFixed(1) + ' MiB 垃圾直到下次配物件。';
+        const burstArea = (0.5 * p.rate * 4).toFixed(0);
+        ins.innerHTML =
+          '<div class="gc-causal-box">' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--cause">因</span><span>前 2 秒短爆發製造了 <strong>' + (p.rate * 2).toFixed(0) + ' MiB</strong> 垃圾，接著 App 停手待機不再配物件。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--mech">過</span><span>新制先把爆發期累積的 <code class="gc-code">' + burstArea + ' MiB·s</code> 算進面積，停手後改以矩形平推，於 <strong>t = ' + sim.firstCycleEndT.toFixed(2) + ' s</strong> 由 <code class="gc-code">TimebasedGcThresholdCheck</code> 主動叫醒 GC。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--effect">果</span><span>新制會自動把待機垃圾清光；舊制只要停在門檻下方，這 <strong>' + sim.utEndDead.toFixed(1) + ' MiB</strong> 死物件會一直佔著 RAM 到 60 秒都清不掉。</span></div>' +
+          '</div>';
       } else if (sim.tbCapHits > 0) {
-        ins.innerHTML = '<strong>警告（撞上 growth_limit）：</strong>配置率 R = ' + p.rate.toFixed(1) + ' MiB/s 讓理論死物件峰值來到 ' + sim.peakTheo.toFixed(1) + ' MiB，頂破 <code class="gc-code">growth_limit = ' + p.gl + ' MiB</code>，觸發 STW 回收。建議優先砍 R，而不是盲目放大上限。';
+        ins.innerHTML =
+          '<div class="gc-causal-box">' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--cause">因</span><span>配置速率 <strong>R = ' + p.rate.toFixed(1) + ' MiB/s</strong> 產垃圾太快，理論死物件峰值來到 ' + sim.peakTheo.toFixed(1) + ' MiB。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--warn">過</span><span>堆超過單 App 天花板 <code class="gc-code">growth_limit = ' + p.gl + ' MiB</code>，來不及背景回收，被迫觸發 STW 強制暫停（共 <strong>×' + sim.tbCapHits + '</strong> 次）。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--effect">果</span><span>畫面直接掉幀卡頓。<strong>下一步：</strong>優先拉低 R（減少迴圈內暫存物件），比硬放大天花板有效得多。</span></div>' +
+          '</div>';
       } else if (p.dma >= 400 && p.cf === 1.0) {
-        ins.innerHTML = '<strong>2GB 裝置警訊（分母失真）：</strong>ART 讀到 MemTotal=' + p.mem + ' MiB，不知 DMA 已佔 ' + p.dma + ' MiB（失真 <strong>' + distRatio.toFixed(2) + '×</strong>）。試著把 <code class="gc-code">cost_factor</code> 調到 <strong>' + distRatio.toFixed(1) + '×</strong> 左右，看峰值如何降回安全區。';
+        ins.innerHTML =
+          '<div class="gc-causal-box">' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--cause">因</span><span>相機／AI 的 DMA 已鎖死 <strong>' + p.dma + ' MiB</strong>，但 ART 還是照靜態 MemTotal=' + p.mem + ' MiB 算分母（失真 <strong>' + distRatio.toFixed(2) + '×</strong>）。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--mech">過</span><span>ART 誤以為 RAM 還很寬裕，把垃圾堆到 <strong>' + sim.tbPeakDead.toFixed(1) + ' MiB</strong> 才肯出動。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--warn">果</span><span>剩餘可用 RAM 被雙面夾殺。<strong>試試看：</strong>把 <code class="gc-code">cost_factor</code> 調到 <strong>' + distRatio.toFixed(1) + '×</strong> 左右，峰值會立刻壓回安全區。</span></div>' +
+          '</div>';
       } else {
-        ins.innerHTML = '<strong>平方根法則正在發揮作用：</strong>穩態下 GC 間隔 <code class="gc-code">Δt = √(c·M/R) = ' + sim.tGcTheo.toFixed(2) + ' s</code>，死物件峰值 <code class="gc-code">ΔB = √(c·M·R) = ' + sim.peakTheo.toFixed(1) + ' MiB</code>。把 R 砍成 1/4，GC 次數與峰值會同時減半。';
+        ins.innerHTML =
+          '<div class="gc-causal-box">' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--cause">因</span><span>穩態以每秒 <strong>' + p.rate.toFixed(1) + ' MiB/s</strong> 產物件，單次 GC 花 ' + p.gccpuMs + ' ms，新制依平方根公式計算門檻。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--mech">過</span><span>每 <strong>' + sim.tGcTheo.toFixed(2) + ' 秒</strong>收一次、死物件峰值穩在 <strong>' + sim.peakTheo.toFixed(1) + ' MiB</strong>，讓「CPU 耗時比例 ≈ 死物件佔 RAM 比例」自然打平。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--effect">果</span><span>想同時少掃幾次又少吃 RAM，只要把 R 砍成 1/4，GC 次數跟峰值都會一起減半。</span></div>' +
+          '</div>';
       }
       // Tab 4 KPI Strip & Badge
       q('[data-gc="t4-kpi-cpu"]').textContent = sim.tbAvgCpu.toFixed(1) + '% / ' + sim.tbPeakCpu.toFixed(1) + '%';
@@ -2252,12 +2451,26 @@ body.booch-preview-c .booch-gc-sim {
       t4Badge.textContent = lmkdText;
       t4Badge.style.color = lmkdColor;
       const t4Ins = q('[data-gc="t4-insight"]');
-      if (sim.tbPsiSomeMax >= 20) {
-        t4Ins.innerHTML = '<strong>系統壓力警示：</strong>在 <code class="gc-code">' + p.cores + '</code> 核與真實可用 <code class="gc-code">' + sim.realAvail + ' MiB</code> 下，配置抖動推高 Memory PSI <code class="gc-code">some</code> 至 <strong>' + sim.tbPsiSomeMax.toFixed(1) + '%</strong>（跨越 LMKD 20% 警戒線），<code class="gc-code">kswapd</code>/ZRAM 與 GC CPU 搶佔將造成 UI/辨識明顯卡頓。';
+      if (sim.tbPsiFullMax >= 70 || sim.tbPsiSomeMax >= 70) {
+        t4Ins.innerHTML =
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--cause">因</span><span>真可用 RAM 僅 <strong>' + sim.realAvail + ' MiB</strong>，配上 ' + p.cores + ' 核與 R=' + p.rate.toFixed(1) + ' MiB/s，系統幾乎無緩衝空間。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--warn">過</span><span>PSI 衝破 <strong>70%</strong>（some ' + sim.tbPsiSomeMax.toFixed(1) + '% / full ' + sim.tbPsiFullMax.toFixed(1) + '%），<code class="gc-code">kswapd</code>/ZRAM 跟 GC 聯手塞滿 CPU。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--warn">果</span><span>整機嚴重停頓，<strong>LMKD 隨時會直接殺掉背景甚至前景 App</strong>。快切「修完＋cost_factor 2.0」看對比。</span></div>';
+      } else if (sim.tbPsiSomeMax >= 20) {
+        t4Ins.innerHTML =
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--cause">因</span><span>在 <code class="gc-code">' + p.cores + '</code> 核與真可用 <strong>' + sim.realAvail + ' MiB</strong> 下，高配置率讓可用記憶體長期貼近低水位。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--warn">過</span><span>Memory PSI <code class="gc-code">some</code> 衝到 <strong>' + sim.tbPsiSomeMax.toFixed(1) + '%</strong>（越過 LMKD 20% 警戒），回收執行緒與 App 搶 CPU。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--warn">果</span><span>使用者會感覺捲動掉幀、辨識變慢，LMKD 開始清理背景行程。壓低 R 或拉高 <code class="gc-code">cost_factor</code> 就能降溫。</span></div>';
       } else if (sim.tbCapHits > 0) {
-        t4Ins.innerHTML = '<strong>撞牆 STW 發生（×' + sim.tbCapHits + '）：</strong>雖然平均 CPU 不高，但每次頂破 <code class="gc-code">growth_limit=' + p.gl + ' MiB</code> 都會觸發 <code class="gc-code">kGcCauseForAlloc</code> STW 阻塞，拉出瞬間 PSI 尖峰。';
+        t4Ins.innerHTML =
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--cause">因</span><span>總記憶體還夠，但單 App 瞬間頂破天花板 <code class="gc-code">growth_limit=' + p.gl + ' MiB</code>（共 ×' + sim.tbCapHits + '）。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--mech">過</span><span>系統被迫拉起 <code class="gc-code">kGcCauseForAlloc</code> STW 阻塞，在波形圖打出紅色菱形尖刺。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--effect">果</span><span>平均 CPU 不高，但每次撞牆那一瞬間仍會微卡，減少突發大配置即可消除。</span></div>';
       } else {
-        t4Ins.innerHTML = '<strong>系統餘裕充裕：</strong>CPU 峰值 <strong>' + sim.tbPeakCpu.toFixed(1) + '%</strong>、Memory PSI <code class="gc-code">some</code> 峰值僅 <strong>' + sim.tbPsiSomeMax.toFixed(2) + '%</strong>，遠低於 LMKD 20% 警戒門檻，無顯著記憶體回收卡頓。';
+        t4Ins.innerHTML =
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--cause">因</span><span>配置率 <strong>' + p.rate.toFixed(1) + ' MiB/s</strong> 與可用 RAM <strong>' + sim.realAvail + ' MiB</strong> 搭配合理。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--mech">過</span><span>CPU 峰值 <strong>' + sim.tbPeakCpu.toFixed(1) + '%</strong>，PSI <code class="gc-code">some</code> 最高僅 <strong>' + sim.tbPsiSomeMax.toFixed(2) + '%</strong>，遠低於 LMKD 20% 線。</span></div>' +
+          '<div class="gc-causal-row"><span class="gc-causal-tag gc-causal-tag--effect">果</span><span>畫面流暢無感、不會觸發 ZRAM 抖動或誤殺行程，這就是健康的穩態區間。</span></div>';
       }
       drawSawtooth(sim);
       drawT4Charts(sim);
@@ -2360,7 +2573,8 @@ body.booch-preview-c .booch-gc-sim {
       q('[data-gc="roi-summary"]').innerHTML =
         '總體比較（新制 vs 舊制）：未回收記憶體 <strong style="color:' + (memDiffPct >= 0 ? 'var(--gc-success)' : 'var(--gc-warning)') + '">' + memWord + '</strong>' +
         '（' + utTotalMem.toFixed(1) + ' → ' + tbTotalMem.toFixed(1) + ' MiB）｜GC CPU <strong style="color:' + (cpuDiffPct >= 0 ? 'var(--gc-success)' : 'var(--gc-warning)') + '">' + cpuWord + '</strong>' +
-        '（' + utCores.toFixed(4) + ' → ' + tbCores.toFixed(4) + ' cores）';
+        '（' + utCores.toFixed(4) + ' → ' + tbCores.toFixed(4) + ' cores）' +
+        '<div class="gc-note" style="margin-top:0.35rem;"><strong>白話因果：</strong>把原本花在「小 App（A）狂掃一點點垃圾」的 CPU，分給「大 App（D）長期抱著的一大堆垃圾」，結果整台手機掃得更少次、佔的 RAM 反而也更小。</div>';
       q('[data-gc="roi-table-body"]').innerHTML = stats.map((st, idx) =>
         '<tr><td style="font-weight:700;color:var(' + apps[idx].cssVar + ')">' + st.name + '</td>' +
         '<td style="color:var(--gc-muted)">' + st.live + ' MiB / ' + st.rate + ' MiB/s</td>' +
@@ -2397,7 +2611,7 @@ body.booch-preview-c .booch-gc-sim {
       const bCross = prior * (ty / (tf - ty));
       q('[data-gc="g-cross-readout"]').textContent = '交叉點 B_cross = ' + bCross.toFixed(1) + ' MiB';
       q('[data-gc="g-cross-desc"]').textContent =
-        '自上次 GC 起累積 < ' + bCross.toFixed(1) + ' MiB 時跑 Full 吞吐量更高；超過 ' + bCross.toFixed(1) + ' MiB 後 Young 反超，就算 Full 面積超標 ART 也會切換等 Young。';
+        '白話說：垃圾不多（< ' + bCross.toFixed(1) + ' MiB）時，一次大掃（Full）把舊帳全清比較划算；一旦新垃圾堆超過 ' + bCross.toFixed(1) + ' MiB，小掃（Young）每毫秒清得更多，所以 ART 寧願多等一下改跑小掃。';
       const canvas = q('[data-gc="canvas-gen"]');
       if (!canvas || canvas.offsetParent === null) return;
       const { ctx, w, h } = setupCanvas(canvas);
